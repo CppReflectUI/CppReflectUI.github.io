@@ -130,6 +130,23 @@ check and its measurement</td>
 </tr>
 </tbody>
 </table></div>
+<h3 id="tutorial">Tutorial</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="tutorial.html">Build a coffee machine in seven steps</a></td>
+<td>The touch panel of a coffee machine in seven programs: a screen,
+typed values, pages, time, a design system, files and a service
+page</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="core-ideas">Core ideas</h3>
 <div class="table"><table>
 <thead>
@@ -246,11 +263,6 @@ the icons you use</td>
 <td>A PNG file becomes pixels in read-only memory, decoded by the
 compiler into the display's own format</td>
 </tr>
-<tr>
-<td><a href="gestures.html">Swipes and holds</a></td>
-<td>A swipe gives its direction, a hold gives its progress; the limits
-belong to the pointer</td>
-</tr>
 </tbody>
 </table></div>
 <h3 id="the-program">The program</h3>
@@ -271,6 +283,11 @@ display with its frame or band</td>
 <td><a href="input.html">A pointer</a></td>
 <td>A mouse or a touch panel, the application's loop, and a window that
 closes, hides and shows</td>
+</tr>
+<tr>
+<td><a href="gestures.html">Swipes and holds</a></td>
+<td>A swipe gives its direction, a hold gives its progress; the limits
+belong to the pointer</td>
 </tr>
 <tr>
 <td><a href="settings.html">Project settings</a></td>
@@ -361,9 +378,10 @@ pages.</li>
 <h2 id="writing-a-page">Writing a page</h2>
 <h3 id="code-on-a-page-is-built">Code on a page is built</h3>
 <ul>
-<li>A block that shows code has the line `` before it, and equals the
-lines between the two <code>//! [name]</code> lines of that file.
-Without a name it equals the whole file. A test builds the file.
+<li>A block that shows code in a guide of the outline, or in the README,
+has the line `` before it, and equals the lines between the two
+<code>//! [name]</code> lines of that file. Without a name it equals the
+whole file. A test builds the file.
 <code>python3 tools/docs.py sync</code> writes the blocks again from
 their files.</li>
 <li>A page names no <code>lv_</code> function, <code>lv_..._t</code>

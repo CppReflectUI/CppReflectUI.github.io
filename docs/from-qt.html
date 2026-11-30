@@ -113,8 +113,8 @@ no code generator and no engine: the C++ compiler checks the screen.</p>
 <tr>
 <td>A <code>.qml</code> file with an <code>Item</code> tree</td>
 <td>A <code>constexpr</code> tree:
-<code>lv::column({...})[children]</code>. Properties go in
-<code>()</code>, children in <code>[]</code></td>
+<code>lv::column({...}, children...)</code>. Properties go in
+<code>{}</code>, children follow them as arguments</td>
 </tr>
 <tr>
 <td><code>Column</code>, <code>Row</code></td>
@@ -150,8 +150,8 @@ unit</td>
 </tr>
 <tr>
 <td>A <code>Repeater</code> over a model</td>
-<td><code>lv::each(tracks, &amp;track::id)[row template]</code> over an
-<code>lv::list</code>. See <a href="lists.html">Lists</a></td>
+<td><code>lv::each(tracks, &amp;track::id, row)</code>, a row template,
+over an <code>lv::list</code>. See <a href="lists.html">Lists</a></td>
 </tr>
 <tr>
 <td><code>Timer { onTriggered: ... }</code></td>
@@ -169,7 +169,10 @@ unit</td>
 </tr>
 <tr>
 <td><code>State</code> and <code>Transition</code></td>
-<td><code>lv::match</code> on a state, and animations in a task</td>
+<td><code>lv::shown</code> on a state, with <code>.enter</code> and
+<code>.leave</code> transitions and <code>.enter_back</code> and
+<code>.leave_back</code> for the way back; <code>lv::match</code> on a
+value; <code>lv::animate</code> for the rest</td>
 </tr>
 <tr>
 <td><code>Image { source: "a.png" }</code></td>
@@ -183,10 +186,12 @@ TrueType file</td>
 </tr>
 <tr>
 <td><code>Loader</code>, <code>StackView</code></td>
-<td><code>lv::mount&lt;tree&gt;</code> creates a page and its owner
-deletes it. <code>lv::one_of</code> holds one of several trees in a
-slot, for a root. See <a href="mounting.html">Where a tree lives</a>. The
-printer port has a page switcher</td>
+<td><code>lv::shown(current, lv::is&lt;page::home&gt;(home), ...)</code>
+builds the page of the state's value and deletes the one before; a page
+of another file is an <code>lv::page_of&lt;tree&gt;</code>.
+<code>lv::one_of</code> holds one of several trees in a slot, for a
+root. See <a href="mounting.html#pages-that-follow-a-state">Where a tree
+lives</a>. The printer port switches its pages this way</td>
 </tr>
 <tr>
 <td>A Qt Quick Controls style</td>
@@ -289,7 +294,8 @@ name.</li>
 <td>Reusable parts</td>
 <td>C++ functions now, or wait for components with state and slots</td>
 <td>Write functions, and pass the state in as an argument. A part that
-takes children has no counterpart yet</td>
+takes children takes them as <code>lv::tree_node auto</code> parameters
+(<a href="concepts.html">Concepts</a>)</td>
 </tr>
 <tr>
 <td>Lists</td>
@@ -334,13 +340,23 @@ about 200 bytes of heap on a Cortex-M4</td>
 <td>Page switching</td>
 <td>Mount a page when shown and delete it when it goes, or mount all
 pages and hide them</td>
-<td>Mount and delete: a page that is not shown has no widgets. A
+<td><code>lv::shown(state, arms...)</code>: a page that is not shown has
+no widgets, and <code>.alive</code> keeps the pages shown last built and
+hidden. <code>.enter</code> and <code>.leave</code> animate the change,
+in the direction it goes. See <a
+href="mounting.html#pages-that-follow-a-state">Where a tree lives</a>. A
 <code>Loader</code> that unloads its item does the same</td>
 </tr>
 <tr>
 <td>Themes</td>
 <td>One theme, or several that switch at run time</td>
-<td>One theme. A theme cannot change at run time yet</td>
+<td>Several, if the design has them:
+<code>display.follow(mode, {day, dark})</code> restyles every widget in
+place when a state changes, and
+<code>.look = lv::mode_look&lt;"tile"&gt;</code> gives a look a token
+file for each mode. See <a
+href="themes.html#a-display-that-follows-a-state">Themes</a> and <a
+href="looks.html#a-look-that-follows-the-mode">Looks</a></td>
 </tr>
 <tr>
 <td>Assets with an unclear licence</td>

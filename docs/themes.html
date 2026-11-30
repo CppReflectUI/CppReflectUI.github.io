@@ -453,8 +453,9 @@ own, and a pointer takes them:</p>
 gesture section of the design file into
 <code>include/lv/signal/gesture.json</code> by
 <code>tools/signal_tokens.py</code>. The design file is the repository's
-copy: nothing is written back to Claude Design, so a change of these
-values there needs the owner's yes. See <a href="gestures.html">Swipes and
+copy of Signal in Claude Design: the skill
+<code>skills/sync-signal</code> compares the two, and writes a change
+back only with the owner's yes. See <a href="gestures.html">Swipes and
 holds</a>.</p>
 <h2 id="make-your-own">Make your own</h2>
 <p>A theme is one constant. It has a member for each kind of widget, and
@@ -637,9 +638,11 @@ follows the state.</p>
 <li>It changes what a <strong>theme</strong> gives: the screen, boxes,
 buttons, arcs, bars and the text they inherit. A node's own
 <code>.style</code>, with a token written in it, is constant and does
-not follow, and neither does a look from the project's tokens: they stay
-as they are. Take the colors of a screen from the theme if the screen is
-to follow.</li>
+not follow, and neither does a plain look: they stay as they are. Take
+the colors of a screen from the theme if the screen is to follow, or
+give its looks a token file for each mode with
+<code>lv::mode_look</code> (<a
+href="looks.html#a-look-that-follows-the-mode">Looks</a>).</li>
 <li>The styles of the new theme take the place of the old ones where
 they stand in each widget's list, so a look or a node's style that was
 added after the theme still wins over it. Nothing is allocated or freed
@@ -705,8 +708,8 @@ one (<code>pad_all</code>), in whatever order they are written.</li>
 those of <code>bar</code>.</li>
 <li>A member styles one part or one state. A part in a state is a
 selector in <code>style</code>: see above.</li>
-<li>A display takes its theme when it is made. It cannot change it
-later.</li>
+<li>A display takes its theme when it is made. It changes it only by
+following a state (above), to a theme of the same shape.</li>
 </ul>
 
     <p class="doc-source"><a href="themes.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/themes.md">Source on GitHub</a></p>

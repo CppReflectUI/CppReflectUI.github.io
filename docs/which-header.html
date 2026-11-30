@@ -136,6 +136,11 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 <td><code>lv::hold</code>, <code>lv::swiped</code></td>
 </tr>
 <tr>
+<td><code>&lt;lv/icons.hpp&gt;</code></td>
+<td><code>lv::glyph</code>, <code>lv::glyphs</code>,
+<code>lv::icon</code></td>
+</tr>
+<tr>
 <td><code>&lt;lv/image.hpp&gt;</code></td>
 <td><code>lv::decoded_image</code>, <code>lv::image_file</code>,
 <code>lv::image_object</code>, <code>lv::image_of</code>,
@@ -209,7 +214,8 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 </tbody>
 </table></div>
 <p>These are not in <code>&lt;lv/all.hpp&gt;</code>, because they are a
-platform, a design system or a tool, and each is included by itself:</p>
+platform, a design system, a tool or a large file, and each is included
+by itself:</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -223,11 +229,18 @@ platform, a design system or a tool, and each is included by itself:</p>
 <code>&lt;lv/signal_type.hpp&gt;</code>,
 <code>&lt;lv/signal_fonts.hpp&gt;</code>,
 <code>&lt;lv/signal_lamps.hpp&gt;</code>,
-<code>&lt;lv/signal_motion.hpp&gt;</code></td>
+<code>&lt;lv/signal_motion.hpp&gt;</code>,
+<code>&lt;lv/signal_gesture.hpp&gt;</code></td>
 <td>Signal, the design system of the examples: its themes, its fonts
 (drawn in each file, or linked once from
 <code>cppreflectui::signal_type</code>), its lamp colours, its durations
-and easings</td>
+and easings, its gesture limits</td>
+</tr>
+<tr>
+<td><code>&lt;lv/icons_font.hpp&gt;</code></td>
+<td>The file of the icon font,
+<code>lv::icons::phosphor_bold_ttf</code>: a font file of 490 KB, which
+only the file that draws the font includes</td>
 </tr>
 <tr>
 <td><code>&lt;lv/host.hpp&gt;</code></td>
@@ -256,10 +269,14 @@ the header itself:</p>
 </figure>
 <p><code>lv::list</code>, <code>lv::each</code>,
 <code>lv::for_each</code>, <code>lv::for_each_field</code>,
-<code>lv::look</code>, <code>lv::image_file</code>,
-<code>lv::encoded_image</code>, <code>lv::runtime</code>,
-<code>lv::one_of</code> and <code>lv::pointer</code> say so on the error
-line. For <code>lv::theme({...})</code> GCC says
+<code>lv::look</code>, <code>lv::mode_look</code>,
+<code>lv::image_file</code>, <code>lv::image_of</code>,
+<code>lv::mask_file</code>, <code>lv::encoded_image</code>,
+<code>lv::runtime</code>, <code>lv::resolved_tokens</code>,
+<code>lv::one_of</code>, <code>lv::shown</code>, <code>lv::when</code>,
+<code>lv::swiped</code>, <code>lv::hold</code> and
+<code>lv::pointer</code> say so on the error line. For
+<code>lv::theme({...})</code> GCC says
 <code>no matching function for call to 'theme(&lt;brace-enclosed initializer list&gt;)'</code>,
 and the note below it quotes the line
 <code>lv::theme is in &lt;lv/theme.hpp&gt;</code>.</p>

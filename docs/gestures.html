@@ -107,6 +107,28 @@ href="input.html">Input</a>). Neither is part of
 <h2 id="the-smallest-example">The smallest example</h2>
 <p>A page that takes a swipe with a handler, and a task that waits for
 one:</p>
+<figure class="code"><figcaption><span>tests/gesture.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+    {.id = <span class="s">&quot;page&quot;</span>, .scroll_dir = <span class="s">&quot;none&quot;</span>, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}, .on_swiped = &amp;on_swipe},
+    <span class="t">lv::button</span>({.id = <span class="s">&quot;ring&quot;</span>, .size = {<span class="n">100</span> * px, <span class="n">40</span> * px}}),
+    <span class="t">lv::box</span>({.id = <span class="s">&quot;scroller&quot;</span>, .scroll_dir = <span class="s">&quot;ver&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">100</span> * px}},
+            <span class="t">lv::box</span>({.id = <span class="s">&quot;tall&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">400</span> * px}})),
+    <span class="t">lv::box</span>({.id = <span class="s">&quot;quiet&quot;</span>, .align = <span class="s">&quot;bottom_right&quot;</span>, .gesture_bubble = false, .size = {<span class="n">80</span> * px, <span class="n">20</span> * px}}));
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>tests/gesture.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> waited = <span class="n">0</span>;
+<span class="t">lv::swipe</span> waited_for = <span class="t">lv::swipe::left</span>;
+<span class="t">lv::task</span>&lt;&gt; wait_for_a_swipe(<span class="t">lv::obj</span> page) {
+  waited_for = <span class="k">co_await</span> <span class="t">lv::swiped</span>(page);
+  ++waited;
+}
+<span class="t">lv::task</span>&lt;&gt; wait_for_left_or_right(<span class="t">lv::obj</span> page) {
+  waited_for = <span class="k">co_await</span> <span class="t">lv::swiped</span>&lt;<span class="t">lv::swipe::left</span>, <span class="t">lv::swipe::right</span>&gt;(page);
+  ++waited;
+}
+</code></pre>
+</figure>
 <p><code>.on_swiped = &amp;on_swipe</code> is called with the direction,
 <code>lv::swipe::left</code>, <code>right</code>, <code>up</code> or
 <code>down</code>: the way the finger moved.
@@ -135,6 +157,14 @@ the button it started on is not clicked when the finger is lifted. A
 wait for other directions leaves the press alone.</li>
 </ul>
 <h2 id="hold">Hold</h2>
+<figure class="code"><figcaption><span>tests/gesture.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="t">lv::state</span>&lt;<span class="t">lv::percent</span>&gt; progress{<span class="t">lv::percent</span>{<span class="n">0</span>}};
+<span class="k">int</span> hold_result = -<span class="n">1</span>;  <span class="c">// -1: not done, 0: false, 1: true</span>
+<span class="t">lv::task</span>&lt;&gt; hold_the_ring(<span class="t">lv::obj</span> ring, <span class="t">lv::duration</span> time) {
+  hold_result = <span class="k">co_await</span> <span class="t">lv::hold</span>(ring, time, progress) ? <span class="n">1</span> : <span class="n">0</span>;
+}
+</code></pre>
+</figure>
 <p><code>co_await lv::hold(ring, 1 * sec, progress)</code> gives
 <code>true</code> when the finger stayed on the widget for the whole
 time, and <code>false</code> when it was lifted before, or the drag
@@ -208,7 +238,7 @@ swipe. A page that is no scroll container needs
 and a hold is one animation while the finger stays. A hold allocates one
 animation of LVGL while it runs; a swipe allocates nothing.</li>
 <li><code>.on_swiped</code> is one more handler member of every widget
-in a props struct; it adds one name to the 70 or so handlers.</li>
+in a props struct; it adds one name to the 80 or so handlers.</li>
 </ul>
 <h2 id="limits">Limits</h2>
 <ul>

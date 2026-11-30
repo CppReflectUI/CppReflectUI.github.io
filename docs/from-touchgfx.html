@@ -114,7 +114,7 @@ Model.</p>
 <tr>
 <td>A screen made in Designer</td>
 <td>A <code>constexpr</code> tree:
-<code>lv::column({...})[children]</code></td>
+<code>lv::column({...}, children...)</code></td>
 </tr>
 <tr>
 <td><code>Box</code>, <code>Container</code></td>
@@ -147,13 +147,16 @@ value made from states</td>
 </tr>
 <tr>
 <td>A <code>ScrollList</code> of a few dozen items</td>
-<td><code>lv::each(items, &amp;item::id)[row template]</code> over an
-<code>lv::list</code>. See <a href="lists.html">Lists</a></td>
+<td><code>lv::each(items, &amp;item::id, row)</code>, a row template,
+over an <code>lv::list</code>. See <a href="lists.html">Lists</a></td>
 </tr>
 <tr>
 <td>A screen transition</td>
-<td>A page is mounted by <code>lv::mount&lt;tree&gt;</code>, and
-animated with <code>lv::animate</code></td>
+<td><code>lv::shown(state, {.enter, .leave}, arms...)</code> shows the
+page of a state's value; <code>lv::transition</code> slides or fades it
+in, and <code>.enter_back</code> and <code>.leave_back</code> the other
+way. See <a href="mounting.html#pages-that-follow-a-state">Where a tree
+lives</a></td>
 </tr>
 <tr>
 <td>An Animation or an easing equation</td>
@@ -265,7 +268,8 @@ name.</li>
 <td>Reusable parts</td>
 <td>C++ functions now, or wait for components with state and slots</td>
 <td>Write functions, and pass the state in as an argument. A part that
-takes children has no counterpart yet</td>
+takes children takes them as <code>lv::tree_node auto</code> parameters
+(<a href="concepts.html">Concepts</a>)</td>
 </tr>
 <tr>
 <td>Lists</td>
@@ -310,13 +314,22 @@ about 200 bytes of heap on a Cortex-M4</td>
 <td>Page switching</td>
 <td>Mount a page when shown and delete it when it goes, or mount all
 pages and hide them</td>
-<td>Mount and delete: a page that is not shown has no widgets. Animate
-the change with a task</td>
+<td><code>lv::shown(state, arms...)</code>: a page that is not shown has
+no widgets, and <code>.alive</code> keeps the pages shown last built and
+hidden. <code>.enter</code> and <code>.leave</code> animate the change,
+in the direction it goes. See <a
+href="mounting.html#pages-that-follow-a-state">Where a tree lives</a></td>
 </tr>
 <tr>
 <td>Themes</td>
 <td>One theme, or several that switch at run time</td>
-<td>One theme. A theme cannot change at run time yet</td>
+<td>Several, if the design has them:
+<code>display.follow(mode, {day, dark})</code> restyles every widget in
+place when a state changes, and
+<code>.look = lv::mode_look&lt;"tile"&gt;</code> gives a look a token
+file for each mode. See <a
+href="themes.html#a-display-that-follows-a-state">Themes</a> and <a
+href="looks.html#a-look-that-follows-the-mode">Looks</a></td>
 </tr>
 <tr>
 <td>Assets with an unclear licence</td>

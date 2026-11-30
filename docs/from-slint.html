@@ -113,7 +113,7 @@ checks. The printer demo of Slint is ported as an example:
 <tr>
 <td><code>export component App inherits Window { ... }</code></td>
 <td>A <code>constexpr</code> tree:
-<code>lv::column({...})[children]</code></td>
+<code>lv::column({...}, children...)</code></td>
 </tr>
 <tr>
 <td><code>VerticalLayout</code>, <code>HorizontalLayout</code></td>
@@ -160,7 +160,10 @@ coroutine that waits for the event</td>
 </tr>
 <tr>
 <td><code>states [ ... ]</code> and <code>transitions</code></td>
-<td><code>lv::match</code> on a state, and animations in a task</td>
+<td><code>lv::shown</code> on a state, with <code>.enter</code> and
+<code>.leave</code> transitions and <code>.enter_back</code> and
+<code>.leave_back</code> for the way back; <code>lv::match</code> on a
+value; <code>lv::animate</code> for the rest</td>
 </tr>
 <tr>
 <td><code>Timer { interval: 1s; }</code></td>
@@ -184,8 +187,8 @@ file</td>
 </tr>
 <tr>
 <td><code>for item in model</code></td>
-<td><code>lv::each(tracks, &amp;track::id)[row template]</code> over an
-<code>lv::list</code>. See <a href="lists.html">Lists</a></td>
+<td><code>lv::each(tracks, &amp;track::id, row)</code>, a row template,
+over an <code>lv::list</code>. See <a href="lists.html">Lists</a></td>
 </tr>
 <tr>
 <td><code>@tr("...")</code></td>
@@ -277,7 +280,8 @@ name.</li>
 <td>Reusable parts</td>
 <td>C++ functions now, or wait for components with state and slots</td>
 <td>Write functions, and pass the state in as an argument. A part that
-takes children has no counterpart yet</td>
+takes children takes them as <code>lv::tree_node auto</code> parameters
+(<a href="concepts.html">Concepts</a>)</td>
 </tr>
 <tr>
 <td>Lists</td>
@@ -322,16 +326,26 @@ about 200 bytes of heap on a Cortex-M4</td>
 <td>Page switching</td>
 <td>Mount a page when shown and delete it when it goes, or mount all
 pages and hide them</td>
-<td>Mount and delete: a page that is not shown has no widgets. Slint's
-<code>if</code> does this. <code>lv::one_of</code> does it for a root,
-in one memory: see <a href="mounting.html">Where a tree lives</a>. A page
-moved off screen keeps its widgets on the heap</td>
+<td><code>lv::shown(state, arms...)</code>: a page that is not shown has
+no widgets, and <code>.alive</code> keeps the pages shown last built and
+hidden. <code>.enter</code> and <code>.leave</code> animate the change,
+in the direction it goes. See <a
+href="mounting.html#pages-that-follow-a-state">Where a tree lives</a>.
+Slint's <code>if</code> does the same. <code>lv::one_of</code> does it
+for a root, in one memory. A page moved off screen keeps its widgets on
+the heap</td>
 </tr>
 <tr>
 <td>Themes</td>
 <td>One theme, or several that switch at run time</td>
-<td>One theme. A theme cannot change at run time yet, so Slint's other
-printer themes are left out</td>
+<td>Several, if the design has them:
+<code>display.follow(mode, {day, dark})</code> restyles every widget in
+place when a state changes, and
+<code>.look = lv::mode_look&lt;"tile"&gt;</code> gives a look a token
+file for each mode. See <a
+href="themes.html#a-display-that-follows-a-state">Themes</a> and <a
+href="looks.html#a-look-that-follows-the-mode">Looks</a>. The printer port
+keeps one of Slint's four themes</td>
 </tr>
 <tr>
 <td>Assets with an unclear licence</td>
@@ -359,10 +373,13 @@ while it scrolls is planned. The printer port shows its queue with
 <code>lv::each</code>: a change of a job touches the widgets of that job
 only.</li>
 <li><strong>Components with their own state and slots.</strong>
-<code>@children</code> has no counterpart. They are planned.</li>
-<li><strong>A style that follows a color state.</strong> A theme cannot
-change at run time yet, so Slint's four printer themes are not
-ported.</li>
+<code>@children</code> becomes <code>lv::tree_node auto</code>
+parameters of a part; a part with state of its own is planned.</li>
+<li><strong>A style that follows a color state.</strong> A display
+follows a state of an enum through its themes
+(<code>display.follow</code>), and a look follows the mode
+(<code>lv::mode_look</code>), but a style property bound to a state of a
+colour is missing. The printer port has one of Slint's four themes.</li>
 <li><strong>Gradients.</strong> A gradient is vertical or horizontal.
 Diagonal and multi-stop gradients are missing.</li>
 <li><strong>Translations.</strong> <code>@tr</code> has no counterpart

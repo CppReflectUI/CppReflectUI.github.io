@@ -314,7 +314,15 @@ value. A task started there with <code>lv::spawn(work, row)</code> ends
 when the row goes.
 <code>lv::row_view&lt;track_row&gt;{row}.get&lt;"title"&gt;()</code>
 finds a widget of the row by an id of its template, with no memory of
-its own. No example shows this yet.</p>
+its own. The printer's queue starts a task for each card,
+<code>lv::each(queue, &amp;job::id, {.on_row = &amp;start_card}, card)</code>,
+that waits for a tap on the card's delete button:</p>
+<figure class="code"><figcaption><span>examples/ports/slint/printer/print_page.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">void</span> start_card(<span class="t">lv::obj</span> row, <span class="k">const</span> job&amp; j) {
+  <span class="t">lv::spawn</span>(delete_on_tap(<span class="t">lv::obj</span>{<span class="t">lv::row_view</span>&lt;card&gt;{row}.get&lt;<span class="s">&quot;delete&quot;</span>&gt;().raw()}, j.id), row);
+}
+</code></pre>
+</figure>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>A key must say what it is. A plain <code>int</code> is refused:</p>
 <figure class="code"><figcaption><span>tests/fail/each_plain_key.cpp</span><span>C++26</span></figcaption>
@@ -325,7 +333,7 @@ its own. No example shows this yet.</p>
   <span class="k">const</span> <span class="k">char</span>* title;
 };
 <span class="k">constinit</span> <span class="t">lv::list</span>&lt;track, <span class="n">4</span>&gt; tracks;
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>[<span class="t">lv::each</span>(tracks, &amp;track::id)[<span class="t">lv::label</span>()]];
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(<span class="t">lv::each</span>(tracks, &amp;track::id, <span class="t">lv::label</span>()));
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
@@ -343,11 +351,11 @@ its own. No example shows this yet.</p>
   track_id id;
 };
 <span class="k">constinit</span> <span class="t">lv::list</span>&lt;track, <span class="n">4</span>&gt; tracks;
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>[<span class="t">lv::each</span>(tracks, &amp;track::id)[<span class="t">lv::label</span>()], <span class="t">lv::each</span>(tracks, &amp;track::id)[<span class="t">lv::label</span>()]];
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(<span class="t">lv::each</span>(tracks, &amp;track::id, <span class="t">lv::label</span>()), <span class="t">lv::each</span>(tracks, &amp;track::id, <span class="t">lv::label</span>()));
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: a widget holds at most one lv::each. Put each one in a widget of its own: lv::column[lv::each(a, &amp;row::id)[...]], lv::column[lv::each(b, &amp;row::id)[...]].
+<pre tabindex="0"><code>error: static assertion failed: lv: a widget holds at most one lv::each. Put each one in a widget of its own: lv::column(lv::each(a, &amp;row::id, row)), lv::column(lv::each(b, &amp;row::id, row)).
 </code></pre>
 </figure>
 <p>A field binding belongs in a row template:</p>
@@ -357,12 +365,12 @@ its own. No example shows this yet.</p>
 <span class="k">struct</span> track {
   <span class="k">const</span> <span class="k">char</span>* title;
 };
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>[<span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(&amp;track::title)})];
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(<span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(&amp;track::title)}));
 <span class="k">void</span> f(<span class="t">lv::obj</span> screen) { <span class="t">lv::mount</span>&lt;ui&gt;(screen); }
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: lv::bind(&amp;T::field) follows a field of a row, and this node is not in a row. Use it in the row template of lv::each: lv::each(tracks, &amp;track::id)[lv::label({.text = lv::bind(&amp;track::title)})].
+<pre tabindex="0"><code>error: static assertion failed: lv: lv::bind(&amp;T::field) follows a field of a row, and this node is not in a row. Use it in the row template of lv::each: lv::each(tracks, &amp;track::id, lv::label({.text = lv::bind(&amp;track::title)})).
 </code></pre>
 </figure>
 <p>These mistakes stop the build too, each with a test of its own in

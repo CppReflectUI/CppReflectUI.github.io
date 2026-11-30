@@ -123,7 +123,7 @@ page. The original keeps all four in the home page and moves each off
 screen with its <code>x</code> property. Only the Print page animates
 that move, so the other three appear at once.</p>
 <p>The port has the same screens and the same behaviour. It is about
-1300 lines of C++, with its screenshot tool and window, and a token file
+1800 lines of C++, with its screenshot tool and window, and a token file
 of about 470 lines. The test <code>ports_printer</code> shows every page
 on each push and compares it with a reference picture. The two pictures
 above are written by the test <code>ports_printer_shot</code>, which
@@ -625,7 +625,10 @@ at 135 degrees, and its color button has four stops.</td>
 <tr>
 <td>Only the Gradient theme is ported, and the side bar has no theme
 menu. The original has three more themes.</td>
-<td>A theme cannot change at run time yet.</td>
+<td>The port was written before a display could follow a state:
+<code>display.follow</code> now switches themes in place (<a
+href="themes.html#a-display-that-follows-a-state">Themes</a>), and the
+other themes are not ported yet.</td>
 </tr>
 <tr>
 <td>The settings page has no translations.</td>
@@ -713,10 +716,10 @@ the memory.</p>
 <h2 id="what-it-costs">What it costs</h2>
 <p>The first column is the port at commit <code>747c741</code>, before
 it used <code>lv::list</code> and <code>lv::each</code>. The second is
-the port at commit <code>d0df2dd</code>, as this page shows it. Both
-were measured on 2026-11-17 on one machine in one sitting, with LVGL
-v9.6.0 and GCC 16.2, with the same test and the same four jobs in the
-queue. Nothing else was compiling during the compile measurements.</p>
+the port at commit <code>d0df2dd</code>, as it was then. Both were
+measured on 2026-11-17 on one machine in one sitting, with LVGL v9.6.0
+and GCC 16.2, with the same test and the same four jobs in the queue.
+Nothing else was compiling during the compile measurements.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -880,7 +883,9 @@ one font in memory</td>
 <tr>
 <td>Icons</td>
 <td>PNG files decoded by the compiler, tinted by a token</td>
-<td>SVG on the device, or one picture for each color</td>
+<td>SVG on the device, one picture for each color, an icon font (<a
+href="icons.html">Icons</a>), or an A8 mask that a style tints
+(<code>lv::mask_file</code>)</td>
 <td>The device needs no decoder, and one picture serves every color</td>
 </tr>
 <tr>
@@ -894,7 +899,10 @@ one font in memory</td>
 <td>Themes</td>
 <td>One theme, Gradient</td>
 <td>All four themes</td>
-<td>A theme cannot change at run time yet</td>
+<td>The port was written before a display could follow a state:
+<code>display.follow</code> now switches themes in place (<a
+href="themes.html#a-display-that-follows-a-state">Themes</a>), and the
+other themes are not ported yet</td>
 </tr>
 </tbody>
 </table></div>

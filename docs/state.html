@@ -126,7 +126,8 @@ state has tells nobody, except a pointer, which cannot be compared.</p>
 change. Its follower is a small node on LVGL's heap, which goes with the
 widget.</p>
 <p>An arc, a slider, a roller and a dropdown also write the user's
-change back into the state.</p>
+change back into the state, and so does a checkbox or a switch through
+<code>.checked</code>.</p>
 <p>A state is usually a <code>constinit</code> global. It then holds its
 first value before <code>main</code> runs, and outlives every widget
 that follows it.</p>
@@ -452,7 +453,10 @@ an id or a property costs little to compile.</li>
 <li>A quantity in a state has an integer number:
 <code>0 * km / h</code>, not <code>0.0 * km / h</code>.</li>
 <li>A style property, a position and a size do not follow a state; a
-<code>set</code> at run time changes them.</li>
+<code>set</code> at run time changes them. A display's theme follows a
+state with <code>display.follow</code>, and a look follows the mode with
+<code>lv::mode_look</code> (<a
+href="themes.html#a-display-that-follows-a-state">Themes</a>).</li>
 <li>A text binding shows one value. A text made of two values is not a
 binding.</li>
 <li>A format shows the number of a quantity without its unit, so the

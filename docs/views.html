@@ -123,15 +123,16 @@ a look, or one made with <code>lv::style({...})</code>: <code>set</code>
 holds it by reference, so that its argument stays small on the
 stack.</p>
 <p><code>set({...})</code> decides while the program runs which
-properties it was given, so it links every setter of the widget: about
-15 KB on a microcontroller (<a href="targets.html">Targets</a>). Where
-code size counts, name the properties instead.
-<code>set&lt;"value", "range"&gt;(60, {0, 240})</code> takes the same
-typed values as <code>set({...})</code>, applies them in the same order,
-and links only the setters it names; a name the widget does not have is
-a compile error that names the nearest, and so is a name given twice.
-<code>set&lt;"value"&gt;(60)</code> sets one property through LVGL's own
-setter, with LVGL's arguments.</p>
+properties it was given, so it links every setter of the widget: 15,222
+bytes of setters on the Cortex-M4 slice (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/size-vs-c.md">size-vs-c.md</a>,
+measured 2026-11-28). Where code size counts, name the properties
+instead. <code>set&lt;"value", "range"&gt;(60, {0, 240})</code> takes
+the same typed values as <code>set({...})</code>, applies them in the
+same order, and links only the setters it names; a name the widget does
+not have is a compile error that names the nearest, and so is a name
+given twice. <code>set&lt;"value"&gt;(60)</code> sets one property
+through LVGL's own setter, with LVGL's arguments.</p>
 <p>Only <code>lv::mount</code> and <code>lv::owned&lt;T&gt;</code> own
 widgets. <code>lv::weak&lt;T&gt;</code> empties itself when LVGL deletes
 the widget.</p>

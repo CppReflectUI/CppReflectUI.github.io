@@ -157,6 +157,11 @@ what you name when you name any. A price with a euro sign, or a line
 with a middle dot, needs more than that, and naming them alone would
 leave out the letters. <code>lv::ascii_plus&lt;"..."&gt;</code> is the
 default characters and the ones you add:</p>
+<figure class="code"><figcaption><span>tests/font.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> price_type = <span class="t">lv::typeface</span>({{<span class="s">&quot;Montserrat&quot;</span>, <span class="n">400</span>, barlow_ttf, <span class="t">lv::ascii_plus</span>&lt;<span class="s">&quot;€·&quot;</span>&gt;}});
+<span class="k">constexpr</span> <span class="k">auto</span> price = price_type(tok.text.body);  <span class="c">// the default characters, and the euro sign and the middle dot</span>
+</code></pre>
+</figure>
 <ul>
 <li>It goes where the characters go: the fourth value of a typeface
 entry, or

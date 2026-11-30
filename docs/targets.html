@@ -113,7 +113,7 @@ tools/arm-toolchain.sh build/_tools/arm                      <span class="c"># b
 tools/arm-run.sh                                             <span class="c"># builds the slice, runs it in QEMU</span>
 </code></pre>
 </figure>
-<p>The nightly run of 2026-11-28 measured this at commit 34a61ac, with
+<p>The nightly run of 2026-11-30 measured this at commit 327793f, with
 LVGL's default configuration, where every widget and feature is on:</p>
 <div class="table"><table>
 <thead>
@@ -125,11 +125,11 @@ LVGL's default configuration, where every widget and feature is on:</p>
 <tbody>
 <tr>
 <td>Code of the slice (text)</td>
-<td>279,364 bytes</td>
+<td>246,808 bytes</td>
 </tr>
 <tr>
 <td>Initialised data (data)</td>
-<td>4,224 bytes</td>
+<td>192 bytes</td>
 </tr>
 <tr>
 <td>Zeroed data (bss)</td>
@@ -151,9 +151,8 @@ LVGL's C API alone: the same widgets, the label bound to an LVGL
 subject, and an LVGL timer that runs three times where the slice runs a
 task. The preset <code>arm-m4</code> builds it with the same LVGL, the
 same configuration and the same flags, and <code>tools/arm-run.sh</code>
-runs it after the slice. Both columns come from one local build of
-2026-11-28 (main at a4b254d with the contracts of the device), not from
-the nightly run above.</p>
+runs it after the slice. Both columns come from the nightly run of
+2026-11-30 at commit 327793f.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -165,7 +164,7 @@ the nightly run above.</p>
 <tbody>
 <tr>
 <td><code>.text</code></td>
-<td>261,896 bytes</td>
+<td>246,808 bytes</td>
 <td>244,288 bytes</td>
 </tr>
 <tr>
@@ -175,7 +174,7 @@ the nightly run above.</p>
 </tr>
 <tr>
 <td><code>.bss</code></td>
-<td>73,020 bytes</td>
+<td>73,016 bytes</td>
 <td>73,020 bytes</td>
 </tr>
 <tr>
@@ -190,8 +189,8 @@ the nightly run above.</p>
 </tr>
 </tbody>
 </table></div>
-<p>What differs, from the object file of the slice and the two link
-maps:</p>
+<p>What differs, from the object file of the slice and the two link maps
+of a local build of 2026-11-28 (a4b254d):</p>
 <ul>
 <li>The slice checks its contracts and the C program does not. The Arm
 toolchain file checks them with <code>quick_enforce</code>: a violated
@@ -201,8 +200,10 @@ memory, so the checks cost a few hundred bytes of code and no data
 <code>enforce</code> each check keeps a record with the name of its
 function in <code>.data</code>: 16 records in the slice, 113 before the
 checks of <code>bind_member</code> left the template.</li>
-<li>One run-time <code>set</code> of the dial is 6,300 bytes of code;
-the C program calls one setter.</li>
+<li>One run-time <code>set({.value = v})</code> of the dial was 6,300
+bytes of code; the slice now writes
+<code>dial.set&lt;"value"&gt;(v)</code>, which links the one setter that
+the C program calls.</li>
 <li>LVGL's library adds 4.5 KB more code to the slice than to the C
 program: functions the slice links and the C program does not.</li>
 <li>The slice follows its state with CppReflectUI's own watcher list;

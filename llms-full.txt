@@ -103,7 +103,7 @@ add_executable(quick_start main.cpp)
 target_link_libraries(quick_start PRIVATE cppreflectui::cppreflectui)
 ```
 
-`CPPREFLECTUI_UNITS` makes CppReflectUI fetch [mp-units](https://github.com/mpusz/mp-units), the library behind `120 * km / h`. Pin a commit of CppReflectUI instead of `main` for a product.
+`CPPREFLECTUI_UNITS` makes CppReflectUI fetch [mp-units](https://github.com/mpusz/mp-units), the library behind `120 * km / h`. Pin a release tag or a commit of CppReflectUI instead of `main` for a product.
 
 Then:
 
@@ -176,6 +176,7 @@ The table is written from what each header declares, read by reflection (`docs/r
 | `<lv/encoded_image.hpp>` | `lv::encoded_image` |
 | `<lv/font.hpp>` | `lv::ascii_plus`, `lv::face_file`, `lv::font`, `lv::latin1`, `lv::latin1_plus`, `lv::typeface` |
 | `<lv/gesture.hpp>` | `lv::hold`, `lv::swiped` |
+| `<lv/icons.hpp>` | `lv::glyph`, `lv::glyphs`, `lv::icon` |
 | `<lv/image.hpp>` | `lv::decoded_image`, `lv::image_file`, `lv::image_object`, `lv::image_of`, `lv::mask_file` |
 | `<lv/list.hpp>` | `lv::each`, `lv::list`, `lv::list_error`, `lv::row_view` |
 | `<lv/look.hpp>` | `lv::design`, `lv::design_of`, `lv::draw`, `lv::drawn_font`, `lv::font_object`, `lv::font_of`, `lv::look`, `lv::look_of` |
@@ -191,11 +192,12 @@ The table is written from what each header declares, read by reflection (`docs/r
 | `<lv/list.hpp>` | `lv::bind(&row::field)`: a field of a row |
 <!-- headers: end -->
 
-These are not in `<lv/all.hpp>`, because they are a platform, a design system or a tool, and each is included by itself:
+These are not in `<lv/all.hpp>`, because they are a platform, a design system, a tool or a large file, and each is included by itself:
 
 | Header | What it is |
 |---|---|
-| `<lv/signal.hpp>`, `<lv/signal_type.hpp>`, `<lv/signal_fonts.hpp>`, `<lv/signal_lamps.hpp>`, `<lv/signal_motion.hpp>` | Signal, the design system of the examples: its themes, its fonts (drawn in each file, or linked once from `cppreflectui::signal_type`), its lamp colours, its durations and easings |
+| `<lv/signal.hpp>`, `<lv/signal_type.hpp>`, `<lv/signal_fonts.hpp>`, `<lv/signal_lamps.hpp>`, `<lv/signal_motion.hpp>`, `<lv/signal_gesture.hpp>` | Signal, the design system of the examples: its themes, its fonts (drawn in each file, or linked once from `cppreflectui::signal_type`), its lamp colours, its durations and easings, its gesture limits |
+| `<lv/icons_font.hpp>` | The file of the icon font, `lv::icons::phosphor_bold_ttf`: a font file of 490 KB, which only the file that draws the font includes |
 | `<lv/host.hpp>` | The operating system's clock |
 | `<lv/ui_scheduler.hpp>` | Work posted from other threads |
 | `<lv/mcp.hpp>` | The agent kit's server |
@@ -209,7 +211,7 @@ For a template or a function of an opt-in header, the compiler names the header 
 error: static assertion failed: lv::list is in <lv/list.hpp>: add #include <lv/list.hpp>
 ```
 
-`lv::list`, `lv::each`, `lv::for_each`, `lv::for_each_field`, `lv::look`, `lv::image_file`, `lv::encoded_image`, `lv::runtime`, `lv::one_of` and `lv::pointer` say so on the error line. For `lv::theme({...})` GCC says `no matching function for call to 'theme(<brace-enclosed initializer list>)'`, and the note below it quotes the line `lv::theme is in <lv/theme.hpp>`.
+`lv::list`, `lv::each`, `lv::for_each`, `lv::for_each_field`, `lv::look`, `lv::mode_look`, `lv::image_file`, `lv::image_of`, `lv::mask_file`, `lv::encoded_image`, `lv::runtime`, `lv::resolved_tokens`, `lv::one_of`, `lv::shown`, `lv::when`, `lv::swiped`, `lv::hold` and `lv::pointer` say so on the error line. For `lv::theme({...})` GCC says `no matching function for call to 'theme(<brace-enclosed initializer list>)'`, and the note below it quotes the line `lv::theme is in <lv/theme.hpp>`.
 
 A class that is no template (`lv::scaled_font`, `lv::typeface`, `lv::pointer_feed`) cannot be declared without its header, so for it the compiler says only that the name does not exist. These are the messages, and what to add:
 
@@ -270,7 +272,7 @@ Where two qualities pull apart, a rule says which one wins, and why.
 
 | Id | Rule |
 |---|---|
-| [`no-boilerplate-1`](#no-boilerplate-1) | Write a screen as one constant tree, `constexpr auto ui = lv::column[...]`, and mount it; never create its widgets one by one. |
+| [`no-boilerplate-1`](#no-boilerplate-1) | Write a screen as one constant tree, `constexpr auto ui = lv::column(...)`, and mount it; never create its widgets one by one. |
 | [`no-boilerplate-2`](#no-boilerplate-2) | Make a property follow a state with `lv::bind`, instead of a handler that copies the value into the widget. |
 | [`no-boilerplate-3`](#no-boilerplate-3) | Write a handler that only changes a state as a lambda in the tree: `.on_clicked = [] { ++cups; }`. |
 | [`no-boilerplate-4`](#no-boilerplate-4) | Show rows that change with `lv::each` over an `lv::list`, and change the list, never the widgets. |
@@ -325,7 +327,7 @@ Say what the screen is, and let CppReflectUI write the code that builds it, keep
 
 ### no-boilerplate-1
 
-**Write a screen as one constant tree, `constexpr auto ui = lv::column[...]`, and mount it; never create its widgets one by one.**
+**Write a screen as one constant tree, `constexpr auto ui = lv::column(...)`, and mount it; never create its widgets one by one.**
 
 The compiler checks the whole tree against the widgets' properties, and `lv::mount` builds every widget and deletes them all when it ends.
 
@@ -709,7 +711,7 @@ Guide: [Lists](lists.md).
 
 A task that outlives its widgets keeps its frame and its timers, and goes on working for a screen that nobody sees.
 
-No example yet: the Tasks guide will add one.
+No snippet yet: step 4 of the tutorial (`examples/coffee/4-time/main.cpp`) and the bounce scene (`examples/bounce/scene.hpp`) spawn their tasks with an owner.
 
 Checked: no tool checks this rule yet.
 
@@ -721,15 +723,15 @@ Guide: [Tasks](tasks.md).
 
 **Change a mounted widget with `set({...})` written in place, and give it a named style or a look rather than `lv::style({...})` built in the call.**
 
-One `set` takes about 3.5 KB of stack on a Cortex-M4, and a style built inside the call adds about 2.6 KB more.
+One `set` takes about 2.6 KB of stack on a Cortex-M4 (2,600 bytes in the nightly probe of 2026-11-30), and a style built inside the call adds to it.
 
-No example yet: the `set` of the mounting example sits next to test code. A clean one comes with the Views and ids guide.
+No snippet yet: the `set` of the mounting example sits next to test code.
 
 Checked: no tool checks this rule yet.
 
-Measured on 2026-11-19, see [memory.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/memory.md). One `set({.value = v})` took 3,504 bytes of stack on a Cortex-M4 at -Os; with `lv::style({...})` inside it 6,120 bytes; with a look 3,504 bytes. The nightly probe `set_stack` measures it again.
+Measured on 2026-11-19, see [memory.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/memory.md). One `set({.value = v})` took 3,504 bytes of stack on a Cortex-M4 at -Os; with `lv::style({...})` inside it 6,120 bytes; with a look 3,504 bytes. Since 24994e3c (2026-11-29) a handler is carried alone and `set_value` takes 2,600 bytes; the inline style was not measured again. The nightly probe `set_stack` measures it again.
 
-Wins over a style written inline where it is used: on a Cortex-M4 the 2.6 KB of stack decide.
+Wins over a style written inline where it is used: on a Cortex-M4 the stack decides.
 
 Guide: Code that runs fast (not written yet).
 
@@ -785,7 +787,7 @@ Guide: [Themes](themes.md).
 
 LVGL keeps drawing into a frame that nobody sees, and only the program knows that the window is hidden or the panel is off.
 
-No example yet: the window platform hides its display; the guide Application and loop will show it.
+No snippet yet: the window platform hides its display (`examples/window/behaviour.cpp`).
 
 Checked: no tool checks this rule yet.
 
@@ -869,7 +871,7 @@ Guide: Code that runs fast (not written yet).
 
 Every frame of an animation redraws the area of the widget it moves, for as long as it runs.
 
-No example yet: the Animation guide will add one.
+No snippet yet: the ball of the bounce scene (`examples/bounce/scene.hpp`) is one small widget, and each fall and rise is an animation that ends.
 
 Checked: no tool checks this rule yet.
 
@@ -1313,7 +1315,23 @@ Guide: [State and bindings](state.md).
 
 The steps read in the order they happen, and the task ends with its owner.
 
-No example yet: the Tasks guide will add one.
+<!-- snippet: examples/bounce/scene.hpp bounce -->
+```cpp
+inline lv::task<> bounce(lv::view<"obj"> box_view) {
+  for (bool to_right = true;; to_right = !to_right) {
+    lv::spawn(slide(box_view, to_right ? left : right, to_right ? right : left), box_view);
+    co_await fall(box_view, drop_height);
+    for (int height = next_height(drop_height); height > last_height;
+         height     = next_height(height)) {
+      co_await rise(box_view, height);
+      co_await fall(box_view, height);
+    }
+    co_await lv::sleep(rest);
+    co_await rise(box_view, drop_height);  // picked up again
+    co_await lv::sleep(held);
+  }
+}
+```
 
 Checked: no tool checks this rule yet.
 
@@ -1481,7 +1499,7 @@ Grow the application, reuse its parts and extend CppReflectUI itself, without ch
 
 `main` only starts the application, and only the platform's file names the platform. A change then rebuilds one screen, and a reader finds each thing where the layout puts it.
 
-No example yet: a small program laid out by screen comes with the guide An application that grows.
+No snippet yet: step 6 of the tutorial (`examples/coffee/6-files`) is laid out by screen.
 
 Checked: no tool checks this rule yet. Not built yet: a layout check, switched on in CMake like the include check, for a file with two screens, a screen that includes another screen's header, a font drawn outside `design/` and a platform name outside `platform/`.
 
@@ -2293,7 +2311,7 @@ The test swipes with a finger, sample by sample, from points the tokens give, an
 
 ![Step 3: half way through the slide, the drinks page leaving to the left and the cup page coming in from the right](media/coffee-3.png)
 
-See [Mounting and slots](mounting.md) and [Swipes and holds](gestures.md).
+See [Where a tree lives](mounting.md) and [Swipes and holds](gestures.md).
 
 ## 4. Time
 
@@ -2411,7 +2429,7 @@ constexpr auto stepper(
 
 ![Step 5: the cup, with minus and plus as icons and BACK after a chevron](media/coffee-5-cup.png)
 
-See [Tokens](tokens.md), [Looks](looks.md) and [Icons](icons.md).
+See [Design tokens](tokens.md), [Looks](looks.md) and [Icons](icons.md).
 
 ## 6. Split into files
 
@@ -2472,7 +2490,7 @@ constexpr decltype(lv::image_of<"espresso-72">) photos[] = {
 
 The pictures are those of step 5, byte for byte.
 
-See [Mounting and slots](mounting.md), [Images](images.md) and [Fonts](fonts.md).
+See [Where a tree lives](mounting.md), [Images](images.md) and [Fonts](fonts.md).
 
 ## 7. A service page
 
@@ -2758,7 +2776,7 @@ A misspelled property is not named. GCC 16.2 says `no match for call to '(const 
 ## Rules
 
 <!-- rules: no-boilerplate-1 checked-2 expressive-6 expressive-7 -->
-- [`no-boilerplate-1`](rules.md#no-boilerplate-1): Write a screen as one constant tree, `constexpr auto ui = lv::column[...]`, and mount it; never create its widgets one by one.
+- [`no-boilerplate-1`](rules.md#no-boilerplate-1): Write a screen as one constant tree, `constexpr auto ui = lv::column(...)`, and mount it; never create its widgets one by one.
 - [`checked-2`](rules.md#checked-2): Write an LVGL enumerator as its name in quotes, `.align = "center"`; a misspelled name stops the build and lists the right ones.
 - [`expressive-6`](rules.md#expressive-6): Build a screen from named pieces: small constants, each at most about three levels deep, that the screen lists.
 - [`expressive-7`](rules.md#expressive-7): Write a tree in the call form and let clang-format lay it out: the children as arguments, two spaces, and a trailing comma after a property list when it should have one property per line.
@@ -2813,7 +2831,7 @@ A new value tells each follower in turn. A value equal to the one the state has 
 
 A bound property is set when its widget is built, then after each change. Its follower is a small node on LVGL's heap, which goes with the widget.
 
-An arc, a slider, a roller and a dropdown also write the user's change back into the state.
+An arc, a slider, a roller and a dropdown also write the user's change back into the state, and so does a checkbox or a switch through `.checked`.
 
 A state is usually a `constinit` global. It then holds its first value before `main` runs, and outlives every widget that follows it.
 
@@ -3045,7 +3063,7 @@ These mistakes stop the build too, each with a test of its own in `tests/fail/`:
 ## Limits
 
 - A quantity in a state has an integer number: `0 * km / h`, not `0.0 * km / h`.
-- A style property, a position and a size do not follow a state; a `set` at run time changes them.
+- A style property, a position and a size do not follow a state; a `set` at run time changes them. A display's theme follows a state with `display.follow`, and a look follows the mode with `lv::mode_look` ([Themes](themes.md#a-display-that-follows-a-state)).
 - A text binding shows one value. A text made of two values is not a binding.
 - A format shows the number of a quantity without its unit, so the format writes the unit: `"{} g in all"`.
 - Two changes are two changes: between `a = x;` and `b = y;`, a computed of both sees the new `a` and the old `b`.
@@ -3086,7 +3104,7 @@ A view is one pointer to an LVGL widget, typed by the widget's kind. Copying it 
 
 `set({...})` calls the widget's setters for the properties given, in the same order as a tree does. A style in it is a named style, a look, or one made with `lv::style({...})`: `set` holds it by reference, so that its argument stays small on the stack.
 
-`set({...})` decides while the program runs which properties it was given, so it links every setter of the widget: about 15 KB on a microcontroller ([Targets](targets.md)). Where code size counts, name the properties instead. `set<"value", "range">(60, {0, 240})` takes the same typed values as `set({...})`, applies them in the same order, and links only the setters it names; a name the widget does not have is a compile error that names the nearest, and so is a name given twice. `set<"value">(60)` sets one property through LVGL's own setter, with LVGL's arguments.
+`set({...})` decides while the program runs which properties it was given, so it links every setter of the widget: <!-- number: set_by_name.setters_bytes -->15,222<!-- /number --> bytes of setters on the Cortex-M4 slice ([size-vs-c.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/size-vs-c.md), measured <!-- number: set_by_name.date -->2026-11-28<!-- /number -->). Where code size counts, name the properties instead. `set<"value", "range">(60, {0, 240})` takes the same typed values as `set({...})`, applies them in the same order, and links only the setters it names; a name the widget does not have is a compile error that names the nearest, and so is a name given twice. `set<"value">(60)` sets one property through LVGL's own setter, with LVGL's arguments.
 
 Only `lv::mount` and `lv::owned<T>` own widgets. `lv::weak<T>` empties itself when LVGL deletes the widget.
 
@@ -3374,7 +3392,7 @@ An `lv::mounted` is never copied or moved. LVGL's handler on the root widget poi
 
 `set({...})` changes properties of a widget at run time, written in place as in a tree. A style in it is a named style, a look, or a style made with `lv::style({...})`: `set` holds a style by reference so that its argument stays small on the stack, and a style written out inline (`.style = {.radius = ...}`) is a compile error that says so. A prepared set of properties is a function that calls `set`, not a variable: a variable given to `set` is a compile error. A `set` calls the setters in the same order as a tree does, so what a tree sets in one order, a `set` sets in that order too.
 
-What a `set` costs in stack on a Cortex-M4: 3.5 KB for plain properties (`set({.value = 60})`), the same with a named style or a look, since the call holds a reference to it, and about 6.1 KB with a style written inline as `lv::style({...})`, which is built in the call. The budget of 4 KB that a nightly check keeps covers the first two. On a small stack, name the style or use a look.
+What a `set` costs in stack on a Cortex-M4: <!-- number: set_stack.bytes -->2,600<!-- /number --> bytes for plain properties (`set({.value = 60})`, the nightly probe of <!-- number: set_stack.date -->2026-11-30<!-- /number -->), the same with a named style or a look, since the call holds a reference to it, and more with a style written inline as `lv::style({...})`, which is built in the call (not measured since a handler became one pointer, 24994e3c). The budget of 4 KB that every pull request and every night check covers the first two. On a small stack, name the style or use a look.
 
 A mount is also refused with `lv::mount_error::out_of_memory` when LVGL's heap has less room in one piece than the longest list of styles a widget can have: 1008 bytes on a 64-bit target, 504 on a 32-bit one. LVGL v9.6.0 and the v10 pin grow a widget's list of styles without checking the allocation (lvgl/lvgl#11014), so CppReflectUI makes sure, before each style it adds, that the list could grow to its longest. A version of LVGL with the fix of lvgl/lvgl#11015 reports the failure itself; CppReflectUI then uses LVGL's answer and checks nothing beforehand.
 
@@ -3498,7 +3516,7 @@ An arm gets an `lv::held<failed>`, a small value that never owns: the slot, with
 
 A handle may be copied and kept. It holds again when the same tree is mounted again: it answers "does the slot hold `failed` now?", not "is this the mount I saw?". A handle must not outlive its slot: a slot is a `constinit` global, or it outlives its handles. Writing `lv::mounted<failed>&` in an arm is a compile error that says to write `lv::held<failed>`.
 
-A slot is for a root, as `unmount()` is: a window that shows one of several dialogs. Pages that take turns inside a tree are switched with `lv::shown`, which is planned and not built yet.
+A slot is for a root, as `unmount()` is: a window that shows one of several dialogs. Pages that take turns inside a tree are switched with `lv::shown` (above).
 
 ## In memory that is not a variable
 
@@ -3706,7 +3724,14 @@ A row that is a button joins the default group, so the keys move the selection. 
 
 ### Start work for a row
 
-`.on_row = &start` in the options of `lv::each` is called with each row that is built, and its value. A task started there with `lv::spawn(work, row)` ends when the row goes. `lv::row_view<track_row>{row}.get<"title">()` finds a widget of the row by an id of its template, with no memory of its own. No example shows this yet.
+`.on_row = &start` in the options of `lv::each` is called with each row that is built, and its value. A task started there with `lv::spawn(work, row)` ends when the row goes. `lv::row_view<track_row>{row}.get<"title">()` finds a widget of the row by an id of its template, with no memory of its own. The printer's queue starts a task for each card, `lv::each(queue, &job::id, {.on_row = &start_card}, card)`, that waits for a tap on the card's delete button:
+
+<!-- snippet: examples/ports/slint/printer/print_page.cpp on_row -->
+```cpp
+void start_card(lv::obj row, const job& j) {
+  lv::spawn(delete_on_tap(lv::obj{lv::row_view<card>{row}.get<"delete">().raw()}, j.id), row);
+}
+```
 
 ## What the compiler checks
 
@@ -3721,7 +3746,7 @@ struct track {
   const char* title;
 };
 constinit lv::list<track, 4> tracks;
-constexpr auto ui = lv::column[lv::each(tracks, &track::id)[lv::label()]];
+constexpr auto ui = lv::column(lv::each(tracks, &track::id, lv::label()));
 ```
 
 <!-- message: each_plain_key -->
@@ -3742,12 +3767,12 @@ struct track {
   track_id id;
 };
 constinit lv::list<track, 4> tracks;
-constexpr auto ui = lv::column[lv::each(tracks, &track::id)[lv::label()], lv::each(tracks, &track::id)[lv::label()]];
+constexpr auto ui = lv::column(lv::each(tracks, &track::id, lv::label()), lv::each(tracks, &track::id, lv::label()));
 ```
 
 <!-- message: each_twice_in_one_widget -->
 ```text
-error: static assertion failed: lv: a widget holds at most one lv::each. Put each one in a widget of its own: lv::column[lv::each(a, &row::id)[...]], lv::column[lv::each(b, &row::id)[...]].
+error: static assertion failed: lv: a widget holds at most one lv::each. Put each one in a widget of its own: lv::column(lv::each(a, &row::id, row)), lv::column(lv::each(b, &row::id, row)).
 ```
 
 A field binding belongs in a row template:
@@ -3759,13 +3784,13 @@ A field binding belongs in a row template:
 struct track {
   const char* title;
 };
-constexpr auto ui = lv::column[lv::label({.text = lv::bind(&track::title)})];
+constexpr auto ui = lv::column(lv::label({.text = lv::bind(&track::title)}));
 void f(lv::obj screen) { lv::mount<ui>(screen); }
 ```
 
 <!-- message: row_field_outside_each -->
 ```text
-error: static assertion failed: lv: lv::bind(&T::field) follows a field of a row, and this node is not in a row. Use it in the row template of lv::each: lv::each(tracks, &track::id)[lv::label({.text = lv::bind(&track::title)})].
+error: static assertion failed: lv: lv::bind(&T::field) follows a field of a row, and this node is not in a row. Use it in the row template of lv::each: lv::each(tracks, &track::id, lv::label({.text = lv::bind(&track::title)})).
 ```
 
 These mistakes stop the build too, each with a test of its own in `tests/fail/`:
@@ -3851,7 +3876,7 @@ constexpr auto home =
   lv::row({.size = {100 * pct, lv::size_content}}, lv::for_each<page, lv::but<page::none>>(tile));
 ```
 
-Each tile has its own handler: `shown = Page` is a different function for each enumerator, so nothing looks the enumerator up at run time. `lv::for_each` can stand among other children: `lv::column[header, lv::for_each<page>(tile), footer]`.
+Each tile has its own handler: `shown = Page` is a different function for each enumerator, so nothing looks the enumerator up at run time. `lv::for_each` can stand among other children: `lv::column(header, lv::for_each<page>(tile), footer)`.
 
 Two helpers derive something from the name of the enumerator:
 
@@ -4601,7 +4626,7 @@ Signal's gesture limits are LVGL's own defaults, in a header of their own, and a
 lv::pointer mouse{display, lv::signal::gesture};
 ```
 
-`gesture.swipe_distance` is 50 px, `gesture.swipe_speed` 3 px in each read of 33 ms, `gesture.scroll_limit` 10 px and `gesture.long_press` 400 ms. They are written from the gesture section of the design file into `include/lv/signal/gesture.json` by `tools/signal_tokens.py`. The design file is the repository's copy: nothing is written back to Claude Design, so a change of these values there needs the owner's yes. See [Swipes and holds](gestures.md).
+`gesture.swipe_distance` is 50 px, `gesture.swipe_speed` 3 px in each read of 33 ms, `gesture.scroll_limit` 10 px and `gesture.long_press` 400 ms. They are written from the gesture section of the design file into `include/lv/signal/gesture.json` by `tools/signal_tokens.py`. The design file is the repository's copy of Signal in Claude Design: the skill `skills/sync-signal` compares the two, and writes a change back only with the owner's yes. See [Swipes and holds](gestures.md).
 
 ## Make your own
 
@@ -4754,7 +4779,7 @@ constexpr auto service = lv::column(
   mode = lv::signal::mode::dark;  // every widget of the display changes in place
 ```
 
-- It changes what a **theme** gives: the screen, boxes, buttons, arcs, bars and the text they inherit. A node's own `.style`, with a token written in it, is constant and does not follow, and neither does a look from the project's tokens: they stay as they are. Take the colors of a screen from the theme if the screen is to follow.
+- It changes what a **theme** gives: the screen, boxes, buttons, arcs, bars and the text they inherit. A node's own `.style`, with a token written in it, is constant and does not follow, and neither does a plain look: they stay as they are. Take the colors of a screen from the theme if the screen is to follow, or give its looks a token file for each mode with `lv::mode_look` ([Looks](looks.md#a-look-that-follows-the-mode)).
 - The styles of the new theme take the place of the old ones where they stand in each widget's list, so a look or a node's style that was added after the theme still wins over it. Nothing is allocated or freed by a switch, in either direction, once LVGL has drawn the screen once (its own first change of a drawn screen makes a few things of its own).
 - The themes must have one shape: the same widgets and parts in the same order. Themes made by one description, as Signal's `day` and `dark` are, have. Themes of another shape end the program in `follow` with a contract violation, since adding and removing styles would allocate and move the theme's styles after the others.
 - The display restyles the active screen and LVGL's three layers. A screen that is not loaded keeps the theme it was made with until it is built again.
@@ -4785,7 +4810,7 @@ The option is off by default.
 - A shorthand (`pad_all`, `pad_hor`, `margin_ver`, `size`) is held as the properties it stands for. One rule decides when a style says a property twice, in a theme, in `lv::on`, in a node's `.style` and in a look alike: a long form (`pad_left`) beats a shorthand that covers it, and a narrower shorthand (`pad_hor`) beats a wider one (`pad_all`), in whatever order they are written.
 - A widget gets the styles of its own kind only. A slider does not get those of `bar`.
 - A member styles one part or one state. A part in a state is a selector in `style`: see above.
-- A display takes its theme when it is made. It cannot change it later.
+- A display takes its theme when it is made. It changes it only by following a state (above), to a theme of the same shape.
 
 <!-- https://cppreflectui.github.io/docs/looks.md -->
 
@@ -5390,6 +5415,10 @@ The tokens of this example are [examples/fonts/tokens.json](../examples/fonts/to
 A font holds the characters from the space to the tilde, and only what you name when you name any. A price with a euro sign, or a line with a middle dot, needs more than that, and naming them alone would leave out the letters. `lv::ascii_plus<"...">` is the default characters and the ones you add:
 
 <!-- snippet: tests/font.cpp extra -->
+```cpp
+constexpr auto price_type = lv::typeface({{"Montserrat", 400, barlow_ttf, lv::ascii_plus<"€·">}});
+constexpr auto price = price_type(tok.text.body);  // the default characters, and the euro sign and the middle dot
+```
 
 - It goes where the characters go: the fourth value of a typeface entry, or `lv::font<ttf>(size, lv::ascii_plus<"€·">)`. The split form takes the same typeface.
 - Each extra character costs what one of the 95 costs: about 0.75 G instructions of the compiler and about 120 bytes of flash at 16 px (measured with Barlow Medium). Two extra characters make a font 2.4 percent slower to build and 240 bytes larger.
@@ -5938,7 +5967,7 @@ These stop the build too, each with a test of its own in `tests/fail/`:
 |---|---|---|
 | Processor time | 24 animated arcs drawn into a frame nobody saw took 438 M instructions a second. With the display hidden, nothing is marked for drawing, and they took 15 M. | [visibility.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md), measured 2026-11-19 |
 | RAM | The frame or the band is the program's own memory, of the size its type gives. | [display.hpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/include/lv/display.hpp), from the code |
-| ROM | The application and the display objects were 1.6 KB of the code of the Cortex-M4 slice. | [Targets](targets.md), measured 2026-11-15 |
+| ROM | not measured yet | not measured yet |
 | Stack | not measured yet | not measured yet |
 | Compile time | not measured yet | not measured yet |
 
@@ -6043,7 +6072,28 @@ Both are in `#include <lv/gesture.hpp>`, and the pointer is in `#include <lv/poi
 A page that takes a swipe with a handler, and a task that waits for one:
 
 <!-- snippet: tests/gesture.cpp page -->
+```cpp
+constexpr auto ui = lv::column(
+    {.id = "page", .scroll_dir = "none", .size = {320 * px, 240 * px}, .on_swiped = &on_swipe},
+    lv::button({.id = "ring", .size = {100 * px, 40 * px}}),
+    lv::box({.id = "scroller", .scroll_dir = "ver", .size = {300 * px, 100 * px}},
+            lv::box({.id = "tall", .size = {300 * px, 400 * px}})),
+    lv::box({.id = "quiet", .align = "bottom_right", .gesture_bubble = false, .size = {80 * px, 20 * px}}));
+```
+
 <!-- snippet: tests/gesture.cpp waits -->
+```cpp
+int waited = 0;
+lv::swipe waited_for = lv::swipe::left;
+lv::task<> wait_for_a_swipe(lv::obj page) {
+  waited_for = co_await lv::swiped(page);
+  ++waited;
+}
+lv::task<> wait_for_left_or_right(lv::obj page) {
+  waited_for = co_await lv::swiped<lv::swipe::left, lv::swipe::right>(page);
+  ++waited;
+}
+```
 
 `.on_swiped = &on_swipe` is called with the direction, `lv::swipe::left`, `right`, `up` or `down`: the way the finger moved. `co_await lv::swiped(page)` gives the same value. The filter `lv::swiped<lv::swipe::left, lv::swipe::right>(page)` ignores the other directions and goes on waiting. As an arm of `lv::first` it is `lv::swiped(page).then([](lv::swipe d) { ... })`.
 
@@ -6057,6 +6107,13 @@ A page that takes a swipe with a handler, and a task that waits for one:
 ## Hold
 
 <!-- snippet: tests/gesture.cpp hold -->
+```cpp
+lv::state<lv::percent> progress{lv::percent{0}};
+int hold_result = -1;  // -1: not done, 0: false, 1: true
+lv::task<> hold_the_ring(lv::obj ring, lv::duration time) {
+  hold_result = co_await lv::hold(ring, time, progress) ? 1 : 0;
+}
+```
 
 `co_await lv::hold(ring, 1 * sec, progress)` gives `true` when the finger stayed on the widget for the whole time, and `false` when it was lifted before, or the drag became a scroll. While it stays, `progress` goes from 0 to 100; when it leaves, it goes back to 0. A bar or an arc follows the state through `lv::computed`. If the finger is down when the wait begins, the time runs from then. The state must outlive the wait.
 
@@ -6090,7 +6147,7 @@ error: use of deleted function 'void lv::hold(const V&, lv::duration, lv::state<
 ## What it costs
 
 - No scan of LVGL's names: a wait is an event handler on the widget, and a hold is one animation while the finger stays. A hold allocates one animation of LVGL while it runs; a swipe allocates nothing.
-- `.on_swiped` is one more handler member of every widget in a props struct; it adds one name to the 70 or so handlers.
+- `.on_swiped` is one more handler member of every widget in a props struct; it adds one name to the 80 or so handlers.
 
 ## Limits
 
@@ -6242,33 +6299,32 @@ tools/arm-toolchain.sh build/_tools/arm                      # builds newlib and
 tools/arm-run.sh                                             # builds the slice, runs it in QEMU
 ```
 
-The nightly run of <!-- number: arm_m4.cppreflectui.date -->2026-11-28<!-- /number --> measured this at commit <!-- number: arm_m4.cppreflectui.commit -->34a61ac<!-- /number -->, with LVGL's default configuration, where every widget and feature is on:
+The nightly run of <!-- number: arm_m4.cppreflectui.date -->2026-11-30<!-- /number --> measured this at commit <!-- number: arm_m4.cppreflectui.commit -->327793f<!-- /number -->, with LVGL's default configuration, where every widget and feature is on:
 
 | What | Size |
 |---|---|
-| Code of the slice (text) | <!-- number: arm_m4.cppreflectui.text -->279,364<!-- /number --> bytes |
-| Initialised data (data) | <!-- number: arm_m4.cppreflectui.data -->4,224<!-- /number --> bytes |
+| Code of the slice (text) | <!-- number: arm_m4.cppreflectui.text -->246,808<!-- /number --> bytes |
+| Initialised data (data) | <!-- number: arm_m4.cppreflectui.data -->192<!-- /number --> bytes |
 | Zeroed data (bss) | <!-- number: arm_m4.cppreflectui.bss -->73,016<!-- /number --> bytes |
 | LVGL's heap for the screen | <!-- number: arm_m4.cppreflectui.heap_screen -->988<!-- /number --> bytes |
 | LVGL's heap for the task | <!-- number: arm_m4.cppreflectui.heap_task -->128<!-- /number --> bytes |
 
 ### The same screen in plain C
 
-`tools/arm_slice_c.c` makes the screen of the slice with LVGL's C API alone: the same widgets, the label bound to an LVGL subject, and an LVGL timer that runs three times where the slice runs a task. The preset `arm-m4` builds it with the same LVGL, the same configuration and the same flags, and `tools/arm-run.sh` runs it after the slice. Both columns come from one local build of 2026-11-28 (main at a4b254d with the contracts of the device), not from the nightly run above.
+`tools/arm_slice_c.c` makes the screen of the slice with LVGL's C API alone: the same widgets, the label bound to an LVGL subject, and an LVGL timer that runs three times where the slice runs a task. The preset `arm-m4` builds it with the same LVGL, the same configuration and the same flags, and `tools/arm-run.sh` runs it after the slice. Both columns come from the nightly run of <!-- number: arm_m4.c_baseline.date -->2026-11-30<!-- /number --> at commit <!-- number: arm_m4.c_baseline.commit -->327793f<!-- /number -->.
 
-<!-- arm-c-baseline: both columns from one build; the nightly table above is a separate measurement -->
 | What | CppReflectUI (`slice.elf`) | Plain C (`slice_c.elf`) |
 |---|---|---|
-| `.text` | 261,896 bytes | 244,288 bytes |
-| `.data` | 192 bytes | 184 bytes |
-| `.bss` | 73,020 bytes | 73,020 bytes |
-| LVGL's heap for the screen | 988 bytes | 964 bytes |
-| LVGL's heap for the task (C: the timer) | 128 bytes | 36 bytes |
+| `.text` | <!-- number: arm_m4.cppreflectui.text -->246,808<!-- /number --> bytes | <!-- number: arm_m4.c_baseline.text -->244,288<!-- /number --> bytes |
+| `.data` | <!-- number: arm_m4.cppreflectui.data -->192<!-- /number --> bytes | <!-- number: arm_m4.c_baseline.data -->184<!-- /number --> bytes |
+| `.bss` | <!-- number: arm_m4.cppreflectui.bss -->73,016<!-- /number --> bytes | <!-- number: arm_m4.c_baseline.bss -->73,020<!-- /number --> bytes |
+| LVGL's heap for the screen | <!-- number: arm_m4.cppreflectui.heap_screen -->988<!-- /number --> bytes | <!-- number: arm_m4.c_baseline.heap_screen -->964<!-- /number --> bytes |
+| LVGL's heap for the task (C: the timer) | <!-- number: arm_m4.cppreflectui.heap_task -->128<!-- /number --> bytes | <!-- number: arm_m4.c_baseline.heap_task -->36<!-- /number --> bytes |
 
-What differs, from the object file of the slice and the two link maps:
+What differs, from the object file of the slice and the two link maps of a local build of 2026-11-28 (a4b254d):
 
 - The slice checks its contracts and the C program does not. The Arm toolchain file checks them with `quick_enforce`: a violated precondition stops the program at once, with no message and no record in memory, so the checks cost a few hundred bytes of code and no data (`docs/research/size-vs-c.md`). Under the default `enforce` each check keeps a record with the name of its function in `.data`: 16 records in the slice, 113 before the checks of `bind_member` left the template.
-- One run-time `set` of the dial is 6,300 bytes of code; the C program calls one setter.
+- One run-time `set({.value = v})` of the dial was 6,300 bytes of code; the slice now writes `dial.set<"value">(v)`, which links the one setter that the C program calls.
 - LVGL's library adds 4.5 KB more code to the slice than to the C program: functions the slice links and the C program does not.
 - The slice follows its state with CppReflectUI's own watcher list; the C program uses LVGL's subject. The slice's display puts a theme of CppReflectUI over LVGL's default theme; the C program has the default theme only.
 - The slice's task is a coroutine frame in LVGL's heap that waits on LVGL timers; the C task is one timer.
@@ -6300,7 +6356,7 @@ A part is a function that returns a piece of tree: a spin box, a card, a heading
 | `lv::event_handler` | Anything callable with an `lv::event` or with nothing, also a lambda that captures one pointer | `lv::event_handler auto clicked`, in code that runs: `view.on<>()` |
 | `lv::dependency` | An `lv::state` or an `lv::computed`: what a widget can follow | `const lv::dependency auto& count`, or the template argument `template <lv::dependency auto& Count>` |
 | `lv::state_value` | What a state can hold: a bool, an enum, a quantity, a named value, a colour, a pointer | `template <lv::state_value T>` |
-| `lv::tree_node` | A node of a tree: what `lv::button({...})[...]` makes, or a part returns | `lv::tree_node auto content` |
+| `lv::tree_node` | A node of a tree: what `lv::button({...}, child)` makes, or a part returns | `lv::tree_node auto content` |
 | `lv::view_value` | A view of a widget: `lv::obj`, `lv::view<"label">` | `lv::view_value auto widget` |
 | `lv::style_value` | The type of `.style`: what `lv::style({...})` makes | `lv::style_value auto extra` |
 | `lv::font_value` | What `.text_font` takes: a font from `lv::typeface`, `lv::raw(font)`, or `lv::bind(scaled)` | `const lv::font_value auto& font` |
@@ -6521,7 +6577,7 @@ A colour with an alpha, `"#3366ff80"`, gets an `"alpha"` member, and its token s
 A bare number for a length, a percentage written as a dimension and a `"$type": "string"` have no form in the standard: the tool leaves them, and `tools/check_tokens.py` names them.
 
 While a project converts, `rules.tokens_legacy_values` in the [settings](settings.md) makes `lv::tokens` read the old forms again.
-It is off by default and goes in the next release.
+It is in 0.1.0, off by default, and a later release removes it.
 
 ## If you have a `.clangd` already
 
@@ -6560,7 +6616,7 @@ There is no second language, no code generator and no engine: the C++ compiler c
 
 | Qt Quick | CppReflectUI |
 |---|---|
-| A `.qml` file with an `Item` tree | A `constexpr` tree: `lv::column({...})[children]`. Properties go in `()`, children in `[]` |
+| A `.qml` file with an `Item` tree | A `constexpr` tree: `lv::column({...}, children...)`. Properties go in `{}`, children follow them as arguments |
 | `Column`, `Row` | `lv::column`, `lv::row`. `lv::group` is a plain box with no padding of its own |
 | `anchors.centerIn: parent`, `x`, `y` | `.align = "center"`, `.x`, `.y` with a unit: `.x = 12 * px` |
 | `Text { text: ... }` | `lv::label({.text = ...})` |
@@ -6568,14 +6624,14 @@ There is no second language, no code generator and no engine: the C++ compiler c
 | A property binding `text: speed` | `.text = lv::bind(speed)` |
 | A binding with an expression | `lv::computed`, bound the same way |
 | A `Q_PROPERTY` of a model object | An `lv::state`. It has a type, and a measure has a unit |
-| A `Repeater` over a model | `lv::each(tracks, &track::id)[row template]` over an `lv::list`. See [Lists](lists.md) |
+| A `Repeater` over a model | `lv::each(tracks, &track::id, row)`, a row template, over an `lv::list`. See [Lists](lists.md) |
 | `Timer { onTriggered: ... }` | A coroutine: `co_await lv::sleep(100 * ms)` in an `lv::task` |
 | `Connections { onSomething: ... }` | A coroutine that waits: `co_await button.next().clicked` |
 | `NumberAnimation`, `Behavior`, easing | `lv::animate(widget, {.value = {0, 100}}, 300 * ms, lv::ease::in_quad)` |
-| `State` and `Transition` | `lv::match` on a state, and animations in a task |
+| `State` and `Transition` | `lv::shown` on a state, with `.enter` and `.leave` transitions and `.enter_back` and `.leave_back` for the way back; `lv::match` on a value; `lv::animate` for the rest |
 | `Image { source: "a.png" }` | `lv::image_file<a_png>`. The compiler decodes the PNG, and the device needs no decoder |
 | `FontLoader` and a font family | `lv::typeface`. The compiler makes the font from a TrueType file |
-| `Loader`, `StackView` | `lv::mount<tree>` creates a page and its owner deletes it. `lv::one_of` holds one of several trees in a slot, for a root. See [Where a tree lives](mounting.md). The printer port has a page switcher |
+| `Loader`, `StackView` | `lv::shown(current, lv::is<page::home>(home), ...)` builds the page of the state's value and deletes the one before; a page of another file is an `lv::page_of<tree>`. `lv::one_of` holds one of several trees in a slot, for a root. See [Where a tree lives](mounting.md#pages-that-follow-a-state). The printer port switches its pages this way |
 | A Qt Quick Controls style | A theme: `lv::theme({...})` gives each kind of widget its look |
 | Colors and sizes kept in one design file | A W3C Design Tokens file, read at compile time. A style takes tokens only |
 | A property of the wrong type | A compile error that says what the property takes |
@@ -6614,14 +6670,14 @@ The [walkthrough of the printer panel](port-slint-printer.md) ports a Slint demo
 
 | Decision | Options | Our advice |
 |---|---|---|
-| Reusable parts | C++ functions now, or wait for components with state and slots | Write functions, and pass the state in as an argument. A part that takes children has no counterpart yet |
+| Reusable parts | C++ functions now, or wait for components with state and slots | Write functions, and pass the state in as an argument. A part that takes children takes them as `lv::tree_node auto` parameters ([Concepts](concepts.md)) |
 | Lists | Fixed children, `lv::each` over an `lv::list`, or wait for a list that recycles its rows | `lv::each` for a list of up to a few dozen rows that changes. A long scrolling list that recycles its rows is a gap: decide before you start |
 | Translations | One language, one build for each language, or a switch at run time | `qsTr` has no counterpart. Keep the texts of a build in one header. A switch at run time is a gap |
 | Fonts, sizes and glyphs | Compile-time fonts with `lv::typeface`, or `lv::scaled_font` for a size known at run time | List the sizes the design uses, and the characters it shows. Each size costs compile time and flash: see [Fonts](fonts.md). `lv::scaled_font` needs `CPPREFLECTUI_TTF` |
 | Images | Compile-time pictures with `lv::image_file`, or files decoded on the device with `lv::encoded_image` | Icons and small art at compile time. Photos stay files, and a decoder is a CMake option: `CPPREFLECTUI_PNG` or `CPPREFLECTUI_JPEG`. Convert SVG to PNG at the size shown |
 | Memory budget | Measure with `app.heap()` after each mount | Measure on the target, and keep headroom. `app.heap()` reads zero when LVGL uses another allocator. A label or a button takes about 200 bytes of heap on a Cortex-M4 |
-| Page switching | Mount a page when shown and delete it when it goes, or mount all pages and hide them | Mount and delete: a page that is not shown has no widgets. A `Loader` that unloads its item does the same |
-| Themes | One theme, or several that switch at run time | One theme. A theme cannot change at run time yet |
+| Page switching | Mount a page when shown and delete it when it goes, or mount all pages and hide them | `lv::shown(state, arms...)`: a page that is not shown has no widgets, and `.alive` keeps the pages shown last built and hidden. `.enter` and `.leave` animate the change, in the direction it goes. See [Where a tree lives](mounting.md#pages-that-follow-a-state). A `Loader` that unloads its item does the same |
+| Themes | One theme, or several that switch at run time | Several, if the design has them: `display.follow(mode, {day, dark})` restyles every widget in place when a state changes, and `.look = lv::mode_look<"tile">` gives a look a token file for each mode. See [Themes](themes.md#a-display-that-follows-a-state) and [Looks](looks.md#a-look-that-follows-the-mode) |
 | Assets with an unclear licence | Use them, replace them, or leave them out | Replace them, and list each asset and its licence in a NOTICE file. A font's licence must allow its glyphs in a device. Assets of a Qt example keep that example's licence: Qt for MCUs examples are commercial, and some Qt 6 examples are BSD-3-Clause |
 | Something is missing | Change the design, leave it out, use `lv::raw(...)`, or wait | Look it up first. Then change the design, or leave it out and record it. Use `lv::raw(...)` for one reasoned exception |
 
@@ -6655,7 +6711,7 @@ The printer demo of Slint is ported as an example: `examples/ports/slint/printer
 
 | Slint | CppReflectUI |
 |---|---|
-| `export component App inherits Window { ... }` | A `constexpr` tree: `lv::column({...})[children]` |
+| `export component App inherits Window { ... }` | A `constexpr` tree: `lv::column({...}, children...)` |
 | `VerticalLayout`, `HorizontalLayout` | `lv::column`, `lv::row` |
 | `Rectangle` | `lv::box`, or `lv::group` for a box with no padding of its own |
 | `Text { text: ...; }` | `lv::label({.text = ...})` |
@@ -6666,12 +6722,12 @@ The printer demo of Slint is ported as an example: `examples/ports/slint/printer
 | `property <bool> over: speed > limit` | An `lv::computed`, bound like a state |
 | `callback clicked()` | A function pointer: `.on_clicked = &handler`, or a coroutine that waits for the event |
 | `animate x { duration: 200ms; easing: ease-in; }` | `lv::animate(widget, {.x = {0 * px, 80 * px}}, 200 * ms, lv::ease::in_quad)` |
-| `states [ ... ]` and `transitions` | `lv::match` on a state, and animations in a task |
+| `states [ ... ]` and `transitions` | `lv::shown` on a state, with `.enter` and `.leave` transitions and `.enter_back` and `.leave_back` for the way back; `lv::match` on a value; `lv::animate` for the rest |
 | `Timer { interval: 1s; }` | `co_await lv::sleep(1 * sec)` in an `lv::task` |
 | `@image-url("a.png")` | `lv::image_file<a_png>`, decoded by the compiler. A photo may stay a file: `lv::encoded_image` |
 | `Palette`, a global `Theme` | A theme, `lv::theme({...})`, and a W3C Design Tokens file |
 | A font in a `Text` | A `lv::typeface` that the compiler makes from a TrueType file |
-| `for item in model` | `lv::each(tracks, &track::id)[row template]` over an `lv::list`. See [Lists](lists.md) |
+| `for item in model` | `lv::each(tracks, &track::id, row)`, a row template, over an `lv::list`. See [Lists](lists.md) |
 | `@tr("...")` | Not there yet |
 | The Slint viewer and live preview | Screenshots: `lv::write_png`, and the agent tools |
 
@@ -6708,14 +6764,14 @@ The [walkthrough of the printer panel](port-slint-printer.md) follows them on a 
 
 | Decision | Options | Our advice |
 |---|---|---|
-| Reusable parts | C++ functions now, or wait for components with state and slots | Write functions, and pass the state in as an argument. A part that takes children has no counterpart yet |
+| Reusable parts | C++ functions now, or wait for components with state and slots | Write functions, and pass the state in as an argument. A part that takes children takes them as `lv::tree_node auto` parameters ([Concepts](concepts.md)) |
 | Lists | Fixed children, `lv::each` over an `lv::list`, or wait for a list that recycles its rows | `lv::each` for a list of up to a few dozen rows that changes. A long scrolling list that recycles its rows is a gap: decide before you start |
 | Translations | One language, one build for each language, or a switch at run time | `@tr` has no counterpart. Keep the texts of a build in one header. A switch at run time is a gap |
 | Fonts, sizes and glyphs | Compile-time fonts with `lv::typeface`, or `lv::scaled_font` for a size known at run time | List the sizes the design uses, and the characters it shows. Each size costs compile time and flash: see [Fonts](fonts.md). `lv::scaled_font` needs `CPPREFLECTUI_TTF` |
 | Images | Compile-time pictures with `lv::image_file`, or files decoded on the device with `lv::encoded_image` | Icons and small art at compile time. Photos stay files, and a decoder is a CMake option: `CPPREFLECTUI_PNG` or `CPPREFLECTUI_JPEG`. Convert SVG to PNG at the size shown |
 | Memory budget | Measure with `app.heap()` after each mount | Measure on the target, and keep headroom. `app.heap()` reads zero when LVGL uses another allocator. A label or a button takes about 200 bytes of heap on a Cortex-M4 |
-| Page switching | Mount a page when shown and delete it when it goes, or mount all pages and hide them | Mount and delete: a page that is not shown has no widgets. Slint's `if` does this. `lv::one_of` does it for a root, in one memory: see [Where a tree lives](mounting.md). A page moved off screen keeps its widgets on the heap |
-| Themes | One theme, or several that switch at run time | One theme. A theme cannot change at run time yet, so Slint's other printer themes are left out |
+| Page switching | Mount a page when shown and delete it when it goes, or mount all pages and hide them | `lv::shown(state, arms...)`: a page that is not shown has no widgets, and `.alive` keeps the pages shown last built and hidden. `.enter` and `.leave` animate the change, in the direction it goes. See [Where a tree lives](mounting.md#pages-that-follow-a-state). Slint's `if` does the same. `lv::one_of` does it for a root, in one memory. A page moved off screen keeps its widgets on the heap |
+| Themes | One theme, or several that switch at run time | Several, if the design has them: `display.follow(mode, {day, dark})` restyles every widget in place when a state changes, and `.look = lv::mode_look<"tile">` gives a look a token file for each mode. See [Themes](themes.md#a-display-that-follows-a-state) and [Looks](looks.md#a-look-that-follows-the-mode). The printer port keeps one of Slint's four themes |
 | Assets with an unclear licence | Use them, replace them, or leave them out | Replace them, and list each asset and its licence in a NOTICE file. A font's licence must allow its glyphs in a device |
 | Something is missing | Change the design, leave it out, use `lv::raw(...)`, or wait | Look it up first. Then change the design, or leave it out and record it. Use `lv::raw(...)` for one reasoned exception |
 
@@ -6724,8 +6780,8 @@ Numbers for the memory row come from `docs/research/memory.md`.
 ## Not there yet
 
 - **A `ListView` over a long model.** `lv::each` builds a row for each row of an `lv::list`, up to its capacity. A list that recycles its rows while it scrolls is planned. The printer port shows its queue with `lv::each`: a change of a job touches the widgets of that job only.
-- **Components with their own state and slots.** `@children` has no counterpart. They are planned.
-- **A style that follows a color state.** A theme cannot change at run time yet, so Slint's four printer themes are not ported.
+- **Components with their own state and slots.** `@children` becomes `lv::tree_node auto` parameters of a part; a part with state of its own is planned.
+- **A style that follows a color state.** A display follows a state of an enum through its themes (`display.follow`), and a look follows the mode (`lv::mode_look`), but a style property bound to a state of a colour is missing. The printer port has one of Slint's four themes.
 - **Gradients.** A gradient is vertical or horizontal. Diagonal and multi-stop gradients are missing.
 - **Translations.** `@tr` has no counterpart yet.
 
@@ -6749,15 +6805,15 @@ TouchGFX has a Designer that writes code, and a Model, View and Presenter split.
 
 | TouchGFX | CppReflectUI |
 |---|---|
-| A screen made in Designer | A `constexpr` tree: `lv::column({...})[children]` |
+| A screen made in Designer | A `constexpr` tree: `lv::column({...}, children...)` |
 | `Box`, `Container` | `lv::box`, `lv::group`, `lv::column`, `lv::row` |
 | `Image` | `lv::image({.src = lv::image_file<a_png>})`. The compiler decodes the PNG |
 | `TextArea` and a text resource | `lv::label({.text = ...})` |
 | `Button` and an interaction | `lv::button({.on_clicked = &handler})` |
 | `Slider`, `Gauge`, `CircularProgress` | `lv::slider`, `lv::arc`, `lv::bar` and the other LVGL widgets |
 | The Model and its Presenter | An `lv::state`, and an `lv::computed` for a value made from states |
-| A `ScrollList` of a few dozen items | `lv::each(items, &item::id)[row template]` over an `lv::list`. See [Lists](lists.md) |
-| A screen transition | A page is mounted by `lv::mount<tree>`, and animated with `lv::animate` |
+| A `ScrollList` of a few dozen items | `lv::each(items, &item::id, row)`, a row template, over an `lv::list`. See [Lists](lists.md) |
+| A screen transition | `lv::shown(state, {.enter, .leave}, arms...)` shows the page of a state's value; `lv::transition` slides or fades it in, and `.enter_back` and `.leave_back` the other way. See [Where a tree lives](mounting.md#pages-that-follow-a-state) |
 | An Animation or an easing equation | `lv::animate(widget, {...}, time, lv::ease::out_back)` |
 | A timer tick (`handleTickEvent`) | A coroutine: `co_await lv::sleep(20 * ms)` in an `lv::task` |
 | A font and its Typography | `lv::typeface`: the compiler makes the font from a TrueType file |
@@ -6799,14 +6855,14 @@ The [walkthrough of the printer panel](port-slint-printer.md) ports a Slint demo
 
 | Decision | Options | Our advice |
 |---|---|---|
-| Reusable parts | C++ functions now, or wait for components with state and slots | Write functions, and pass the state in as an argument. A part that takes children has no counterpart yet |
+| Reusable parts | C++ functions now, or wait for components with state and slots | Write functions, and pass the state in as an argument. A part that takes children takes them as `lv::tree_node auto` parameters ([Concepts](concepts.md)) |
 | Lists | Fixed children, `lv::each` over an `lv::list`, or wait for a list that recycles its rows | `lv::each` for a list of up to a few dozen rows that changes. A long scrolling list that recycles its rows is a gap: decide before you start |
 | Translations | One language, one build for each language, or a switch at run time | Text resources and languages have no counterpart. Keep the texts of a build in one header. A switch at run time is a gap |
 | Fonts, sizes and glyphs | Compile-time fonts with `lv::typeface`, or `lv::scaled_font` for a size known at run time | List the sizes the design uses, and the characters it shows. Each size costs compile time and flash: see [Fonts](fonts.md). `lv::scaled_font` needs `CPPREFLECTUI_TTF` |
 | Images | Compile-time pictures with `lv::image_file`, or files decoded on the device with `lv::encoded_image` | Icons and small art at compile time. Photos stay files, and a decoder is a CMake option: `CPPREFLECTUI_PNG` or `CPPREFLECTUI_JPEG`. Convert SVG to PNG at the size shown |
 | Memory budget | Measure with `app.heap()` after each mount | Measure on the target, and keep headroom. `app.heap()` reads zero when LVGL uses another allocator. A label or a button takes about 200 bytes of heap on a Cortex-M4 |
-| Page switching | Mount a page when shown and delete it when it goes, or mount all pages and hide them | Mount and delete: a page that is not shown has no widgets. Animate the change with a task |
-| Themes | One theme, or several that switch at run time | One theme. A theme cannot change at run time yet |
+| Page switching | Mount a page when shown and delete it when it goes, or mount all pages and hide them | `lv::shown(state, arms...)`: a page that is not shown has no widgets, and `.alive` keeps the pages shown last built and hidden. `.enter` and `.leave` animate the change, in the direction it goes. See [Where a tree lives](mounting.md#pages-that-follow-a-state) |
+| Themes | One theme, or several that switch at run time | Several, if the design has them: `display.follow(mode, {day, dark})` restyles every widget in place when a state changes, and `.look = lv::mode_look<"tile">` gives a look a token file for each mode. See [Themes](themes.md#a-display-that-follows-a-state) and [Looks](looks.md#a-look-that-follows-the-mode) |
 | Assets with an unclear licence | Use them, replace them, or leave them out | Replace them, and list each asset and its licence in a NOTICE file. A font's licence must allow its glyphs in a device. Read ST's terms for any asset that came with TouchGFX |
 | Something is missing | Change the design, leave it out, use `lv::raw(...)`, or wait | Look it up first. Then change the design, or leave it out and record it. Use `lv::raw(...)` for one reasoned exception |
 
@@ -6854,7 +6910,7 @@ The original keeps all four in the home page and moves each off screen with its 
 Only the Print page animates that move, so the other three appear at once.
 
 The port has the same screens and the same behaviour.
-It is about 1300 lines of C++, with its screenshot tool and window, and a token file of about 470 lines.
+It is about 1800 lines of C++, with its screenshot tool and window, and a token file of about 470 lines.
 The test `ports_printer` shows every page on each push and compares it with a reference picture.
 The two pictures above are written by the test `ports_printer_shot`, which runs the port's own screenshot tool.
 On LVGL v9.6.0, the tests `ports_printer_picture_home` and `ports_printer_picture_copy` fail when a picture here differs from what the port draws.
@@ -7322,7 +7378,7 @@ lv::task<> rise(lv::obj a, lv::obj b, lv::obj c, lv::obj d) {
 | What | Why |
 |---|---|
 | Gradients run vertically or horizontally. The original's tiles run at 135 degrees, and its color button has four stops. | A style takes two colors and a direction. |
-| Only the Gradient theme is ported, and the side bar has no theme menu. The original has three more themes. | A theme cannot change at run time yet. |
+| Only the Gradient theme is ported, and the side bar has no theme menu. The original has three more themes. | The port was written before a display could follow a state: `display.follow` now switches themes in place ([Themes](themes.md#a-display-that-follows-a-state)), and the other themes are not ported yet. |
 | The settings page has no translations. | `@tr` has no counterpart yet. |
 | Every sub-page slides in. In the original source only the Print page animates its position. | One `lv::shown` serves all four sub-pages. |
 | The ink tubes have no line at the surface of the ink. | The port does not draw it. |
@@ -7352,7 +7408,7 @@ Several jobs at once multiply the memory.
 ## What it costs
 
 The first column is the port at commit `747c741`, before it used `lv::list` and `lv::each`.
-The second is the port at commit `d0df2dd`, as this page shows it.
+The second is the port at commit `d0df2dd`, as it was then.
 Both were measured on 2026-11-17 on one machine in one sitting, with LVGL v9.6.0 and GCC 16.2, with the same test and the same four jobs in the queue.
 Nothing else was compiling during the compile measurements.
 
@@ -7407,9 +7463,9 @@ These numbers are in `docs/research/memory.md`.
 | Where state lives | In `job_options<Kind>` for Copy, Scan and USB, in the page's file for one page, or in `state.hpp` when pages share it | State inside a component made with the page | Components with state are planned. A page's state keeps its value while the page is away |
 | The queue | An `lv::list` of jobs, shown by `lv::each` | Mount a card for each job again on a change | A change touches the widgets of its own job |
 | Fonts | Made in the file that uses them, with `lv::typeface` | One file that makes every size | A page pays compile time only for the sizes it shows, and a size is one font in memory |
-| Icons | PNG files decoded by the compiler, tinted by a token | SVG on the device, or one picture for each color | The device needs no decoder, and one picture serves every color |
+| Icons | PNG files decoded by the compiler, tinted by a token | SVG on the device, one picture for each color, an icon font ([Icons](icons.md)), or an A8 mask that a style tints (`lv::mask_file`) | The device needs no decoder, and one picture serves every color |
 | Photos | `lv::encoded_image`: the JPEG stays a file | `lv::image_file`: decoded by the compiler | A photo of 314 x 362 pixels is far above the compiler's limit of 16384 pixels |
-| Themes | One theme, Gradient | All four themes | A theme cannot change at run time yet |
+| Themes | One theme, Gradient | All four themes | The port was written before a display could follow a state: `display.follow` now switches themes in place ([Themes](themes.md#a-display-that-follows-a-state)), and the other themes are not ported yet |
 
 The icons were SVG files in the original and are PNG files in the port.
 The one icon with its color in the picture is the arrow in `images/down.png`.
