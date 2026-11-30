@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Themes: CppReflectUI</title>
+<meta name="description" content="A theme gives every widget of a kind its look, so a screen needs no styles of its own. Signal comes with CppReflectUI, and you make your own from a token file.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="themes.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html" aria-current="page">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="themes">Themes</h1>
+<p>A theme gives every widget of a kind its look, so a screen needs no
+styles of its own. Signal comes with CppReflectUI, and you make your own
+from a token file.</p>
+<p><code>lv::theme</code> is in its own header:
+<code>#include &lt;lv/theme.hpp&gt;</code>; Signal's themes are in
+<code>&lt;lv/signal.hpp&gt;</code> (see <a href="which-header.html">Which
+header</a>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Signal, dark</th>
+<th>A theme of your own</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="media/theme-signal.png"
+alt="The screen in Signal: black ground, a lime ring at 72 percent and a square lime button" /></td>
+<td><img src="media/theme-paper.png"
+alt="The same screen in a paper look: cream ground, a red ring and a rounded red button" /></td>
+</tr>
+</tbody>
+</table></div>
+<p>Both pictures show this screen. It has no style in it.</p>
+<figure class="code"><figcaption><span>examples/theme/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::label</span>({.text = <span class="s">&quot;Battery&quot;</span>}),
+  <span class="t">lv::arc</span>(
+    {
+      .range = {<span class="n">0</span>, <span class="n">100</span>},
+      .size  = {<span class="n">110</span> * px, <span class="n">110</span> * px},
+      .value = <span class="n">72</span>,
+    },
+    <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;72 %&quot;</span>})
+  ),
+  <span class="t">lv::button</span>(<span class="t">lv::label</span>({.text = <span class="s">&quot;Charge&quot;</span>}))
+);
+</code></pre>
+</figure>
+<h2 id="use-signal">Use Signal</h2>
+<p>Signal is the design system of this project. Include it and give it
+to the display:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/signal.hpp&gt;</span>
+
+<span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark</span>};
+</code></pre>
+</figure>
+<ul>
+<li><code>lv::signal::dark</code> is for indoor devices and OLED
+screens. <code>lv::signal::day</code> is for screens read in
+sunlight.</li>
+<li>The theme covers the screen, boxes, buttons, arcs and bars. The
+other widgets keep LVGL's look.</li>
+<li>Signal's tokens are there for your own styles:
+<code>lv::signal::dark_tokens.color.muted</code>.</li>
+<li>A button moves its background and its text to a new state together,
+pressed or checked, in Signal's press time
+(<code>motion.duration.press</code>, 120 ms) along
+<code>motion.ease.out</code>. LVGL's own theme, which lies under
+Signal's, would move only the background, and 70 ms late: a segment just
+checked then showed the new text on the old background.</li>
+</ul>
+<h2 id="use-signals-typefaces">Use Signal's typefaces</h2>
+<p>Signal sets numbers and titles in Barlow Condensed and everything
+else in Barlow. A second header makes these fonts, and two themes that
+use them.</p>
+<p><img src="media/theme-signal-type.png"
+alt="Signal with its typefaces. The title LIVING ROOM, the reading 21.5 degrees in large condensed digits, a line of text and a lime button that says HOLD" /></p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/signal_type.hpp&gt;</span>
+
+<span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark_with_type</span>};
+</code></pre>
+</figure>
+<ul>
+<li><code>lv::signal::dark_with_type</code> and
+<code>lv::signal::day_with_type</code> are <code>dark</code> and
+<code>day</code> with Signal's fonts.</li>
+<li>All text is <code>body</code>: Barlow at 16 px. The text of a button
+is <code>label</code>: Barlow Condensed at 16 px.</li>
+<li>Text is inherited. A label in a box takes the font of the screen,
+and a label in a button takes the font of the button.</li>
+<li>The two fonts are <code>lv::signal::body_font</code> and
+<code>lv::signal::label_font</code>, for a style of your own.</li>
+<li>The fonts have no glyph for LVGL's symbols. A widget that draws one,
+such as the arrow of a drop-down list, shows an empty box in its
+place.</li>
+</ul>
+<p>The larger styles are yours to make, once each, in the file that
+shows them. <code>lv::signal::type</code> is Signal's typeface, and
+<code>lv::signal::type_tokens</code> is its typography.</p>
+<figure class="code"><figcaption><span>examples/signal_type/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A copy: a reference to the tokens would keep the token file in the program.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> text = <span class="t">lv::signal::type_tokens</span>.text;
+
+<span class="k">constexpr</span> <span class="k">auto</span> title = <span class="t">lv::signal::type</span>(text.title);  <span class="c">// 24 px, the space to the tilde</span>
+<span class="k">constexpr</span> <span class="k">auto</span> reading =
+  <span class="t">lv::signal::numerals</span>(text.numeral_l);  <span class="c">// 72 px, the sixteen characters of a reading</span>
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/signal_type/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {
+    .flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
+    .size       = {<span class="n">320</span> * px, <span class="n">240</span> * px},
+    .style      = {.pad_gap = <span class="t">lv::signal::dark_tokens</span>.space._2},
+  },
+  <span class="t">lv::label</span>(
+    {.text = <span class="s">&quot;LIVING ROOM&quot;</span>, .style = <span class="t">lv::style</span>({.text_font = title}) | text.title}
+  ),  <span class="c">// and its spacing</span>
+  <span class="t">lv::label</span>({
+    .text  = <span class="s">&quot;21.5°&quot;</span>,
+    .style = {.text_font = reading},
+  }),
+  <span class="t">lv::label</span>({.text = <span class="s">&quot;Heating to 22 degrees.&quot;</span>}), <span class="t">lv::button</span>(<span class="t">lv::label</span>({.text = <span class="s">&quot;HOLD&quot;</span>}))
+);
+</code></pre>
+</figure>
+<ul>
+<li><code>type</code> makes a font with the characters from the space to
+the tilde.</li>
+<li><code>numerals</code> makes a font with sixteen characters: the
+digits, the point, the colon, the minus, the percent sign, the degree
+sign and the space. Signal keeps its large numbers in such a font.</li>
+<li><code>numerals</code> holds Barlow Condensed at weight 700 only. A
+token of another style stops the build.</li>
+</ul>
+<h3 id="signals-fonts-linked-once">Signal's fonts linked once</h3>
+<p>A program of several files draws no Signal font in any of them. Link
+the library and include the other header:</p>
+<figure class="code"><div class="bar"><span>CMake</span></div>
+<pre tabindex="0"><code>set(CPPREFLECTUI_SIGNAL_TYPE ON)           <span class="c"># before CppReflectUI is added; the tests turn it on</span>
+target_link_libraries(app PRIVATE cppreflectui::signal_type)
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> &lt;lv/signal_fonts.hpp&gt;      <span class="c">// instead of &lt;lv/signal_type.hpp&gt;</span>
+
+<span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark_with_type</span>};
+<span class="t">lv::label</span>({.text = <span class="s">&quot;21.5&quot;</span>, .style = {.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.numeral-m&quot;</span>, <span class="t">lv::signal::type_design</span>&gt;}})
+</code></pre>
+</figure>
+<ul>
+<li>The names are those of <code>lv/signal_type.hpp</code>:
+<code>dark_with_type</code>, <code>day_with_type</code>,
+<code>body_font</code>, <code>label_font</code>,
+<code>type_tokens</code>. The fonts are the same glyphs, and the
+pictures are the same pixels. Include one of the two headers in a
+program, not both: the second stops the build and says so.</li>
+<li>The library draws the eight text styles of Signal, each in a file of
+its own (<code>lib/signal_type</code>). <code>title</code>,
+<code>label</code>, <code>body</code> and <code>caption</code> have the
+characters from the space to the tilde; the four <code>numeral-*</code>
+sizes have the sixteen of <code>numerals</code>. The linker takes only
+the fonts that the program names.</li>
+<li>A file that includes the header draws nothing: 78 G instructions
+instead of 250 G for the same screen. The library pays once, 108 G to
+118 G for each font, side by side.</li>
+<li><code>lv::signal::type</code> and <code>lv::signal::numerals</code>
+exist only in <code>lv/signal_type.hpp</code>, since they hold the font
+files.</li>
+<li>A font of the library is named with the design of Signal,
+<code>lv::font_of&lt;"text.title", lv::signal::type_design&gt;</code>.
+The build stops, before the link, when a file names one and the program
+links no library that draws it:
+<code>the font 'text.title' of the design lv::signal::type_design has no file that draws it. Link the library that draws it</code>.</li>
+</ul>
+<h3 id="what-the-typefaces-cost">What the typefaces cost</h3>
+<p>Measured once on one machine, with <code>-Os</code> for the flash.
+The 208 px rows were measured again once the compiler drew fonts glyph
+by glyph. The compile time comes on top of
+<code>lv/signal.hpp</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Font</th>
+<th>Characters</th>
+<th>Compile time</th>
+<th>In flash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>body</code> and <code>label</code>, 16 px: what the header
+makes</td>
+<td>95 each</td>
+<td>about 7 s</td>
+<td>13 KB</td>
+</tr>
+<tr>
+<td><code>type</code> at <code>title</code>, 24 px</td>
+<td>95</td>
+<td>about 4 s</td>
+<td>11 KB</td>
+</tr>
+<tr>
+<td><code>numerals</code> at <code>numeral-m</code>, 40 px</td>
+<td>16</td>
+<td>under 1 s</td>
+<td>4 KB</td>
+</tr>
+<tr>
+<td><code>numerals</code> at <code>numeral-l</code>, 72 px</td>
+<td>16</td>
+<td>about 2 s</td>
+<td>11 KB</td>
+</tr>
+<tr>
+<td><code>numerals</code> at <code>numeral-xl</code>, 104 px</td>
+<td>16</td>
+<td>about 3 s</td>
+<td>20 KB</td>
+</tr>
+<tr>
+<td><code>numerals</code> at <code>numeral-2xl</code>, 208 px</td>
+<td>16</td>
+<td>about 6 s</td>
+<td>75 KB</td>
+</tr>
+<tr>
+<td><code>type</code> at <code>numeral-l</code>, 72 px</td>
+<td>95</td>
+<td>about 11 s</td>
+<td>62 KB</td>
+</tr>
+<tr>
+<td><code>type</code> at <code>numeral-xl</code>, 104 px</td>
+<td>95</td>
+<td>about 21 s</td>
+<td>123 KB</td>
+</tr>
+<tr>
+<td><code>type</code> at <code>numeral-2xl</code>, 208 px</td>
+<td>95</td>
+<td>about 34 s</td>
+<td>480 KB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>This cost is why the fonts are not in <code>lv/signal.hpp</code>.
+Include <code>lv/signal_type.hpp</code> in one file, and make each
+larger font once.</li>
+<li><code>title</code> and <code>label</code> are capitals with wide
+spacing. The themes space the text of a button; for a style of your own,
+merge the token:
+<code>lv::style({.text_font = title}) | text.title</code>.</li>
+<li>A numeral style with all 95 characters takes six times the flash of
+<code>numerals</code>. Use <code>type</code> for it only when the
+reading has letters.</li>
+<li><code>numeral-2xl</code> is 208 px. <code>type</code> makes it too,
+but 95 characters of that size take 480 KB of flash and 5.4 GB of memory
+in the compiler. Use <code>numerals</code> for it.</li>
+</ul>
+<h3 id="tell-tale-lamps">Tell-tale lamps</h3>
+<p>The law defines the colour of some tell-tale lamps: direction
+indicators and lights on are green, the main beam is blue. Signal has a
+colour for each, in each theme, and they are in a header of their
+own:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/signal_lamps.hpp&gt;</span>
+
+<span class="k">constexpr</span> <span class="k">auto</span> indicator = <span class="t">lv::signal::lamps</span>.dark.green;  <span class="c">// lamps.day.green, lamps.dark.blue, lamps.day.blue</span>
+</code></pre>
+</figure>
+<ul>
+<li>A lamp colour is never a value, a state or a control. Normal has no
+colour in Signal.</li>
+<li>The colours are in <code>include/lv/signal/lamps.json</code>,
+written from the design file by <code>tools/signal_tokens.py</code>:
+every colour named <code>lamp-...</code> goes there, and not into the
+files of the themes.</li>
+<li>The header costs about 0.3 G instructions of compile time in the
+file that includes it. <code>lv/signal.hpp</code> and
+<code>lv/signal_type.hpp</code> do not include it, so a program without
+tell-tales pays nothing.</li>
+</ul>
+<h3 id="motion">Motion</h3>
+<p>Signal's durations and easings are the same in every theme, and they
+are in a header of their own:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/signal_motion.hpp&gt;</span>
+
+<span class="k">co_await</span> <span class="t">lv::animate</span>(view, {.value = {<span class="n">0</span>, <span class="n">100</span>}}, <span class="t">lv::signal::motion</span>.duration.settle, *<span class="t">lv::signal::motion</span>.ease.out);
+</code></pre>
+</figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Value</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>motion.duration.press</code></td>
+<td>120 ms</td>
+<td>the answer to a press</td>
+</tr>
+<tr>
+<td><code>motion.duration.enter</code></td>
+<td>220 ms</td>
+<td>a page, a panel or a value that comes into view</td>
+</tr>
+<tr>
+<td><code>motion.duration.settle</code></td>
+<td>480 ms</td>
+<td>a ring, a bar or a page that moves to its new place and comes to
+rest</td>
+</tr>
+<tr>
+<td><code>motion.ease.out</code></td>
+<td><code>cubic-bezier(0.2, 0.7, 0.2, 1)</code></td>
+<td>what arrives: fast at first, then slowly to rest</td>
+</tr>
+<tr>
+<td><code>motion.ease.in_out</code></td>
+<td><code>cubic-bezier(0.42, 0, 0.58, 1)</code></td>
+<td>what moves from one place on the screen to another</td>
+</tr>
+<tr>
+<td><code>motion.ease.back</code></td>
+<td><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code></td>
+<td>a small overshoot that comes back: a selection, a confirmed
+press</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>ease.back</code> leaves [0, 1] in y, as an overshoot does.
+LVGL's curves take y from -32 up to 32.</li>
+<li>The tokens are in <code>include/lv/signal/motion.json</code>,
+written from the motion section of the design file by
+<code>tools/signal_tokens.py</code>: a token named
+<code>duration-...</code> or <code>ease-...</code> goes there, and not
+into the files of the themes.</li>
+<li><code>lv/signal.hpp</code> reads the tokens, because its buttons
+take the press from them; this header names them.</li>
+</ul>
+<h3 id="gestures">Gestures</h3>
+<p>Signal's gesture limits are LVGL's own defaults, in a header of their
+own, and a pointer takes them:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/signal_gesture.hpp&gt;</span>
+
+<span class="t">lv::pointer</span> mouse{display, <span class="t">lv::signal::gesture</span>};
+</code></pre>
+</figure>
+<p><code>gesture.swipe_distance</code> is 50 px,
+<code>gesture.swipe_speed</code> 3 px in each read of 33 ms,
+<code>gesture.scroll_limit</code> 10 px and
+<code>gesture.long_press</code> 400 ms. They are written from the
+gesture section of the design file into
+<code>include/lv/signal/gesture.json</code> by
+<code>tools/signal_tokens.py</code>. The design file is the repository's
+copy: nothing is written back to Claude Design, so a change of these
+values there needs the owner's yes. See <a href="gestures.html">Swipes and
+holds</a>.</p>
+<h2 id="make-your-own">Make your own</h2>
+<p>A theme is one constant. It has a member for each kind of widget, and
+each member holds the styles a node of a tree can have:
+<code>style</code>, <code>style_pressed</code>,
+<code>style_indicator</code> and the rest.</p>
+<figure class="code"><figcaption><span>examples/theme/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
+  , <span class="n">0</span>
+};
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+
+<span class="k">constexpr</span> <span class="k">auto</span> paper = <span class="t">lv::theme</span>({
+  .arc = {
+    .style           = {.arc_color = tok.color.rule, .arc_width = tok.stroke.ring},
+    .style_indicator = {.arc_color = tok.color.accent, .arc_width = tok.stroke.ring},
+    .style_knob      = {.bg_opa = tok.opacity.none},
+  },
+  .button = {
+    .style = {
+      .bg_color     = tok.color.accent,
+      .pad_hor      = tok.space.button_x,
+      .pad_ver      = tok.space.button_y,
+      .radius       = tok.radius.button,
+      .shadow_width = tok.space.none,
+      .text_color   = tok.color.on_accent,
+    },
+    .style_pressed = {.bg_color = tok.color.ink},
+  },
+  .obj = {
+    .style = {
+      .bg_opa       = tok.opacity.none,
+      .border_width = tok.space.none,
+      .pad_all      = tok.space.edge,
+      .pad_gap      = tok.space.gap,
+      .text_color   = tok.color.ink,
+    },
+  },
+  .screen = {
+    .style = {.bg_color = tok.color.paper, .bg_opa = tok.opacity.opaque},
+  },
+});
+</code></pre>
+</figure>
+<p>The values are design tokens, as in every style. The token file of
+this example is <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/theme/tokens.json">examples/theme/tokens.json</a>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Styles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>screen</code></td>
+<td>A widget without a parent</td>
+</tr>
+<tr>
+<td><code>obj</code></td>
+<td>A plain box: <code>lv::box</code>, <code>lv::column</code>,
+<code>lv::row</code></td>
+</tr>
+<tr>
+<td><code>arc</code>, <code>bar</code>, <code>button</code>,
+<code>label</code>, ...</td>
+<td>The widget LVGL calls by that name</td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>LVGL's switch: <code>switch</code> is a C++ keyword</td>
+</tr>
+</tbody>
+</table></div>
+<p>The members are in alphabetical order, as designated initializers
+need.</p>
+<h2 id="style-a-part-in-a-state">Style a part in a state</h2>
+<p>A member styles one part or one state: <code>style_knob</code> is the
+knob, <code>style_pressed</code> is the widget while pressed. For a part
+in a state, such as the knob while pressed, put a selector into
+<code>style</code> with <code>lv::on</code>.</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> mine = <span class="t">lv::theme</span>({
+    .slider = {.style = <span class="t">lv::style</span>({.bg_color = tok.color.rule})
+                        | <span class="t">lv::on</span>(<span class="s">&quot;knob&quot;</span>, <span class="s">&quot;pressed&quot;</span>, {.bg_color = tok.color.accent})
+                        | <span class="t">lv::on</span>(<span class="s">&quot;indicator&quot;</span>, <span class="s">&quot;checked&quot;</span>, {.bg_color = tok.color.ink})},
+});
+</code></pre>
+</figure>
+<ul>
+<li>The first name is a part: <code>main</code>, <code>scrollbar</code>,
+<code>indicator</code>, <code>knob</code>, <code>selected</code>,
+<code>items</code>, <code>cursor</code>.</li>
+<li>The second name is a state: <code>default</code>,
+<code>checked</code>, <code>focused</code>, <code>pressed</code>,
+<code>disabled</code> and the others of LVGL.</li>
+<li>With one name, <code>lv::on</code> styles a part in the default
+state, or a state of the main part.</li>
+<li>A wrong name stops the build, and the message lists the right
+ones.</li>
+<li>A selector goes in <code>style</code> only. It names its own part,
+so <code>style_knob</code> cannot hold one.</li>
+<li>A node of a tree takes selectors the same way:
+<code>.style = base | lv::on("knob", "pressed", {...})</code>.</li>
+</ul>
+<p>The compiler makes a constant style of each selector, as it does for
+the rest of the theme. A selector costs no heap, and equal selectors
+share one style.</p>
+<h3 id="signal-and-selectors">Signal and selectors</h3>
+<p>Signal's themes are one description in <code>lv/signal.hpp</code>,
+the function <code>themed</code>. A part in a state goes into its
+<code>style</code> members the same way, with Signal's tokens. A ring
+with a knob that lights up while it is dragged would read:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code>.arc = {.style = <span class="t">lv::style</span>({.arc_color = Tok.color.line}) | <span class="t">lv::on</span>(<span class="s">&quot;knob&quot;</span>, <span class="s">&quot;pressed&quot;</span>, {.bg_color = Tok.color.active})},
+</code></pre>
+</figure>
+<p>Both Signal headers build their themes from that one description, so
+a selector added there reaches <code>dark</code>, <code>day</code> and
+the themes with fonts.</p>
+<h2 id="give-it-to-a-display">Give it to a display</h2>
+<p>The theme is the last argument of a display. This function draws the
+screen with any theme:</p>
+<figure class="code"><figcaption><span>examples/theme/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">bool</span> draw(<span class="t">lv::application</span>&amp; app, <span class="t">lv::theme_styles</span> theme, <span class="k">const</span> <span class="k">char</span>* file) {
+  <span class="t">lv::display</span> display{app, frame, theme};
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());
+  <span class="k">return</span> root &amp;&amp; <span class="t">lv::write_png</span>(display.screen(), file);
+}
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/theme/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> main() {
+  <span class="t">lv::application</span> app;
+  <span class="k">if</span> (!draw(app, <span class="t">lv::signal::dark</span>, <span class="s">&quot;theme_signal.png&quot;</span>)) <span class="k">return</span> <span class="n">1</span>;
+  <span class="k">if</span> (!draw(app, paper, <span class="s">&quot;theme_paper.png&quot;</span>)) <span class="k">return</span> <span class="n">2</span>;
+  <span class="k">return</span> <span class="n">0</span>;
+}
+</code></pre>
+</figure>
+<h2 id="a-display-that-follows-a-state">A display that follows a
+state</h2>
+<p>A display can follow a state: the theme of its value is the display's
+theme, and setting the state restyles every widget in place. Signal has
+the state's enum, <code>lv::signal::mode</code>, with <code>day</code>
+and <code>dark</code>.</p>
+<figure class="code"><figcaption><span>examples/theme_follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> mode{<span class="t">lv::signal::mode::day</span>};
+</code></pre>
+</figure>
+<p>The themes are given to the display after it is made, in the order of
+the enumerators:</p>
+<figure class="code"><figcaption><span>examples/theme_follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  display.follow(mode, {<span class="t">lv::signal::day</span>, <span class="t">lv::signal::dark</span>});  <span class="c">// day first, as the enum has it</span>
+</code></pre>
+</figure>
+<p>A row of the Service screen flips it: the dropdown lists the enum and
+follows the state.</p>
+<figure class="code"><figcaption><span>examples/theme_follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> service = <span class="t">lv::column</span>(
+  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Service&quot;</span>}),
+  <span class="t">lv::row</span>(
+    <span class="t">lv::label</span>({.text = <span class="s">&quot;Display&quot;</span>}), <span class="t">lv::dropdown</span>({
+                                      .options  = <span class="t">lv::options_of</span>&lt;<span class="t">lv::signal::mode</span>&gt;,
+                                      .selected = <span class="t">lv::bind</span>(mode),
+                                    })
+  ),
+  <span class="t">lv::button</span>({.id = <span class="s">&quot;start&quot;</span>}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Start&quot;</span>})),
+  <span class="t">lv::arc</span>({.id = <span class="s">&quot;ring&quot;</span>, .size = {<span class="n">80</span> * px, <span class="n">80</span> * px}, .value = <span class="n">60</span>})
+);
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/theme_follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  mode = <span class="t">lv::signal::mode::dark</span>;  <span class="c">// every widget of the display changes in place</span>
+</code></pre>
+</figure>
+<ul>
+<li>It changes what a <strong>theme</strong> gives: the screen, boxes,
+buttons, arcs, bars and the text they inherit. A node's own
+<code>.style</code>, with a token written in it, is constant and does
+not follow, and neither does a look from the project's tokens: they stay
+as they are. Take the colors of a screen from the theme if the screen is
+to follow.</li>
+<li>The styles of the new theme take the place of the old ones where
+they stand in each widget's list, so a look or a node's style that was
+added after the theme still wins over it. Nothing is allocated or freed
+by a switch, in either direction, once LVGL has drawn the screen once
+(its own first change of a drawn screen makes a few things of its
+own).</li>
+<li>The themes must have one shape: the same widgets and parts in the
+same order. Themes made by one description, as Signal's <code>day</code>
+and <code>dark</code> are, have. Themes of another shape end the program
+in <code>follow</code> with a contract violation, since adding and
+removing styles would allocate and move the theme's styles after the
+others.</li>
+<li>The display restyles the active screen and LVGL's three layers. A
+screen that is not loaded keeps the theme it was made with until it is
+built again.</li>
+<li>A widget made after the switch gets the new theme. A
+<code>lv::group</code> removes all styles of its widget, the theme's
+too, and holds none; the widgets in it do.</li>
+<li>Call <code>follow</code> once, before the screens are built, as a
+theme given to the constructor is. A display that was made with a theme
+of the same shape follows from that theme.</li>
+<li>Themes with different fonts change the fonts too, and the layout
+follows. Signal's <code>day_with_type</code> and
+<code>dark_with_type</code> share theirs.</li>
+</ul>
+<h2 id="what-a-theme-costs">What a theme costs</h2>
+<ul>
+<li><strong>No heap.</strong> The compiler works the theme out, and its
+styles are constants in read-only memory. LVGL keeps a pointer to
+each.</li>
+<li><strong>Compile time.</strong> A file that makes a theme compiles
+about a second longer. <code>lv/signal.hpp</code> makes two themes:
+about two seconds. Include it in one file.</li>
+</ul>
+<h2 id="drop-lvgls-own-theme">Drop LVGL's own theme</h2>
+<p>LVGL builds its default theme when the first display is made. It
+takes 2532 bytes of heap on a Cortex-M4. LVGL's simple and mono themes
+would take its place, so the option turns off all three. A theme that
+sets every look you need makes them dead weight. Turn it off in CMake,
+before CppReflectUI is added:
+<code>set(CPPREFLECTUI_NO_DEFAULT_THEME ON)</code>. A widget then has
+only the look your theme gives it, and a display without a theme shows
+LVGL's bare styles. Check each widget you use: a kind that your theme
+leaves out looks plain. The option is off by default.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>A theme is applied after LVGL's own theme. It only says what
+differs. Without LVGL's theme (see above) it is the whole look.</li>
+<li>A node still has the last word: its <code>.style</code> wins over
+the theme for the same part and state.</li>
+<li>A style for a state wins over one for the default state, wherever it
+comes from. A theme's <code>lv::on("knob", "pressed", ...)</code> beats
+a node's <code>.style_knob</code> while the knob is pressed. This is how
+LVGL picks a style.</li>
+<li>A shorthand (<code>pad_all</code>, <code>pad_hor</code>,
+<code>margin_ver</code>, <code>size</code>) is held as the properties it
+stands for. One rule decides when a style says a property twice, in a
+theme, in <code>lv::on</code>, in a node's <code>.style</code> and in a
+look alike: a long form (<code>pad_left</code>) beats a shorthand that
+covers it, and a narrower shorthand (<code>pad_hor</code>) beats a wider
+one (<code>pad_all</code>), in whatever order they are written.</li>
+<li>A widget gets the styles of its own kind only. A slider does not get
+those of <code>bar</code>.</li>
+<li>A member styles one part or one state. A part in a state is a
+selector in <code>style</code>: see above.</li>
+<li>A display takes its theme when it is made. It cannot change it
+later.</li>
+</ul>
+
+    <p class="doc-source"><a href="themes.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/themes.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

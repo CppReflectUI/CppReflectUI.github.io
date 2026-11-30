@@ -1,0 +1,65 @@
+# CppReflectUI
+
+> A C++26 framework over LVGL for embedded user interfaces: screens are checked at compile time, properties are typed, and user code calls no C. GCC 16.2 or newer.
+
+Every page below is Markdown. Its code blocks come from files that the project's tests compile and run. Read the quick start first, then Writing good CppReflectUI code (rules.md); llms-full.txt holds all pages in one file.
+
+## Start
+
+- [Quick start](https://cppreflectui.github.io/docs/quick-start.md): A speedometer for a 320 x 240 screen, in one short file. It shows the three ideas of CppReflectUI: a screen is a tree, a value is typed, and widgets follow a value.
+- [Which header](https://cppreflectui.github.io/docs/which-header.md): <lv/lv.hpp> is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. <lv/all.hpp> includes the core and all of them.
+- [Writing good CppReflectUI code](https://cppreflectui.github.io/docs/rules.md): The rules that make CppReflectUI code short, fast to run, fast to compile, checked by the compiler, clear and easy to grow.
+
+## Tutorial
+
+- [Build a coffee machine in seven steps](https://cppreflectui.github.io/docs/tutorial.md): This tutorial builds the touch panel of a coffee machine, 480 x 320, in seven programs. Each step adds one idea, and the page shows only what changed. The design is the mock-up in `design/coffee`: every step has its layout from the first one, and grows richer.
+
+## Core ideas
+
+- [The tree and its widgets](https://cppreflectui.github.io/docs/tree.md): A screen is one constant: a tree of widgets that the compiler checks and lv::mount builds.
+- [State and bindings](https://cppreflectui.github.io/docs/state.md): A state holds a typed value of the application, and every widget, computed value and effect that follows it changes with it.
+- [Views and ids](https://cppreflectui.github.io/docs/views.md): A view is a typed handle to one widget: it reads and changes the widget, and never deletes it.
+- [Values and units](https://cppreflectui.github.io/docs/values.md): Every value a property takes is typed: a length has a unit, an angle is in LVGL's unit, and an LVGL value is a name.
+- [Where a tree lives](https://cppreflectui.github.io/docs/mounting.md): lv::mount builds the widgets of a tree and returns an lv::mounted that owns them. The object also holds what the tree's nodes keep while the widgets exist. The compiler knows its size, so CppReflectUI allocates nothing for it: the object lives where the program puts it.
+
+## A screen that changes
+
+- [Lists](https://cppreflectui.github.io/docs/lists.md): A list shows a row template once for each row of an lv::list, and a change touches only the widgets of its own row.
+- [Repetition](https://cppreflectui.github.io/docs/repetition.md): lv::for_each writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the lv::for_each. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.
+- [Option lists](https://cppreflectui.github.io/docs/options.md): A dropdown and a roller show a list of options. LVGL takes the list as one text with a line break between the options. CppReflectUI takes the options as a list, and the compiler joins them.
+- [Match](https://cppreflectui.github.io/docs/match.md): lv::match chooses by value and is checked at compile time: every value has exactly one arm.
+- [Tasks](https://cppreflectui.github.io/docs/tasks.md): A task is a coroutine on LVGL's loop: UI steps written top to bottom, which wait for events, time and animations.
+- [Animation](https://cppreflectui.github.io/docs/animation.md): lv::animate moves one property of a widget from one value to another, and a task can wait for it to end.
+
+## How it looks
+
+- [Design tokens](https://cppreflectui.github.io/docs/tokens.md): Design tokens come from a Design Tokens Format file that the compiler reads, and a style takes them as typed constants.
+- [Themes](https://cppreflectui.github.io/docs/themes.md): A theme gives every widget of a kind its look, so a screen needs no styles of its own. Signal comes with CppReflectUI, and you make your own from a token file.
+- [Looks](https://cppreflectui.github.io/docs/looks.md): A look is a named group of the project's design tokens, used as a style: .style = lv::look<"tile">. The code says what an element is, and the token file says how it looks.
+- [Fonts](https://cppreflectui.github.io/docs/fonts.md): The compiler reads a TrueType file and makes the font. The device gets glyph pictures in read-only memory: no heap, no code that draws outlines, and no converter to run.
+- [Icons](https://cppreflectui.github.io/docs/icons.md): An icon is a character of an icon font. CppReflectUI knows the names of Phosphor's icons, checks each one where it is written, and draws a font of only the icons you name.
+- [Images](https://cppreflectui.github.io/docs/images.md): The compiler decodes a PNG file and stores its pixels in read-only memory, in the form the display draws fastest. The device needs no decoder and no heap.
+
+## The program
+
+- [Application and loop](https://cppreflectui.github.io/docs/application.md): A program starts LVGL with two objects, lv::application and lv::display, and calls no C function of LVGL.
+- [A pointer](https://cppreflectui.github.io/docs/input.md): A mouse or a touch panel is an lv::pointer, an object of the program tied to a display, as the display is tied to the application. It is in its own header: #include <lv/pointer.hpp>.
+- [Swipes and holds](https://cppreflectui.github.io/docs/gestures.md): A finger that moves across a page is a swipe; a finger that stays on a widget is a hold. A swipe gives its direction as a value, to a handler or to a task that waits for it. A hold gives its progress in a state.
+- [Project settings](https://cppreflectui.github.io/docs/settings.md): A program names one settings file, cppreflectui.json, and every file of the program reads it. It says what the program may use, how strict CppReflectUI is, and what the compiler may do. A part of CppReflectUI that the file forbids is a compile error that names the key.
+- [Targets](https://cppreflectui.github.io/docs/targets.md): Where a program of CppReflectUI runs: a desktop, a microcontroller, and, as an experiment, a browser.
+
+## Growing
+
+- [Concepts for parts](https://cppreflectui.github.io/docs/concepts.md): A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace lv. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.
+
+## Tools
+
+- [Editor support](https://cppreflectui.github.io/docs/editor-support.md): CppReflectUI is C++26 with reflection, and only GCC 16 compiles it. clangd, the language server behind most editors, cannot parse it. One CMake line gives clangd stub headers to read instead: the same public API, written as plain C++.
+
+## Coming from another framework
+
+- [Coming from Qt Quick](https://cppreflectui.github.io/docs/from-qt.md): You write QML or use Qt Quick for MCUs, and want the same kind of screen in C++. This page maps what you know to what CppReflectUI has today.
+- [Coming from Slint](https://cppreflectui.github.io/docs/from-slint.md): You write .slint files and want the same kind of screen in C++. This page maps what you know to what CppReflectUI has today.
+- [Coming from TouchGFX](https://cppreflectui.github.io/docs/from-touchgfx.md): You use TouchGFX Designer and its generated code, and want to write the screens as C++. This page maps what you know to what CppReflectUI has today. It describes concepts, not every detail of TouchGFX.
+- [Port walkthrough: the Slint printer panel](https://cppreflectui.github.io/docs/port-slint-printer.md): A touch panel for a printer, ported from a Slint demo to CppReflectUI with the same screens and the same behaviour. This page shows the result, how the port is organised, what differs from the original, and which choices were made.
+- [Port LVGL's own examples](https://cppreflectui.github.io/docs/port-lvgl-examples.md): LVGL ships its examples in C, and CppReflectUI rewrites them. A test compares each port with the C original pixel for pixel, so a port cannot drift from what LVGL draws.

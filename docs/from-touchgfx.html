@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Coming from TouchGFX: CppReflectUI</title>
+<meta name="description" content="You use TouchGFX Designer and its generated code, and want to write the screens as C++. This page maps what you know to what CppReflectUI has today. It describes concepts, not every detail of TouchGFX.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="from-touchgfx.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html" aria-current="page">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="coming-from-touchgfx">Coming from TouchGFX</h1>
+<p>You use TouchGFX Designer and its generated code, and want to write
+the screens as C++. This page maps what you know to what CppReflectUI
+has today. It describes concepts, not every detail of TouchGFX.</p>
+<p>TouchGFX has a Designer that writes code, and a Model, View and
+Presenter split. In CppReflectUI you write the screen yourself, as a
+<code>constexpr</code> tree, and a typed state plays the part of the
+Model.</p>
+<h2 id="concepts">Concepts</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>TouchGFX</th>
+<th>CppReflectUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A screen made in Designer</td>
+<td>A <code>constexpr</code> tree:
+<code>lv::column({...})[children]</code></td>
+</tr>
+<tr>
+<td><code>Box</code>, <code>Container</code></td>
+<td><code>lv::box</code>, <code>lv::group</code>,
+<code>lv::column</code>, <code>lv::row</code></td>
+</tr>
+<tr>
+<td><code>Image</code></td>
+<td><code>lv::image({.src = lv::image_file&lt;a_png&gt;})</code>. The
+compiler decodes the PNG</td>
+</tr>
+<tr>
+<td><code>TextArea</code> and a text resource</td>
+<td><code>lv::label({.text = ...})</code></td>
+</tr>
+<tr>
+<td><code>Button</code> and an interaction</td>
+<td><code>lv::button({.on_clicked = &amp;handler})</code></td>
+</tr>
+<tr>
+<td><code>Slider</code>, <code>Gauge</code>,
+<code>CircularProgress</code></td>
+<td><code>lv::slider</code>, <code>lv::arc</code>, <code>lv::bar</code>
+and the other LVGL widgets</td>
+</tr>
+<tr>
+<td>The Model and its Presenter</td>
+<td>An <code>lv::state</code>, and an <code>lv::computed</code> for a
+value made from states</td>
+</tr>
+<tr>
+<td>A <code>ScrollList</code> of a few dozen items</td>
+<td><code>lv::each(items, &amp;item::id)[row template]</code> over an
+<code>lv::list</code>. See <a href="lists.html">Lists</a></td>
+</tr>
+<tr>
+<td>A screen transition</td>
+<td>A page is mounted by <code>lv::mount&lt;tree&gt;</code>, and
+animated with <code>lv::animate</code></td>
+</tr>
+<tr>
+<td>An Animation or an easing equation</td>
+<td><code>lv::animate(widget, {...}, time, lv::ease::out_back)</code></td>
+</tr>
+<tr>
+<td>A timer tick (<code>handleTickEvent</code>)</td>
+<td>A coroutine: <code>co_await lv::sleep(20 * ms)</code> in an
+<code>lv::task</code></td>
+</tr>
+<tr>
+<td>A font and its Typography</td>
+<td><code>lv::typeface</code>: the compiler makes the font from a
+TrueType file</td>
+</tr>
+<tr>
+<td>A color or size set in code</td>
+<td>A design token. A style takes tokens only</td>
+</tr>
+<tr>
+<td>The framebuffer strategy, partial buffers</td>
+<td><code>lv::frame</code> for the whole picture and
+<code>lv::band</code> for a few lines at a time</td>
+</tr>
+<tr>
+<td>The HAL and the display driver</td>
+<td>A panel function:
+<code>lv::display display{app, frame, &amp;changed}</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-get-that-touchgfx-does-not-give">What you get that
+TouchGFX does not give</h2>
+<ul>
+<li><strong>No tool in the loop.</strong> The screen is a text file, so
+it is reviewed, diffed and written by an agent like any code.</li>
+<li><strong>Not tied to one vendor.</strong> The code runs on any target
+that GCC 16 and LVGL support. TouchGFX's terms tie it to ST hardware, so
+check the terms of your version.</li>
+<li><strong>Mistakes stop the build.</strong> A wrong property or a
+missing unit is a compile error with a message that says how to fix
+it.</li>
+<li><strong>MIT licence.</strong> CppReflectUI and LVGL are free to use
+in a product.</li>
+</ul>
+<h2 id="memory-honestly">Memory, honestly</h2>
+<p>TouchGFX plans all its memory in advance. LVGL uses a heap for its
+widgets, and CppReflectUI keeps its own use of it small. A constant text
+stays in flash. A constant style is shared by every node that repeats
+it. The heap of a mounted screen is measured, not guessed: see
+<code>docs/research/memory.md</code> for the numbers on a Cortex-M4.
+What CppReflectUI keeps for a screen can go where the program says, with
+<code>lv::mount_in</code>, and its size is a constant (see <a
+href="mounting.html">Where a tree lives</a>). LVGL's widgets stay on
+LVGL's heap, so a fixed region for a whole screen is not built yet.</p>
+<h2 id="how-to-port-step-by-step">How to port, step by step</h2>
+<p>These steps describe concepts, not every detail of TouchGFX. The <a
+href="port-slint-printer.html">walkthrough of the printer panel</a> ports
+a Slint demo, and the steps are the same.</p>
+<ol type="1">
+<li><strong>Inventory the source UI.</strong> List the screens, and the
+widgets and containers on each. List the Model and what each Presenter
+reads from it, the text resources and languages, the fonts, the images,
+the interactions and the transitions. Check each against the concept
+table above and the list of what is not there yet.</li>
+<li><strong>Make the decisions below.</strong> Do it before you write
+code. Languages, lists and memory change the shape of the port.</li>
+<li><strong>Make the token file.</strong> Copy the colors, sizes and
+durations that your screens use into a W3C Design Tokens file. Add each
+font as a type style. A style takes tokens only.</li>
+<li><strong>Port screen by screen, one file for each page.</strong> A
+page is one constant tree and one function that mounts it. Start with
+the screen that needs the fewest other parts. A container you reuse
+becomes a C++ function that returns a piece of tree.</li>
+<li><strong>Bind state.</strong> A value that the Model gives to a
+Presenter becomes an <code>lv::state</code>. A value made from others
+becomes an <code>lv::computed</code>. Keep a page's own state in the
+page's file, and shared state in one header.</li>
+<li><strong>Add behaviour.</strong> An interaction becomes a function,
+named as <code>.on_clicked = &amp;handler</code>. A tick handler becomes
+a coroutine that sleeps. An animation becomes <code>lv::animate</code>
+in a task.</li>
+<li><strong>Build and run.</strong> Build a page as soon as it is
+written. Write each page as a PNG file with <code>lv::write_png</code>,
+so that you and an agent can look at the result without a display.</li>
+<li><strong>Compare a screenshot.</strong> Take a screenshot of the
+TouchGFX screen at the same size, and put it beside the port. Keep the
+port's picture as a reference, and let a test compare every page on each
+push, as <code>tests/ports_printer.cpp</code> does.</li>
+<li><strong>Check the memory.</strong> TouchGFX plans its memory in
+advance, and LVGL has a heap. Mount each page on the target and read
+<code>app.heap()</code>, so that you know the number.</li>
+<li><strong>Record the gaps.</strong> Write down each thing you left out
+or changed, and why, as the port's README does under "What differs from
+the original". Do not hide a gap behind a workaround that has no
+name.</li>
+</ol>
+<h2 id="decisions-you-must-make">Decisions you must make</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Options</th>
+<th>Our advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reusable parts</td>
+<td>C++ functions now, or wait for components with state and slots</td>
+<td>Write functions, and pass the state in as an argument. A part that
+takes children has no counterpart yet</td>
+</tr>
+<tr>
+<td>Lists</td>
+<td>Fixed children, <code>lv::each</code> over an <code>lv::list</code>,
+or wait for a list that recycles its rows</td>
+<td><code>lv::each</code> for a list of up to a few dozen rows that
+changes. A long scrolling list that recycles its rows is a gap: decide
+before you start</td>
+</tr>
+<tr>
+<td>Translations</td>
+<td>One language, one build for each language, or a switch at run
+time</td>
+<td>Text resources and languages have no counterpart. Keep the texts of
+a build in one header. A switch at run time is a gap</td>
+</tr>
+<tr>
+<td>Fonts, sizes and glyphs</td>
+<td>Compile-time fonts with <code>lv::typeface</code>, or
+<code>lv::scaled_font</code> for a size known at run time</td>
+<td>List the sizes the design uses, and the characters it shows. Each
+size costs compile time and flash: see <a href="fonts.html">Fonts</a>.
+<code>lv::scaled_font</code> needs <code>CPPREFLECTUI_TTF</code></td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Compile-time pictures with <code>lv::image_file</code>, or files
+decoded on the device with <code>lv::encoded_image</code></td>
+<td>Icons and small art at compile time. Photos stay files, and a
+decoder is a CMake option: <code>CPPREFLECTUI_PNG</code> or
+<code>CPPREFLECTUI_JPEG</code>. Convert SVG to PNG at the size
+shown</td>
+</tr>
+<tr>
+<td>Memory budget</td>
+<td>Measure with <code>app.heap()</code> after each mount</td>
+<td>Measure on the target, and keep headroom. <code>app.heap()</code>
+reads zero when LVGL uses another allocator. A label or a button takes
+about 200 bytes of heap on a Cortex-M4</td>
+</tr>
+<tr>
+<td>Page switching</td>
+<td>Mount a page when shown and delete it when it goes, or mount all
+pages and hide them</td>
+<td>Mount and delete: a page that is not shown has no widgets. Animate
+the change with a task</td>
+</tr>
+<tr>
+<td>Themes</td>
+<td>One theme, or several that switch at run time</td>
+<td>One theme. A theme cannot change at run time yet</td>
+</tr>
+<tr>
+<td>Assets with an unclear licence</td>
+<td>Use them, replace them, or leave them out</td>
+<td>Replace them, and list each asset and its licence in a NOTICE file.
+A font's licence must allow its glyphs in a device. Read ST's terms for
+any asset that came with TouchGFX</td>
+</tr>
+<tr>
+<td>Something is missing</td>
+<td>Change the design, leave it out, use <code>lv::raw(...)</code>, or
+wait</td>
+<td>Look it up first. Then change the design, or leave it out and record
+it. Use <code>lv::raw(...)</code> for one reasoned exception</td>
+</tr>
+</tbody>
+</table></div>
+<p>Numbers for the memory row come from
+<code>docs/research/memory.md</code>.</p>
+<h2 id="not-there-yet">Not there yet</h2>
+<ul>
+<li><strong>A designer.</strong> There is no visual editor. A design
+comes from tokens and a screenshot.</li>
+<li><strong>Text resources and languages.</strong> A text in the tree is
+the text you write. Translations have no counterpart yet.</li>
+<li><strong>A scroll list over an update callback.</strong>
+<code>lv::each</code> builds every row of an <code>lv::list</code>. A
+list that keeps a few rows and refills them as they scroll in is
+planned.</li>
+<li><strong>A real board.</strong> The microcontroller slice runs on a
+Cortex-M4 in an emulator. No real board has run it yet.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="quick-start.html">Quick start</a> builds a screen in one
+file.</li>
+<li><a href="themes.html">Themes</a> and <a href="fonts.html">fonts</a>
+cover the look.</li>
+<li>The microcontroller slice, <code>examples/mcu</code>, shows a frame,
+a band and a panel function.</li>
+<li><a href="port-slint-printer.html">Port walkthrough: the Slint printer
+panel</a> shows a whole port, with its decisions.</li>
+</ul>
+
+    <p class="doc-source"><a href="from-touchgfx.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/from-touchgfx.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

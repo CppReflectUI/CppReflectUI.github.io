@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Values and units: CppReflectUI</title>
+<meta name="description" content="Every value a property takes is typed: a length has a unit, an angle is in LVGL&#x27;s unit, and an LVGL value is a name.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="values.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html" aria-current="page">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="values-and-units">Values and units</h1>
+<p>Every value a property takes is typed: a length has a unit, an angle
+is in LVGL's unit, and an LVGL value is a name.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>Two arcs of LVGL's examples, each turned by an angle in degrees, with
+a size in pixels and a label placed by name:</p>
+<figure class="code"><figcaption><span>examples/lvgl/widgets/arc_rotation.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&quot;widgets.hpp&quot;</span>
+
+<span class="k">namespace</span> {
+
+<span class="k">using</span> <span class="k">namespace</span> widgets;
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+
+<span class="c">// The same three-quarter arc, turned by 45 and by 135 degrees.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> turned_45 = <span class="t">lv::arc</span>(
+  {
+    .bg_end_angle   = <span class="n">270</span> * deg,
+    .bg_start_angle = <span class="n">0</span> * deg,
+    .rotation       = <span class="n">45</span> * deg,
+    .size           = {<span class="n">120</span> * px, <span class="n">120</span> * px},
+    .value          = <span class="n">60</span>,
+  },
+  <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;rot=45&quot;</span>})
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> turned_135 = <span class="t">lv::arc</span>(
+  {
+    .bg_end_angle   = <span class="n">270</span> * deg,
+    .bg_start_angle = <span class="n">0</span> * deg,
+    .rotation       = <span class="n">135</span> * deg,
+    .size           = {<span class="n">120</span> * px, <span class="n">120</span> * px},
+    .value          = <span class="n">60</span>,
+  },
+  <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;rot=135&quot;</span>})
+);
+
+}  <span class="c">// namespace</span>
+
+<span class="c">// The screen itself is the row, as in the C example: the gap between the arcs is</span>
+<span class="c">// the one the theme gives a screen. A tree has one root, so each arc is its own.</span>
+<span class="k">void</span> widgets::arc_rotation(<span class="t">lv::obj</span> screen) {
+  screen.set({.flex_flow = <span class="s">&quot;row&quot;</span>, .style = spread_out});
+  <span class="t">lv::place</span>&lt;turned_45&gt;(screen);
+  <span class="t">lv::place</span>&lt;turned_135&gt;(screen);
+}
+</code></pre>
+</figure>
+<p><code>using namespace lv::units</code> brings <code>px</code>,
+<code>pct</code>, <code>deg</code>, <code>ms</code> and the rest.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Each member of a props struct has the type of what its setter takes,
+worked out by reflection from LVGL's C API. A length is an
+<code>lv::length</code>, a time an <code>lv::duration</code>, an angle
+an <code>lv::angle</code> or an <code>lv::decidegrees</code>. A number
+without its unit is refused.</p>
+<p>LVGL says which unit an angle takes only in its doc comments.
+CppReflectUI reads them from LVGL's headers when it compiles, and a test
+checks the result against the pixels LVGL draws.</p>
+<p>An LVGL enumerator is its name in quotes. The compiler finds the
+enumerator of that name in the property's enum, and refuses a name it
+does not have.</p>
+<p>A value of the application with a unit is an <a
+href="https://github.com/mpusz/mp-units">mp-units</a> quantity.
+CppReflectUI has no unit system of its own, and takes any type of that
+shape: a quantity with an integer number.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<h3 id="give-a-size-a-position-a-time-an-opacity">Give a size, a
+position, a time, an opacity</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>A property takes</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A size or a position</td>
+<td><code>120 * px</code>, <code>50 * pct</code> or
+<code>lv::size_content</code></td>
+</tr>
+<tr>
+<td>An angle</td>
+<td><code>90 * deg</code></td>
+</tr>
+<tr>
+<td>A time</td>
+<td><code>300 * ms</code></td>
+</tr>
+<tr>
+<td>An opacity</td>
+<td><code>50 * pct</code></td>
+</tr>
+<tr>
+<td>A whole number</td>
+<td>an <code>int</code> that fits; <code>bool</code>, floating point and
+a value that does not fit are refused</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="give-an-angle">Give an angle</h3>
+<p>Most angles of LVGL are whole degrees: an arc, a scale. That is an
+<code>lv::angle</code>.</p>
+<p>An image's rotation, and a style's <code>transform_rotation</code>,
+<code>transform_skew_x</code> and <code>transform_skew_y</code>, take
+tenths of a degree. That is an <code>lv::decidegrees</code>. Write
+<code>90 * deg</code> for both. <code>22.5 * deg</code> compiles only
+where LVGL takes tenths.</p>
+<p>A setter that takes its angle unsigned, such as a spinner's
+<code>.arc_sweep = 270 * deg</code>, takes an
+<code>lv::nonnegative&lt;lv::angle&gt;</code>. A negative constant there
+is a compile error, and a negative value at run time breaks a
+contract.</p>
+<p>In a design token file an angle is a <code>number</code> token in
+degrees, such as <code>22.5</code>. In a run-time document it is
+<code>22.5</code> or <code>"22.5deg"</code>.</p>
+<h3 id="name-an-lvgl-value">Name an LVGL value</h3>
+<p><code>.align = "center"</code>, <code>.flex_flow = "row_wrap"</code>,
+<code>.flex_align = {"center", "center", "start"}</code>. The name is
+the enumerator without the part that all of its enum share, in lower
+case: <code>LV_ALIGN_TOP_LEFT</code> is <code>"top_left"</code>.</p>
+<p>An internal enumerator, which LVGL marks with an underscore, keeps
+its whole name, and does not shorten the names of the others. A name may
+stand beside values of other kinds: a roller takes
+<code>.options = {{"Mon", "Tue"}, "infinite"}</code>.</p>
+<h3 id="give-a-value-of-the-application-its-unit">Give a value of the
+application its unit</h3>
+<p>A state holds a quantity with its unit: here <code>beans</code> holds
+grams. A state of a plain <code>int</code> is refused, because the
+number does not say what it is.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>enum class drink { espresso, lungo, americano };  <span class="c">// a choice: an enum</span>
+<span class="k">struct</span> strength {                                 <span class="c">// a value with a name: a struct of one member</span>
+  <span class="k">int</span> value;
+};
+
+<span class="k">constinit</span> <span class="t">lv::state</span> chosen{drink::lungo};
+<span class="k">constinit</span> <span class="t">lv::state</span> bold{strength{<span class="n">3</span>}};
+<span class="k">constinit</span> <span class="t">lv::state</span> beans{<span class="n">60</span> * g};  <span class="c">// a measure: a quantity with its unit</span>
+</code></pre>
+</figure>
+<p><code>set(CPPREFLECTUI_UNITS ON)</code> in CMake fetches mp-units for
+you, as the <a href="quick-start.html">quick start</a> does. mp-units
+builds freestanding, and a quantity compiles to the same code as an
+<code>int</code>. <a href="state.html">State and bindings</a> says what
+else a state holds.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>A number where a length belongs:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a width or x (120 * lv::px, 50 * lv::pct or lv::size_content, not a vertical length). You gave int.
+</code></pre>
+</figure>
+<p>A fraction of a degree where LVGL takes whole degrees:</p>
+<figure class="code"><figcaption><span>tests/fail/props_fraction_for_whole_angle.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::arc</span>({.rotation = <span class="n">22.5</span> * deg});
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes an angle in whole degrees (90 * lv::deg). You gave lv::decidegrees.
+</code></pre>
+</figure>
+<p>A <code>bool</code> where a whole number belongs:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a whole number (not bool, not floating point). You gave bool.
+</code></pre>
+</figure>
+<p>These stop the build too, each with a test of its own in
+<code>tests/fail/</code>:</p>
+<ul>
+<li>a floating-point number for a whole number
+(<code>props_narrowing</code>), and a length for an angle
+(<code>props_wrong_unit</code>);</li>
+<li>tenths of a degree that are no whole tenth, or too large
+(<code>units_decidegrees_not_tenths</code>,
+<code>units_decidegrees_too_large</code>);</li>
+<li>a state of whole degrees bound to a property in tenths
+(<code>bind_angle_to_decidegrees</code>);</li>
+<li>a name that the property's enum does not have
+(<code>enumerator_unknown_name</code>, shown in <a href="tree.html">The
+tree and its widgets</a>).</li>
+</ul>
+<h2 id="what-it-costs">What it costs</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Cost</th>
+<th>What we know</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processor time</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>ROM</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Compile time</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a href="rules.html#checked-1"><code>checked-1</code></a>: Give every
+value a type that says what it is: a quantity, an
+<code>lv::counter</code>, or a struct of one member.</li>
+<li><a href="rules.html#checked-2"><code>checked-2</code></a>: Write an
+LVGL enumerator as its name in quotes, <code>.align = "center"</code>; a
+misspelled name stops the build and lists the right ones.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>An absolute temperature, an mp-units quantity point such as
+<code>point&lt;deg_C&gt;(92)</code>, is refused by a state: it holds a
+quantity.</li>
+<li>A property that takes a whole number takes no percentage, though
+LVGL writes some as <code>LV_PCT(80)</code>.</li>
+<li>A text binding with a format shows a quantity's number without its
+unit, so the format writes the unit.</li>
+</ul>
+<p>What is planned is on the <a
+href="https://cppreflectui.github.io/status.html">status page</a>.</p>
+<h2 id="names">Names</h2>
+<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::length</code>,
+<code>lv::angle</code>, <code>lv::decidegrees</code>,
+<code>lv::nonnegative</code>, <code>lv::duration</code> and the units of
+<code>lv::units</code>, as <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
+lists them. What each property takes, and the names of each enum, are in
+the reference data: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json">lvgl-v9.6.0.json</a>.</p>
+
+    <p class="doc-source"><a href="values.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/values.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

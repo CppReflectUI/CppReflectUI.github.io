@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Writing good CppReflectUI code: CppReflectUI</title>
+<meta name="description" content="The rules that make CppReflectUI code short, fast to run, fast to compile, checked by the compiler, clear and easy to grow.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="rules.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html" aria-current="page">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="writing-good-cppreflectui-code">Writing good CppReflectUI
+code</h1>
+<p>The rules that make CppReflectUI code short, fast to run, fast to
+compile, checked by the compiler, clear and easy to grow.</p>
+<p>Each rule has an id that never changes. A guide ends with the rules
+of its feature, and a review or a commit can cite one by its id.</p>
+<p>Every example is a part of a file that the tests build. A message is
+the one the compiler prints, as its compile-fail test pins it.</p>
+<p>Where two qualities pull apart, a rule says which one wins, and
+why.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#no-boilerplate-1"><code>no-boilerplate-1</code></a></td>
+<td>Write a screen as one constant tree,
+<code>constexpr auto ui = lv::column[...]</code>, and mount it; never
+create its widgets one by one.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-2"><code>no-boilerplate-2</code></a></td>
+<td>Make a property follow a state with <code>lv::bind</code>, instead
+of a handler that copies the value into the widget.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-3"><code>no-boilerplate-3</code></a></td>
+<td>Write a handler that only changes a state as a lambda in the tree:
+<code>.on_clicked = [] { ++cups; }</code>.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-4"><code>no-boilerplate-4</code></a></td>
+<td>Show rows that change with <code>lv::each</code> over an
+<code>lv::list</code>, and change the list, never the widgets.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-5"><code>no-boilerplate-5</code></a></td>
+<td>Write a set that is fixed when the program is written with
+<code>lv::for_each</code>: a part for each enumerator, captioned member
+or constant record.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-6"><code>no-boilerplate-6</code></a></td>
+<td>Give a dropdown or a roller its options as a list,
+<code>{"Cut", "Copy"}</code>, or as
+<code>lv::options_of&lt;E&gt;</code>, never as one text with line
+breaks.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-7"><code>no-boilerplate-7</code></a></td>
+<td>Give all widgets of a kind their look in a theme, not in a style on
+each node.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-8"><code>no-boilerplate-8</code></a></td>
+<td>Start the program with <code>lv::application</code>, take the screen
+from an <code>lv::display</code>, and end <code>main</code> with
+<code>return app.run();</code>.</td>
+</tr>
+<tr>
+<td><a href="#no-boilerplate-9"><code>no-boilerplate-9</code></a></td>
+<td>Switch the pages of a tree with <code>lv::shown(state)</code>, and
+one of several dialogs at a root with an <code>lv::one_of</code> slot;
+never write a pager.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-1"><code>fast-run-1</code></a></td>
+<td>Keep states, lists and mounted trees in <code>constinit</code>
+globals or in variables: CppReflectUI takes no heap for them.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-2"><code>fast-run-2</code></a></td>
+<td>Change one row with <code>insert</code>, <code>erase</code>,
+<code>move</code> or <code>update</code>; never clear and fill a list
+again to change it.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-3"><code>fast-run-3</code></a></td>
+<td>Show a text field of a row through <code>lv::bind</code>; do not
+copy it into a buffer of your own.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-4"><code>fast-run-4</code></a></td>
+<td>Start work that belongs to a part of the screen with
+<code>lv::spawn(task, owner)</code>, so that it ends when the owner is
+deleted.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-5"><code>fast-run-5</code></a></td>
+<td>Change a mounted widget with <code>set({...})</code> written in
+place, and give it a named style or a look rather than
+<code>lv::style({...})</code> built in the call.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-6"><code>fast-run-6</code></a></td>
+<td>Let the compiler make the fonts and pictures known at build time;
+decode on the device only photos and sizes chosen at run time.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-7"><code>fast-run-7</code></a></td>
+<td>Turn off what the product does not use:
+<code>CPPREFLECTUI_NO_DEFAULT_THEME</code> when your theme covers every
+widget, and the options of the decoders.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-8"><code>fast-run-8</code></a></td>
+<td>When nobody sees the screen, say so with
+<code>display.hide()</code>: a display that is not visible draws nothing
+until it is shown again.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-9"><code>fast-run-9</code></a></td>
+<td>Hide a widget that nobody should see with <code>.hidden</code>; do
+not cover it or make it transparent.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-10"><code>fast-run-10</code></a></td>
+<td>Make a property follow a state through <code>lv::bind</code>; never
+poll a value in a timer or a loop to set the property.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-11"><code>fast-run-11</code></a></td>
+<td>Change only what changed: set or bind the one property, and never
+mount a tree again to show a new value.</td>
+</tr>
+<tr>
+<td><a href="#fast-run-12"><code>fast-run-12</code></a></td>
+<td>Animate the smallest widget that shows the motion, and let the
+animation end when the motion is over.</td>
+</tr>
+<tr>
+<td><a href="#fast-build-1"><code>fast-build-1</code></a></td>
+<td>Include <code>&lt;lv/lv.hpp&gt;</code> and the header of each
+feature the file uses; include <code>&lt;lv/all.hpp&gt;</code> only in a
+first program.</td>
+</tr>
+<tr>
+<td><a href="#fast-build-2"><code>fast-build-2</code></a></td>
+<td>Name drawn fonts in few files, and give the other files their text
+through the display's theme.</td>
+</tr>
+<tr>
+<td><a href="#fast-build-6"><code>fast-build-6</code></a></td>
+<td>Draw each font in a file of its own, and name it everywhere else
+with <code>lv::font_of&lt;"text.title"&gt;</code>.</td>
+</tr>
+<tr>
+<td><a href="#fast-build-4"><code>fast-build-4</code></a></td>
+<td>Let the compiler decode pictures up to the limit in the settings,
+and decode larger ones on the device with
+<code>lv::encoded_image</code>.</td>
+</tr>
+<tr>
+<td><a href="#fast-build-5"><code>fast-build-5</code></a></td>
+<td>Bind, name and style nodes freely: after its first use in a file, a
+binding, an id or a property costs little to compile.</td>
+</tr>
+<tr>
+<td><a href="#checked-1"><code>checked-1</code></a></td>
+<td>Give every value a type that says what it is: a quantity, an
+<code>lv::counter</code>, or a struct of one member.</td>
+</tr>
+<tr>
+<td><a href="#checked-2"><code>checked-2</code></a></td>
+<td>Write an LVGL enumerator as its name in quotes,
+<code>.align = "center"</code>; a misspelled name stops the build and
+lists the right ones.</td>
+</tr>
+<tr>
+<td><a href="#checked-3"><code>checked-3</code></a></td>
+<td>Give a style design tokens, and mark a value that no token should
+name with <code>lv::raw(...)</code>.</td>
+</tr>
+<tr>
+<td><a href="#checked-4"><code>checked-4</code></a></td>
+<td>Name one settings file for the program, and forbid in it what the
+product may not use: allocation, threads, files, floating point.</td>
+</tr>
+<tr>
+<td><a href="#checked-5"><code>checked-5</code></a></td>
+<td>Handle the <code>std::expected</code> that <code>lv::mount</code>,
+<code>insert</code> and <code>assign</code> return: a full list or a
+heap without room is a value, not a crash.</td>
+</tr>
+<tr>
+<td><a href="#checked-6"><code>checked-6</code></a></td>
+<td>Read the first error and its <code>note:</code> lines before
+anything else, and do what the message says.</td>
+</tr>
+<tr>
+<td><a href="#checked-7"><code>checked-7</code></a></td>
+<td>Keep CppReflectUI's headers out of a precompiled header.</td>
+</tr>
+<tr>
+<td><a href="#checked-8"><code>checked-8</code></a></td>
+<td>Reach LVGL's C API only through <code>raw()</code>, and only for
+what CppReflectUI has no form for; never to quiet an error.</td>
+</tr>
+<tr>
+<td><a href="#checked-9"><code>checked-9</code></a></td>
+<td>Reach a widget of a mounted tree by its id,
+<code>root-&gt;get&lt;"title"&gt;()</code>; never keep a pointer to it
+or search for it at run time.</td>
+</tr>
+<tr>
+<td><a href="#expressive-1"><code>expressive-1</code></a></td>
+<td>Write a choice as an enum, and let the compiler derive from it:
+<code>lv::options_of&lt;E&gt;</code> for its options,
+<code>lv::match</code> for one arm per value.</td>
+</tr>
+<tr>
+<td><a href="#expressive-2"><code>expressive-2</code></a></td>
+<td>Name a value made from states as an <code>lv::computed</code>, and
+bind it like a state: <code>.hidden = lv::bind(enough)</code>.</td>
+</tr>
+<tr>
+<td><a href="#expressive-3"><code>expressive-3</code></a></td>
+<td>Write a sequence in time, such as wait for a click, pause, then
+animate, as one <code>lv::task</code> coroutine, not as callbacks and
+timers.</td>
+</tr>
+<tr>
+<td><a href="#expressive-4"><code>expressive-4</code></a></td>
+<td>Name the look of an element, <code>lv::look&lt;"tile"&gt;</code>,
+and keep its values in the token file.</td>
+</tr>
+<tr>
+<td><a href="#expressive-5"><code>expressive-5</code></a></td>
+<td>Use semantic and component tokens in screen code, such as
+<code>tok.color.selected</code>, not primitives such as a step of a
+palette.</td>
+</tr>
+<tr>
+<td><a href="#expressive-6"><code>expressive-6</code></a></td>
+<td>Build a screen from named pieces: small constants, each at most
+about three levels deep, that the screen lists.</td>
+</tr>
+<tr>
+<td><a href="#expressive-7"><code>expressive-7</code></a></td>
+<td>Write a tree in the call form and let clang-format lay it out: the
+children as arguments, two spaces, and a trailing comma after a property
+list when it should have one property per line.</td>
+</tr>
+<tr>
+<td><a href="#extendable-1"><code>extendable-1</code></a></td>
+<td>Put one screen in each file with the states only it uses, and give
+shared state, parts, design, platform and <code>main</code> places of
+their own.</td>
+</tr>
+<tr>
+<td><a href="#extendable-2"><code>extendable-2</code></a></td>
+<td>Make a reusable piece of screen a function that returns a tree, and
+constrain each parameter with a public concept:
+<code>lv::dependency</code>, <code>lv::tree_handler</code>,
+<code>lv::tree_node</code>.</td>
+</tr>
+<tr>
+<td><a href="#extendable-3"><code>extendable-3</code></a></td>
+<td>Give a part its state as a template argument,
+<code>stepper&lt;cups&gt;(...)</code>, so that its handlers can name the
+state.</td>
+</tr>
+<tr>
+<td><a href="#extendable-4"><code>extendable-4</code></a></td>
+<td>Keep the design in a token file named once for the project, and let
+a library of parts take the design as a template parameter.</td>
+</tr>
+<tr>
+<td><a href="#extendable-5"><code>extendable-5</code></a></td>
+<td>Connect a platform as an object that feeds <code>lv::display</code>
+and <code>lv::pointer</code> and joins the loop with
+<code>lv::in_loop</code>; the application names no platform.</td>
+</tr>
+<tr>
+<td><a href="#extendable-6"><code>extendable-6</code></a></td>
+<td>Reach a widget that has no short name with
+<code>lv::widget&lt;"spinbox"&gt;</code>: its properties and events come
+from LVGL's headers, as for every widget.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="no-boilerplate">No boilerplate</h2>
+<p>Say what the screen is, and let CppReflectUI write the code that
+builds it, keeps it current and takes it down.</p>
+<h3 id="no-boilerplate-1">no-boilerplate-1</h3>
+<p><strong>Write a screen as one constant tree,
+<code>constexpr auto ui = lv::column[...]</code>, and mount it; never
+create its widgets one by one.</strong></p>
+<p>The compiler checks the whole tree against the widgets' properties,
+and <code>lv::mount</code> builds every widget and deletes them all when
+it ends.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::dropdown</span>({
+    .options  = <span class="t">lv::options_of</span>&lt;drink&gt;,
+    .selected = <span class="t">lv::bind</span>(chosen),
+    .width    = <span class="n">140</span> * px,
+  }),
+  stepper&lt;cups&gt;(cups_text),
+  <span class="t">lv::slider</span>({
+    .range = {<span class="n">1</span>, <span class="n">5</span>},
+    .value = <span class="t">lv::bind</span>(bold),
+    .width = <span class="n">200</span> * px,
+  }),                                                    <span class="c">// follows, and writes back</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
+  <span class="t">lv::label</span>({.hidden = <span class="t">lv::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
+);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="tree.html">The tree and its widgets</a>.</p>
+<h3 id="no-boilerplate-2">no-boilerplate-2</h3>
+<p><strong>Make a property follow a state with <code>lv::bind</code>,
+instead of a handler that copies the value into the widget.</strong></p>
+<p>A binding sets every widget that shows the value after each change,
+and an arc, a slider or a dropdown writes the user's change back.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> cups{<span class="t">lv::counter</span>{<span class="n">2</span>}};  <span class="c">// a value that widgets follow</span>
+
+<span class="k">constexpr</span> <span class="k">auto</span> cups_text =
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(cups, <span class="s">&quot;{} cups&quot;</span>)});  <span class="c">// shows it, and follows it</span>
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="state.html">State and bindings</a>.</p>
+<h3 id="no-boilerplate-3">no-boilerplate-3</h3>
+<p><strong>Write a handler that only changes a state as a lambda in the
+tree: <code>.on_clicked = [] { ++cups; }</code>.</strong></p>
+<p>A state takes <code>=</code>, <code>++</code>, <code>--</code>,
+<code>+=</code> and <code>-=</code>. A named function, a pointer to it
+or an <code>update</code> call adds lines and says nothing more.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A count between two buttons. The part names its state as a template argument: a handler in a</span>
+<span class="c">// constant tree captures nothing, so each lambda names the state itself.</span>
+<span class="k">template</span> &lt;<span class="k">auto</span>&amp; Count&gt;
+  requires <span class="t">lv::dependency</span>&lt;<span class="t">std::remove_cvref_t</span>&lt;decltype(Count)&gt;&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> stepper(<span class="t">lv::tree_node</span> <span class="k">auto</span> shown) {
+  <span class="k">return</span> <span class="t">lv::row</span>(
+    {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}},
+    <span class="t">lv::button</span>({.on_clicked = [] { --Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>})),
+    shown,
+    <span class="t">lv::button</span>({.on_clicked = [] { ++Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>}))
+  );
+}
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="state.html">State and bindings</a>.</p>
+<h3 id="no-boilerplate-4">no-boilerplate-4</h3>
+<p><strong>Show rows that change with <code>lv::each</code> over an
+<code>lv::list</code>, and change the list, never the
+widgets.</strong></p>
+<p>The list builds, moves and deletes the widgets of one row at a time.
+A loop that builds rows by hand repeats that work for every change.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::computed</span> has_tracks{
+  [](<span class="t">lv::counter</span> n) { <span class="k">return</span> n.value &gt; <span class="n">0</span>; },
+  tracks.count(),
+};
+
+<span class="c">// Shown while the list is empty.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> empty_note = <span class="t">lv::label</span>({
+  .hidden = <span class="t">lv::bind</span>(has_tracks),
+  .text   = <span class="s">&quot;No tracks&quot;</span>,
+  .style  = {.text_color = tok.color.quiet},
+});
+
+<span class="c">// One row per track; the selected one is checked.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> track_list = <span class="t">lv::group</span>(
+  {
+    .flex_flow = <span class="s">&quot;column&quot;</span>,
+    .size      = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .style     = {.pad_gap = tok.space.gap},
+  },
+  <span class="t">lv::each</span>(tracks, &amp;track::id, {.selected = <span class="t">lv::bind</span>(current)}, track_row)
+);
+
+<span class="c">// Groups: boxes without the theme&#x27;s look, laid out as columns.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+  {
+    .flex_flow = <span class="s">&quot;column&quot;</span>,
+    .size      = {<span class="n">320</span> * px, <span class="n">240</span> * px},
+    .style = {
+      .bg_color = tok.color.screen,
+      .bg_opa   = tok.opacity.opaque,
+      .pad_all  = tok.space.edge,
+      .pad_gap  = tok.space.gap,
+    },
+  },
+  empty_note, track_list
+);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="lists.html">Lists</a>.</p>
+<h3 id="no-boilerplate-5">no-boilerplate-5</h3>
+<p><strong>Write a set that is fixed when the program is written with
+<code>lv::for_each</code>: a part for each enumerator, captioned member
+or constant record.</strong></p>
+<p>The compiler writes the repeated widgets, so a new enumerator or
+member gets its widget without a new line in the tree.</p>
+<figure class="code"><figcaption><span>examples/repeat/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>enum class page { none, print, scan, copy, usb };
+<span class="k">constinit</span> <span class="t">lv::state</span>&lt;page&gt; shown{page::none};
+
+<span class="c">// The label of a tile is a member of `labels` with the name of the enumerator.</span>
+<span class="k">struct</span> labels {
+  static <span class="k">constexpr</span> <span class="k">char</span> print[] = <span class="s">&quot;Print&quot;</span>;
+  static <span class="k">constexpr</span> <span class="k">char</span> scan[]  = <span class="s">&quot;Scan&quot;</span>;
+  static <span class="k">constexpr</span> <span class="k">char</span> copy[]  = <span class="s">&quot;Copy&quot;</span>;
+  static <span class="k">constexpr</span> <span class="k">char</span> usb[]   = <span class="s">&quot;USB&quot;</span>;
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> tile = []&lt;page Page&gt; {
+  <span class="k">return</span> <span class="t">lv::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">60</span> * px}, .on_clicked = [] { shown = Page; }},
+    <span class="t">lv::label</span>({.text = <span class="t">lv::like</span>&lt;Page, labels&gt;})
+  );
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> home =
+  <span class="t">lv::row</span>({.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}}, <span class="t">lv::for_each</span>&lt;page, <span class="t">lv::but</span>&lt;page::none&gt;&gt;(tile));
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="repetition.html">Repetition</a>.</p>
+<h3 id="no-boilerplate-6">no-boilerplate-6</h3>
+<p><strong>Give a dropdown or a roller its options as a list,
+<code>{"Cut", "Copy"}</code>, or as
+<code>lv::options_of&lt;E&gt;</code>, never as one text with line
+breaks.</strong></p>
+<p>The compiler joins the list into LVGL's text in read-only memory, and
+<code>lv::options_of&lt;E&gt;</code> keeps the options and a state of
+<code>E</code> in step.</p>
+<figure class="code"><figcaption><span>examples/options/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The sheets of this printer&#x27;s tray: A5 is left out, so the list has three options.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> tray = <span class="t">lv::options_of</span>&lt;sheet, <span class="t">lv::but</span>&lt;sheet::a5&gt;&gt;;
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="options.html">Option lists</a>.</p>
+<h3 id="no-boilerplate-7">no-boilerplate-7</h3>
+<p><strong>Give all widgets of a kind their look in a theme, not in a
+style on each node.</strong></p>
+<p>A theme is written once, its styles are constants in read-only
+memory, and the tree keeps only what differs.</p>
+<figure class="code"><figcaption><span>examples/theme/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
+  , <span class="n">0</span>
+};
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+
+<span class="k">constexpr</span> <span class="k">auto</span> paper = <span class="t">lv::theme</span>({
+  .arc = {
+    .style           = {.arc_color = tok.color.rule, .arc_width = tok.stroke.ring},
+    .style_indicator = {.arc_color = tok.color.accent, .arc_width = tok.stroke.ring},
+    .style_knob      = {.bg_opa = tok.opacity.none},
+  },
+  .button = {
+    .style = {
+      .bg_color     = tok.color.accent,
+      .pad_hor      = tok.space.button_x,
+      .pad_ver      = tok.space.button_y,
+      .radius       = tok.radius.button,
+      .shadow_width = tok.space.none,
+      .text_color   = tok.color.on_accent,
+    },
+    .style_pressed = {.bg_color = tok.color.ink},
+  },
+  .obj = {
+    .style = {
+      .bg_opa       = tok.opacity.none,
+      .border_width = tok.space.none,
+      .pad_all      = tok.space.edge,
+      .pad_gap      = tok.space.gap,
+      .text_color   = tok.color.ink,
+    },
+  },
+  .screen = {
+    .style = {.bg_color = tok.color.paper, .bg_opa = tok.opacity.opaque},
+  },
+});
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="themes.html">Themes</a>.</p>
+<h3 id="no-boilerplate-8">no-boilerplate-8</h3>
+<p><strong>Start the program with <code>lv::application</code>, take the
+screen from an <code>lv::display</code>, and end <code>main</code> with
+<code>return app.run();</code>.</strong></p>
+<p>The two objects start and stop LVGL, and <code>run()</code> is the
+loop. A program has no start-up code, no tick and no loop of its
+own.</p>
+<figure class="code"><figcaption><span>examples/window/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> main() {
+  <span class="t">lv::application</span> app{<span class="t">lv::host</span>};
+  platform::sdl_window window{app, <span class="s">&quot;CppReflectUI&quot;</span>, frame};
+  <span class="k">if</span> (!window) <span class="k">return</span> <span class="n">1</span>;
+  <span class="t">lv::display</span> display{app, frame, window};  <span class="c">// LVGL draws into the frame; the window shows it</span>
+  <span class="t">lv::pointer</span> mouse{display, window};       <span class="c">// the window&#x27;s mouse feeds it</span>
+
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;app::ui&gt;(display.screen());
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">2</span>;
+  app::start(root);  <span class="c">// the application&#x27;s task, on the mounted tree</span>
+  <span class="k">return</span> app.run();  <span class="c">// until the window is closed</span>
+}
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="application.html">Application and loop</a>.</p>
+<h3 id="no-boilerplate-9">no-boilerplate-9</h3>
+<p><strong>Switch the pages of a tree with
+<code>lv::shown(state)</code>, and one of several dialogs at a root with
+an <code>lv::one_of</code> slot; never write a pager.</strong></p>
+<p>The library builds the page or the dialog that is current and ends
+the one before, in memory of the tree's own, and allocates nothing for
+the switch.</p>
+<figure class="code"><figcaption><span>examples/pages/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The buttons that choose the page.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">lv::column</span>(
+  {.size = {<span class="n">80</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::home; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Home&quot;</span>})),
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::settings; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Settings&quot;</span>})),
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::about; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;About&quot;</span>}))
+);
+
+<span class="c">// The page that follows `current`, and a banner above it while the device is offline.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> pages = <span class="t">lv::shown</span>(
+  current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
+  <span class="t">lv::is</span>&lt;page::home&gt;(home, {.on_shown = &amp;greet, .on_front = &amp;count_visit}),
+  <span class="t">lv::is</span>&lt;page::settings&gt;(settings), <span class="t">lv::is</span>&lt;page::about&gt;(about)
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> content = <span class="t">lv::column</span>(
+  {.size = {<span class="n">240</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::group</span>({.size = {<span class="n">240</span> * px, <span class="n">30</span> * px}}, <span class="t">lv::when</span>(offline, offline_banner)),
+  <span class="t">lv::group</span>({.size = {<span class="n">240</span> * px, <span class="n">200</span> * px}}, pages)
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::row</span>({.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, menu, content);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="mounting.html">Where a tree lives</a>.</p>
+<h2 id="fast-at-run-time">Fast at run time</h2>
+<p>Let the compiler do the work once, so that the device does less and
+allocates less while the program runs.</p>
+<h3 id="fast-run-1">fast-run-1</h3>
+<p><strong>Keep states, lists and mounted trees in
+<code>constinit</code> globals or in variables: CppReflectUI takes no
+heap for them.</strong></p>
+<p>Their sizes are known when the program is compiled. The heap then
+holds only the widgets and what each needs, and a screen that does not
+change allocates nothing.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">struct</span> track_id {
+  <span class="k">int</span> value;
+};
+
+<span class="k">struct</span> track {
+  track_id id;  <span class="c">// names the row</span>
+  <span class="k">const</span> <span class="k">char</span>* title;
+  <span class="t">lv::counter</span> plays;
+};
+
+<span class="k">constinit</span> <span class="t">lv::list</span>&lt;track, <span class="n">8</span>&gt; tracks;       <span class="c">// room for eight rows</span>
+<span class="k">constinit</span> <span class="t">lv::state</span> current{track_id{<span class="n">0</span>}};  <span class="c">// the selected row; no track has the id 0</span>
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-18, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/memory-region.md">memory-region.md</a>.
+In the measured program only LVGL's heap was used: no operator new and
+no malloc. A screen that did not change allocated nothing.</p>
+<p>Guide: Code that runs fast (not written yet).</p>
+<h3 id="fast-run-2">fast-run-2</h3>
+<p><strong>Change one row with <code>insert</code>, <code>erase</code>,
+<code>move</code> or <code>update</code>; never clear and fill a list
+again to change it.</strong></p>
+<p>Only the widgets of that row change, and the other rows keep theirs,
+with their animations, their tasks and the focus.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  play(<span class="n">2</span>);
+  tracks.move(<span class="n">3</span>, <span class="n">1</span>);      <span class="c">// Harbour moves up, with its widgets</span>
+  current = track_id{<span class="n">2</span>};  <span class="c">// selects Northern Lights</span>
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-17, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md">lists.md</a>.
+A job added to the printer's queue of six: the port's own loop built all
+six cards again, and <code>lv::each</code> built none of them.</p>
+<p>Guide: <a href="lists.html">Lists</a>.</p>
+<h3 id="fast-run-3">fast-run-3</h3>
+<p><strong>Show a text field of a row through <code>lv::bind</code>; do
+not copy it into a buffer of your own.</strong></p>
+<p>A list keeps each row at one address, so a label shows the row's text
+where it is. A copy costs heap in every row.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// One row: a button that is checked while it is the selected one. state_trickle hands that</span>
+<span class="c">// state to the labels, which style themselves for it.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">lv::button</span>(
+  {
+    .flex_flow     = <span class="s">&quot;row&quot;</span>,
+    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .state_trickle = true,
+    .style = {
+      .bg_color = tok.color.row,
+      .pad_all  = tok.space.edge,
+      .radius   = tok.radius.row,
+    },
+    .style_checked = {.bg_color = tok.color.selected},
+  },
+  <span class="t">lv::label</span>({
+    .flex_grow     = <span class="n">1</span>,
+    .text          = <span class="t">lv::bind</span>(&amp;track::title),
+    .style         = {.text_color = tok.color.text},
+    .style_checked = {.text_color = tok.color.on_selected},
+  }),
+  <span class="t">lv::label</span>({
+    .text          = <span class="t">lv::bind</span>(&amp;track::plays, <span class="s">&quot;{} plays&quot;</span>),
+    .style         = {.text_color = tok.color.quiet},
+    .style_checked = {.text_color = tok.color.on_selected},
+  })
+);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-17, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md">lists.md</a>.
+A row of two labels took 960 bytes of LVGL's heap through
+<code>lv::each</code>, and 1094 bytes as a tree of its own with copied
+texts.</p>
+<p>Guide: <a href="lists.html">Lists</a>.</p>
+<h3 id="fast-run-4">fast-run-4</h3>
+<p><strong>Start work that belongs to a part of the screen with
+<code>lv::spawn(task, owner)</code>, so that it ends when the owner is
+deleted.</strong></p>
+<p>A task that outlives its widgets keeps its frame and its timers, and
+goes on working for a screen that nobody sees.</p>
+<p>No example yet: the Tasks guide will add one.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-18, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/memory-region.md">memory-region.md</a>.
+A task's frame is one block of LVGL's heap. Each sleep adds a timer of
+36 bytes, each watched widget 16 bytes and a delete handler of about
+24.</p>
+<p>Guide: <a href="tasks.html">Tasks</a>.</p>
+<h3 id="fast-run-5">fast-run-5</h3>
+<p><strong>Change a mounted widget with <code>set({...})</code> written
+in place, and give it a named style or a look rather than
+<code>lv::style({...})</code> built in the call.</strong></p>
+<p>One <code>set</code> takes about 3.5 KB of stack on a Cortex-M4, and
+a style built inside the call adds about 2.6 KB more.</p>
+<p>No example yet: the <code>set</code> of the mounting example sits
+next to test code. A clean one comes with the Views and ids guide.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-19, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/memory.md">memory.md</a>.
+One <code>set({.value = v})</code> took 3,504 bytes of stack on a
+Cortex-M4 at -Os; with <code>lv::style({...})</code> inside it 6,120
+bytes; with a look 3,504 bytes. The nightly probe <code>set_stack</code>
+measures it again.</p>
+<p>Wins over a style written inline where it is used: on a Cortex-M4 the
+2.6 KB of stack decide.</p>
+<p>Guide: Code that runs fast (not written yet).</p>
+<h3 id="fast-run-6">fast-run-6</h3>
+<p><strong>Let the compiler make the fonts and pictures known at build
+time; decode on the device only photos and sizes chosen at run
+time.</strong></p>
+<p>A font or a picture made by the compiler is constant data in flash,
+drawn with no decoder and no heap.</p>
+<figure class="code"><figcaption><span>examples/fonts/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
+  , <span class="n">0</span>
+};
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+
+<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">lv::typeface</span>({
+  {<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, barlow_ttf},
+  {<span class="s">&quot;Barlow Condensed&quot;</span>, <span class="n">600</span>, condensed_ttf, <span class="s">&quot;0123456789:&quot;</span>},  <span class="c">// only what a clock shows</span>
+});
+
+<span class="k">constexpr</span> <span class="k">auto</span> label   = type(tok.text.label);
+<span class="k">constexpr</span> <span class="k">auto</span> title   = type(tok.text.title);
+<span class="k">constexpr</span> <span class="k">auto</span> numeral = type(tok.text.numeral);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-18, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/memory-region.md">memory-region.md</a>.
+Fonts and pictures the compiler makes were constants in flash. A font
+drawn on the device kept 1.3 KB of heap for its cache. A PNG decoded on
+the device took 164 KB for a moment.</p>
+<p>Wins over <code>fast-build-2</code> where the two meet. The device
+pays for a decoder each time the program runs; the build pays for a
+drawn font only when its file changes.</p>
+<p>Guide: <a href="fonts.html">Fonts</a>.</p>
+<h3 id="fast-run-7">fast-run-7</h3>
+<p><strong>Turn off what the product does not use:
+<code>CPPREFLECTUI_NO_DEFAULT_THEME</code> when your theme covers every
+widget, and the options of the decoders.</strong></p>
+<p>LVGL's default theme takes heap for the first display, under a theme
+that replaces it anyway.</p>
+<p>No example yet: it is one CMake line,
+<code>set(CPPREFLECTUI_NO_DEFAULT_THEME ON)</code>, which no example
+sets.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-16, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/memory.md">memory.md</a>.
+LVGL built its default theme for the first display: 2532 bytes of styles
+on its heap.</p>
+<p>Guide: <a href="themes.html">Themes</a>.</p>
+<h3 id="fast-run-8">fast-run-8</h3>
+<p><strong>When nobody sees the screen, say so with
+<code>display.hide()</code>: a display that is not visible draws nothing
+until it is shown again.</strong></p>
+<p>LVGL keeps drawing into a frame that nobody sees, and only the
+program knows that the window is hidden or the panel is off.</p>
+<p>No example yet: the window platform hides its display; the guide
+Application and loop will show it.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-19, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md">visibility.md</a>.
+24 animated arcs drawn into a frame nobody saw took 438 M instructions a
+second. With nothing marked for redraw, as on a hidden display, they
+took 15 M. The nightly probe <code>visibility_invalidation_off</code>
+measures it again.</p>
+<p>Guide: <a href="application.html">Application and loop</a>.</p>
+<h3 id="fast-run-9">fast-run-9</h3>
+<p><strong>Hide a widget that nobody should see with
+<code>.hidden</code>; do not cover it or make it
+transparent.</strong></p>
+<p>LVGL skips a hidden widget when it draws. A covered widget, or one at
+opacity zero, is still drawn every frame.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::dropdown</span>({
+    .options  = <span class="t">lv::options_of</span>&lt;drink&gt;,
+    .selected = <span class="t">lv::bind</span>(chosen),
+    .width    = <span class="n">140</span> * px,
+  }),
+  stepper&lt;cups&gt;(cups_text),
+  <span class="t">lv::slider</span>({
+    .range = {<span class="n">1</span>, <span class="n">5</span>},
+    .value = <span class="t">lv::bind</span>(bold),
+    .width = <span class="n">200</span> * px,
+  }),                                                    <span class="c">// follows, and writes back</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
+  <span class="t">lv::label</span>({.hidden = <span class="t">lv::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
+);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-19, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md">visibility.md</a>.
+24 animated arcs took 438 M instructions a second visible, and 0.6 to
+0.9 M hidden. Covered by an opaque sibling they took 42.5 M; at opacity
+zero, 74.9 M. The nightly probe <code>visibility_hidden</code> measures
+it again.</p>
+<p>Guide: Code that runs fast (not written yet).</p>
+<h3 id="fast-run-10">fast-run-10</h3>
+<p><strong>Make a property follow a state through <code>lv::bind</code>;
+never poll a value in a timer or a loop to set the
+property.</strong></p>
+<p>A binding works only when the value changes, and sets only the
+widgets that show it. A poll works on every tick, changed or not.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> cups{<span class="t">lv::counter</span>{<span class="n">2</span>}};  <span class="c">// a value that widgets follow</span>
+
+<span class="k">constexpr</span> <span class="k">auto</span> cups_text =
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(cups, <span class="s">&quot;{} cups&quot;</span>)});  <span class="c">// shows it, and follows it</span>
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured: not measured yet.</p>
+<p>Guide: <a href="state.html">State and bindings</a>.</p>
+<h3 id="fast-run-11">fast-run-11</h3>
+<p><strong>Change only what changed: set or bind the one property, and
+never mount a tree again to show a new value.</strong></p>
+<p>LVGL redraws the area of the widget whose property changed. A tree
+mounted again is built, laid out and drawn whole.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  cups = <span class="t">lv::counter</span>{<span class="n">4</span>};  <span class="c">// the count, the total, the warning and the grinder follow</span>
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured: not measured yet.</p>
+<p>Guide: Code that runs fast (not written yet).</p>
+<h3 id="fast-run-12">fast-run-12</h3>
+<p><strong>Animate the smallest widget that shows the motion, and let
+the animation end when the motion is over.</strong></p>
+<p>Every frame of an animation redraws the area of the widget it moves,
+for as long as it runs.</p>
+<p>No example yet: the Animation guide will add one.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-19, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md">visibility.md</a>.
+24 arcs of 70 by 70 pixels, animated without end on a 480 by 320
+display, took 438 M instructions a second. The nightly probe
+<code>visibility_visible</code> measures it again.</p>
+<p>Guide: <a href="animation.html">Animation</a>.</p>
+<h2 id="fast-to-compile">Fast to compile</h2>
+<p>Pay the compiler only for what a file uses. The sizes below are rough
+and relative; they are instructions of GCC 16.2, measured on one
+machine.</p>
+<h3 id="fast-build-1">fast-build-1</h3>
+<p><strong>Include <code>&lt;lv/lv.hpp&gt;</code> and the header of each
+feature the file uses; include <code>&lt;lv/all.hpp&gt;</code> only in a
+first program.</strong></p>
+<p>The core costs a file about a third less than all headers together,
+and an opt-in header costs only the files that use its feature.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/list.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+</code></pre>
+</figure>
+<p>Checked by the build (<code>cmake/check_includes.cmake</code>), in
+every target that links CppReflectUI through its CMake, unless
+CPPREFLECTUI_CHECK_INCLUDES is off. The test
+<code>include_check_build</code> pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>parts.hpp:8: lv::list needs #include &lt;lv/list.hpp&gt;
+</code></pre>
+</figure>
+<p>Measured on 2026-11-20, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/header-structure.md">header-structure.md</a>.
+A file that includes only the core: 9.01 G instructions, against 13.00 G
+for all headers before the split. On top of the core, look.hpp adds 3.28
+G, font.hpp 1.97 G and list.hpp 0.17 G. The nightly probe
+<code>include_lv</code> measures it again.</p>
+<p>Wins over the ease of one header for everything, which is worth it in
+a first program only.</p>
+<p>Guide: <a href="which-header.html">Which header</a>.</p>
+<h3 id="fast-build-2">fast-build-2</h3>
+<p><strong>Name drawn fonts in few files, and give the other files their
+text through the display's theme.</strong></p>
+<p>Every file that names a font draws it again, which costs about as
+much compile work as a whole screen.</p>
+<figure class="code"><figcaption><span>examples/signal_type/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> main() {
+  <span class="t">lv::application</span> app;
+  <span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark_with_type</span>};
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
+  <span class="k">return</span> <span class="t">lv::write_png</span>(display.screen(), <span class="s">&quot;signal_type.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
+}
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-19, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>.
+A file with one mounted label: 54 G instructions. A drawn font adds
+about 45 G to a file. Five fonts were 234 G of the 341 G of the
+printer's Print page. The nightly probe <code>one_label</code> measures
+it again.</p>
+<p>Guide: Keeping builds fast (not written yet).</p>
+<h3 id="fast-build-6">fast-build-6</h3>
+<p><strong>Draw each font in a file of its own, and name it everywhere
+else with <code>lv::font_of&lt;"text.title"&gt;</code>.</strong></p>
+<p>A file that names a font holds an address and draws nothing, so the
+drawing, which is most of the cost of a font, is paid once for the
+program and in parallel with the other files.</p>
+<figure class="code"><figcaption><span>examples/fonts_split/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::label</span>({
+    .text  = <span class="s">&quot;Wake up&quot;</span>,
+    .style = {.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt;},
+  }),
+  <span class="t">lv::label</span>({
+    .text  = <span class="s">&quot;06:45&quot;</span>,
+    .style = {.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.numeral&quot;</span>&gt;},
+  }),
+  <span class="t">lv::label</span>({
+    .text  = <span class="s">&quot;Tomorrow, in 7 hours&quot;</span>,
+    .style = {.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.label&quot;</span>&gt;},
+  })
+);
+</code></pre>
+</figure>
+<p>Checked by <code>tools/check_fonts.py</code>. The test
+<code>check_fonts_missing</code> pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>the font &#x27;text.small&#x27; has no file that draws it. Add font_text_small.cpp with template &lt;&gt; const lv::drawn_font lv::font_object&lt;&quot;text.small&quot;&gt; = lv::draw&lt;&quot;text.small&quot;&gt;(type);
+</code></pre>
+</figure>
+<p>Measured: not measured yet.</p>
+<p>Guide: <a href="fonts.html">Fonts</a>.</p>
+<h3 id="fast-build-4">fast-build-4</h3>
+<p><strong>Let the compiler decode pictures up to the limit in the
+settings, and decode larger ones on the device with
+<code>lv::encoded_image</code>.</strong></p>
+<p>The compiler's work grows with the pixels, so a large picture makes
+every build of its file slow.</p>
+<figure class="code"><figcaption><span>examples/images/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> unsigned <span class="k">char</span> sky_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;sky.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> sun_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;sun.png&quot;</span>
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> sky =
+  <span class="t">lv::image_file</span>&lt;sky_png&gt;;  <span class="c">// every pixel opaque: stored as the display&#x27;s own pixels</span>
+<span class="k">constexpr</span> <span class="k">auto</span> sun =
+  <span class="t">lv::image_file</span>&lt;sun_png&gt;;  <span class="c">// see-through around the sun: stored with an alpha plane</span>
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>image_too_large</code> pins
+the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: lv: this picture is 200 x 100 pixels, and the compiler decodes at most 16384 (a large picture makes the build slow). To allow it, raise limits.compile_time_image in the settings.
+</code></pre>
+</figure>
+<p>Measured: not measured yet.</p>
+<p>Guide: <a href="images.html">Images</a>.</p>
+<h3 id="fast-build-5">fast-build-5</h3>
+<p><strong>Bind, name and style nodes freely: after its first use in a
+file, a binding, an id or a property costs little to
+compile.</strong></p>
+<p>The compiler pays for a widget kind once in each file; what one node
+adds on top of it is small.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::dropdown</span>({
+    .options  = <span class="t">lv::options_of</span>&lt;drink&gt;,
+    .selected = <span class="t">lv::bind</span>(chosen),
+    .width    = <span class="n">140</span> * px,
+  }),
+  stepper&lt;cups&gt;(cups_text),
+  <span class="t">lv::slider</span>({
+    .range = {<span class="n">1</span>, <span class="n">5</span>},
+    .value = <span class="t">lv::bind</span>(bold),
+    .width = <span class="n">200</span> * px,
+  }),                                                    <span class="c">// follows, and writes back</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
+  <span class="t">lv::label</span>({.hidden = <span class="t">lv::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
+);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-19, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>.
+Ten labels: 55.8 G instructions. Each bound to a state: 56.0 G. Each
+with an id: 55.8 G. Each with three more properties: 59.1 G. The nightly
+probe <code>large_tree</code> measures it again.</p>
+<p>Guide: Keeping builds fast (not written yet).</p>
+<h2 id="checked-at-compile-time">Checked at compile time</h2>
+<p>Write the code so that a mistake stops the build, with a message that
+says how to fix it.</p>
+<h3 id="checked-1">checked-1</h3>
+<p><strong>Give every value a type that says what it is: a quantity, an
+<code>lv::counter</code>, or a struct of one member.</strong></p>
+<p>A length is then no speed, a speed converts by its unit, and the
+compiler refuses a state of a plain integer.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>enum class drink { espresso, lungo, americano };  <span class="c">// a choice: an enum</span>
+<span class="k">struct</span> strength {                                 <span class="c">// a value with a name: a struct of one member</span>
+  <span class="k">int</span> value;
+};
+
+<span class="k">constinit</span> <span class="t">lv::state</span> chosen{drink::lungo};
+<span class="k">constinit</span> <span class="t">lv::state</span> bold{strength{<span class="n">3</span>}};
+<span class="k">constinit</span> <span class="t">lv::state</span> beans{<span class="n">60</span> * g};  <span class="c">// a measure: a quantity with its unit</span>
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>state_plain_int</code> pins
+the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: a state of a plain integer does not say what the number is. If it is a measure, give it a unit with mp-units: `lv::state speed{0 * km / h};`. If it counts things, use lv::counter: `lv::state clicks{lv::counter{}};`. For anything else, name it: `struct tab_index { int value; };`. To allow plain integers, set rules.raw_integer_state in the settings.
+</code></pre>
+</figure>
+<p>Guide: <a href="state.html">State and bindings</a>.</p>
+<h3 id="checked-2">checked-2</h3>
+<p><strong>Write an LVGL enumerator as its name in quotes,
+<code>.align = "center"</code>; a misspelled name stops the build and
+lists the right ones.</strong></p>
+<p>The names are read from LVGL's headers, so they are complete, and the
+same on both LVGL versions.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// One row: a button that is checked while it is the selected one. state_trickle hands that</span>
+<span class="c">// state to the labels, which style themselves for it.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">lv::button</span>(
+  {
+    .flex_flow     = <span class="s">&quot;row&quot;</span>,
+    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .state_trickle = true,
+    .style = {
+      .bg_color = tok.color.row,
+      .pad_all  = tok.space.edge,
+      .radius   = tok.radius.row,
+    },
+    .style_checked = {.bg_color = tok.color.selected},
+  },
+  <span class="t">lv::label</span>({
+    .flex_grow     = <span class="n">1</span>,
+    .text          = <span class="t">lv::bind</span>(&amp;track::title),
+    .style         = {.text_color = tok.color.text},
+    .style_checked = {.text_color = tok.color.on_selected},
+  }),
+  <span class="t">lv::label</span>({
+    .text          = <span class="t">lv::bind</span>(&amp;track::plays, <span class="s">&quot;{} plays&quot;</span>),
+    .style         = {.text_color = tok.color.quiet},
+    .style_checked = {.text_color = tok.color.on_selected},
+  })
+);
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test
+<code>enumerator_unknown_name</code> pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: lv: align has no value &#x27;centre&#x27;. Its values: default, top_left, top_mid, top_right, bottom_left, bottom_mid, bottom_right, left_mid, right_mid, center, out_top_left, out_top_mid, out_top_right, out_bottom_left, out_bottom_mid, out_bottom_right, out_left_top, out_left_mid, out_left_bottom, out_right_top, out_right_mid, out_right_bottom.
+</code></pre>
+</figure>
+<p>Guide: <a href="tree.html">The tree and its widgets</a>.</p>
+<h3 id="checked-3">checked-3</h3>
+<p><strong>Give a style design tokens, and mark a value that no token
+should name with <code>lv::raw(...)</code>.</strong></p>
+<p>The design then lives in one token file, and a value typed straight
+into a style stops the build.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// One row: a button that is checked while it is the selected one. state_trickle hands that</span>
+<span class="c">// state to the labels, which style themselves for it.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">lv::button</span>(
+  {
+    .flex_flow     = <span class="s">&quot;row&quot;</span>,
+    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .state_trickle = true,
+    .style = {
+      .bg_color = tok.color.row,
+      .pad_all  = tok.space.edge,
+      .radius   = tok.radius.row,
+    },
+    .style_checked = {.bg_color = tok.color.selected},
+  },
+  <span class="t">lv::label</span>({
+    .flex_grow     = <span class="n">1</span>,
+    .text          = <span class="t">lv::bind</span>(&amp;track::title),
+    .style         = {.text_color = tok.color.text},
+    .style_checked = {.text_color = tok.color.on_selected},
+  }),
+  <span class="t">lv::label</span>({
+    .text          = <span class="t">lv::bind</span>(&amp;track::plays, <span class="s">&quot;{} plays&quot;</span>),
+    .style         = {.text_color = tok.color.quiet},
+    .style_checked = {.text_color = tok.color.on_selected},
+  })
+);
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>style_needs_token</code> pins
+the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a design token (for example tok.space.md) or lv::raw(...), holding a length (120 * lv::px, 50 * lv::pct or lv::size_content). You gave lv::length. A bare value is no token: write lv::raw(...) around it, or take it from the token file.
+</code></pre>
+</figure>
+<p>Wins over the shorter raw value: one source for the design is worth
+the name of a token.</p>
+<p>Guide: <a href="tokens.html">Design tokens</a>.</p>
+<h3 id="checked-4">checked-4</h3>
+<p><strong>Name one settings file for the program, and forbid in it what
+the product may not use: allocation, threads, files, floating
+point.</strong></p>
+<p>A part of CppReflectUI that needs a forbidden feature is then a
+compile error that names the key, and a restriction changes no generated
+code.</p>
+<figure class="code"><figcaption><span>examples/settings/presets/microcontroller.json</span><span>JSON</span></figcaption>
+<pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://raw.githubusercontent.com/CppReflectUI/CppReflectUI/main/docs/reference/cppreflectui-settings.schema.json&quot;,
+  &quot;allow&quot;: {&quot;allocation&quot;: false, &quot;threads&quot;: false, &quot;files&quot;: false, &quot;floating_point&quot;: false},
+  &quot;limits&quot;: {&quot;compile_time_image&quot;: {&quot;value&quot;: 4096, &quot;unit&quot;: &quot;px&quot;}}
+}
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>restrict_from_file</code>
+pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: lv::ui_scheduler needs threads, and this project does not allow them (allow.threads in settings/restricted.json).
+</code></pre>
+</figure>
+<p>Guide: <a href="settings.html">Project settings</a>.</p>
+<h3 id="checked-5">checked-5</h3>
+<p><strong>Handle the <code>std::expected</code> that
+<code>lv::mount</code>, <code>insert</code> and <code>assign</code>
+return: a full list or a heap without room is a value, not a
+crash.</strong></p>
+<p>On a small device memory runs out; the result says so, nothing is
+left half built, and the program decides what to show.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">if</span> (!tracks.assign(playlist)) <span class="k">return</span> <span class="n">2</span>;  <span class="c">// builds a row for each track: full, or no memory</span>
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="mounting.html">Where a tree lives</a>.</p>
+<h3 id="checked-6">checked-6</h3>
+<p><strong>Read the first error and its <code>note:</code> lines before
+anything else, and do what the message says.</strong></p>
+<p>A CppReflectUI message names the fix: the header, the token, the
+unit, the settings key or the property.</p>
+<p>No code: the rule is about the build's output. Each guide shows the
+messages of its feature.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="which-header.html">Which header</a>.</p>
+<h3 id="checked-7">checked-7</h3>
+<p><strong>Keep CppReflectUI's headers out of a precompiled
+header.</strong></p>
+<p>With GCC 16.2 a precompiled header drops the <code>pre</code> and
+<code>post</code> checks of templates without a word: GCC bug
+128909.</p>
+<p>No code: the rule is about the build. CMake's
+<code>target_precompile_headers</code> must not name a header of
+CppReflectUI.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Measured on 2026-11-19, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>.
+A warm precompiled header took a file with one label from 54 G to 6 G
+instructions: the largest build saving measured.</p>
+<p>Wins over the largest build saving there is: a check that silently
+goes away is worse than a slow build.</p>
+<p>Guide: Keeping builds fast (not written yet).</p>
+<h3 id="checked-8">checked-8</h3>
+<p><strong>Reach LVGL's C API only through <code>raw()</code>, and only
+for what CppReflectUI has no form for; never to quiet an
+error.</strong></p>
+<p>Code that names no C function stays checked by the compiler, and
+keeps working on both LVGL versions.</p>
+<p>No example: the examples name no C function, and
+<code>tools/check_examples.py</code> keeps them so in this
+repository.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: Extending CppReflectUI (not written yet).</p>
+<h3 id="checked-9">checked-9</h3>
+<p><strong>Reach a widget of a mounted tree by its id,
+<code>root-&gt;get&lt;"title"&gt;()</code>; never keep a pointer to it
+or search for it at run time.</strong></p>
+<p>The compiler turns the id into the widget's place in the tree, and
+gives a view of its kind. A wrong id stops the build.</p>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">if</span> (!home_page.mount(display.screen())) <span class="k">return</span> <span class="n">1</span>;
+  home_page-&gt;get&lt;<span class="s">&quot;title&quot;</span>&gt;().set({.text = <span class="s">&quot;Ready&quot;</span>});
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>unknown_id</code> pins the
+message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: lv: the tree has no id &#x27;titel&#x27;. Its ids: title.
+</code></pre>
+</figure>
+<p>Guide: <a href="views.html">Views and ids</a>.</p>
+<h2 id="expressive">Expressive</h2>
+<p>Write what the screen means, in the words of the product, and let the
+compiler derive the rest.</p>
+<h3 id="expressive-1">expressive-1</h3>
+<p><strong>Write a choice as an enum, and let the compiler derive from
+it: <code>lv::options_of&lt;E&gt;</code> for its options,
+<code>lv::match</code> for one arm per value.</strong></p>
+<p>A new enumerator then reaches every place that lists the choices, and
+an <code>lv::match</code> that misses one stops the build.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::dropdown</span>({
+    .options  = <span class="t">lv::options_of</span>&lt;drink&gt;,
+    .selected = <span class="t">lv::bind</span>(chosen),
+    .width    = <span class="n">140</span> * px,
+  }),
+  stepper&lt;cups&gt;(cups_text),
+  <span class="t">lv::slider</span>({
+    .range = {<span class="n">1</span>, <span class="n">5</span>},
+    .value = <span class="t">lv::bind</span>(bold),
+    .width = <span class="n">200</span> * px,
+  }),                                                    <span class="c">// follows, and writes back</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
+  <span class="t">lv::label</span>({.hidden = <span class="t">lv::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
+);
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>match_missing_case</code>
+pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv::match does not cover: sport. Add an arm for each, or a last arm `lv::otherwise.then(...)`.
+</code></pre>
+</figure>
+<p>Guide: <a href="options.html">Option lists</a>.</p>
+<h3 id="expressive-2">expressive-2</h3>
+<p><strong>Name a value made from states as an
+<code>lv::computed</code>, and bind it like a state:
+<code>.hidden = lv::bind(enough)</code>.</strong></p>
+<p>The tree then reads as what the screen means, and a computed that
+nothing binds stores nothing and does no work.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">using</span> grams = decltype(beans.get());
+
+<span class="k">constexpr</span> <span class="k">auto</span> least_dose = <span class="n">12</span> * g;  <span class="c">// the dose of the mildest cup</span>
+<span class="k">constexpr</span> <span class="k">auto</span> dose_step  = <span class="n">2</span> * g;   <span class="c">// what one step of strength adds</span>
+
+<span class="c">// Values made from states, and from each other. They store nothing; binding one makes it follow.</span>
+<span class="k">constinit</span> <span class="t">lv::computed</span> dose{[](strength s) { <span class="k">return</span> least_dose + s.value * dose_step; }, bold};
+<span class="k">constinit</span> <span class="t">lv::computed</span> needed{[](<span class="t">lv::counter</span> c, grams d) { <span class="k">return</span> c.value * d; }, cups, dose};
+<span class="k">constinit</span> <span class="t">lv::computed</span> enough{[](grams n, grams b) { <span class="k">return</span> n &lt;= b; }, needed, beans};
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="state.html">State and bindings</a>.</p>
+<h3 id="expressive-3">expressive-3</h3>
+<p><strong>Write a sequence in time, such as wait for a click, pause,
+then animate, as one <code>lv::task</code> coroutine, not as callbacks
+and timers.</strong></p>
+<p>The steps read in the order they happen, and the task ends with its
+owner.</p>
+<p>No example yet: the Tasks guide will add one.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="tasks.html">Tasks</a>.</p>
+<h3 id="expressive-4">expressive-4</h3>
+<p><strong>Name the look of an element,
+<code>lv::look&lt;"tile"&gt;</code>, and keep its values in the token
+file.</strong></p>
+<p>The tree says what an element is, the token file says how it looks,
+and a designer can change the look without touching the code.</p>
+<figure class="code"><figcaption><span>examples/looks/screen.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> tile = []&lt;action Action&gt; {
+  <span class="k">return</span> <span class="t">lv::button</span>(
+    {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt; | <span class="t">lv::look_of</span>&lt;<span class="s">&quot;tile&quot;</span>, Action&gt;},
+    <span class="t">lv::label</span>({.text = <span class="t">lv::like</span>&lt;Action, names&gt;})
+  );
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Printer&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;title&quot;</span>&gt;}),
+  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tiles&quot;</span>&gt;}, <span class="t">lv::for_each</span>&lt;action, <span class="t">lv::but</span>&lt;action::none&gt;&gt;(tile)),
+  <span class="t">lv::label</span>({
+    .checked = true,
+    .text    = <span class="s">&quot;Ready to print&quot;</span>,
+    .style   = <span class="t">lv::look</span>&lt;<span class="s">&quot;status&quot;</span>&gt;,
+  })
+);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Wins over a little build time: <code>&lt;lv/look.hpp&gt;</code> adds
+about 3.3 G instructions to a file that uses it, less than one new
+widget kind.</p>
+<p>Guide: <a href="looks.html">Looks</a>.</p>
+<h3 id="expressive-5">expressive-5</h3>
+<p><strong>Use semantic and component tokens in screen code, such as
+<code>tok.color.selected</code>, not primitives such as a step of a
+palette.</strong></p>
+<p>A semantic name says why the value is there, and survives a new
+palette or a dark mode.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// One row: a button that is checked while it is the selected one. state_trickle hands that</span>
+<span class="c">// state to the labels, which style themselves for it.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">lv::button</span>(
+  {
+    .flex_flow     = <span class="s">&quot;row&quot;</span>,
+    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .state_trickle = true,
+    .style = {
+      .bg_color = tok.color.row,
+      .pad_all  = tok.space.edge,
+      .radius   = tok.radius.row,
+    },
+    .style_checked = {.bg_color = tok.color.selected},
+  },
+  <span class="t">lv::label</span>({
+    .flex_grow     = <span class="n">1</span>,
+    .text          = <span class="t">lv::bind</span>(&amp;track::title),
+    .style         = {.text_color = tok.color.text},
+    .style_checked = {.text_color = tok.color.on_selected},
+  }),
+  <span class="t">lv::label</span>({
+    .text          = <span class="t">lv::bind</span>(&amp;track::plays, <span class="s">&quot;{} plays&quot;</span>),
+    .style         = {.text_color = tok.color.quiet},
+    .style_checked = {.text_color = tok.color.on_selected},
+  })
+);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="tokens.html">Design tokens</a>.</p>
+<h3 id="expressive-6">expressive-6</h3>
+<p><strong>Build a screen from named pieces: small constants, each at
+most about three levels deep, that the screen lists.</strong></p>
+<p>A name says what a piece is, the screen shows its shape at a glance,
+and a piece can move to a file of its own.</p>
+<figure class="code"><figcaption><span>examples/pages/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The buttons that choose the page.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">lv::column</span>(
+  {.size = {<span class="n">80</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::home; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Home&quot;</span>})),
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::settings; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Settings&quot;</span>})),
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::about; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;About&quot;</span>}))
+);
+
+<span class="c">// The page that follows `current`, and a banner above it while the device is offline.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> pages = <span class="t">lv::shown</span>(
+  current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
+  <span class="t">lv::is</span>&lt;page::home&gt;(home, {.on_shown = &amp;greet, .on_front = &amp;count_visit}),
+  <span class="t">lv::is</span>&lt;page::settings&gt;(settings), <span class="t">lv::is</span>&lt;page::about&gt;(about)
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> content = <span class="t">lv::column</span>(
+  {.size = {<span class="n">240</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::group</span>({.size = {<span class="n">240</span> * px, <span class="n">30</span> * px}}, <span class="t">lv::when</span>(offline, offline_banner)),
+  <span class="t">lv::group</span>({.size = {<span class="n">240</span> * px, <span class="n">200</span> * px}}, pages)
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::row</span>({.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, menu, content);
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="tree.html">The tree and its widgets</a>.</p>
+<h3 id="expressive-7">expressive-7</h3>
+<p><strong>Write a tree in the call form and let clang-format lay it
+out: the children as arguments, two spaces, and a trailing comma after a
+property list when it should have one property per line.</strong></p>
+<p>Every example then has the one shape that a person reads at a glance,
+a diff shows the change and not the layout, and a tool, not a reviewer,
+keeps it so.</p>
+<figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// One row: a button that is checked while it is the selected one. state_trickle hands that</span>
+<span class="c">// state to the labels, which style themselves for it.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">lv::button</span>(
+  {
+    .flex_flow     = <span class="s">&quot;row&quot;</span>,
+    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .state_trickle = true,
+    .style = {
+      .bg_color = tok.color.row,
+      .pad_all  = tok.space.edge,
+      .radius   = tok.radius.row,
+    },
+    .style_checked = {.bg_color = tok.color.selected},
+  },
+  <span class="t">lv::label</span>({
+    .flex_grow     = <span class="n">1</span>,
+    .text          = <span class="t">lv::bind</span>(&amp;track::title),
+    .style         = {.text_color = tok.color.text},
+    .style_checked = {.text_color = tok.color.on_selected},
+  }),
+  <span class="t">lv::label</span>({
+    .text          = <span class="t">lv::bind</span>(&amp;track::plays, <span class="s">&quot;{} plays&quot;</span>),
+    .style         = {.text_color = tok.color.quiet},
+    .style_checked = {.text_color = tok.color.on_selected},
+  })
+);
+</code></pre>
+</figure>
+<p>Checked by <code>tools/format_ui.py</code>. The test
+<code>editor_format_examples</code> pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>would change
+</code></pre>
+</figure>
+<p>Guide: <a href="tree.html">The tree and its widgets</a>.</p>
+<h2 id="extendable">Extendable</h2>
+<p>Grow the application, reuse its parts and extend CppReflectUI itself,
+without changing what already works.</p>
+<h3 id="extendable-1">extendable-1</h3>
+<p><strong>Put one screen in each file with the states only it uses, and
+give shared state, parts, design, platform and <code>main</code> places
+of their own.</strong></p>
+<p><code>main</code> only starts the application, and only the
+platform's file names the platform. A change then rebuilds one screen,
+and a reader finds each thing where the layout puts it.</p>
+<p>No example yet: a small program laid out by screen comes with the
+guide An application that grows.</p>
+<p>Checked: no tool checks this rule yet. Not built yet: a layout check,
+switched on in CMake like the include check, for a file with two
+screens, a screen that includes another screen's header, a font drawn
+outside <code>design/</code> and a platform name outside
+<code>platform/</code>.</p>
+<p>Wins over the total work of a build. Each file pays again for its
+first widget, about 35 G instructions, but a change rebuilds one
+file.</p>
+<p>Guide: An application that grows (not written yet).</p>
+<h3 id="extendable-2">extendable-2</h3>
+<p><strong>Make a reusable piece of screen a function that returns a
+tree, and constrain each parameter with a public concept:
+<code>lv::dependency</code>, <code>lv::tree_handler</code>,
+<code>lv::tree_node</code>.</strong></p>
+<p>A wrong argument is then refused at the call, with the name of the
+concept, and not deep inside the part.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A count between two buttons. The part names its state as a template argument: a handler in a</span>
+<span class="c">// constant tree captures nothing, so each lambda names the state itself.</span>
+<span class="k">template</span> &lt;<span class="k">auto</span>&amp; Count&gt;
+  requires <span class="t">lv::dependency</span>&lt;<span class="t">std::remove_cvref_t</span>&lt;decltype(Count)&gt;&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> stepper(<span class="t">lv::tree_node</span> <span class="k">auto</span> shown) {
+  <span class="k">return</span> <span class="t">lv::row</span>(
+    {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}},
+    <span class="t">lv::button</span>({.on_clicked = [] { --Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>})),
+    shown,
+    <span class="t">lv::button</span>({.on_clicked = [] { ++Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>}))
+  );
+}
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test
+<code>part_dependency_requires_clause</code> pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: no matching function for call to &#x27;shown&lt;plain&gt;()&#x27;
+candidate 1: &#x27;template&lt;auto&amp; Count&gt;  requires  dependency&lt;typename std::remove_cvref&lt;decltype(Count)&gt;::type&gt; constexpr auto shown()&#x27;
+</code></pre>
+</figure>
+<p>Guide: <a href="concepts.html">Concepts for parts</a>.</p>
+<h3 id="extendable-3">extendable-3</h3>
+<p><strong>Give a part its state as a template argument,
+<code>stepper&lt;cups&gt;(...)</code>, so that its handlers can name the
+state.</strong></p>
+<p>A handler in a constant tree is a plain function pointer and captures
+nothing; a template argument is a constant that it can name.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A count between two buttons. The part names its state as a template argument: a handler in a</span>
+<span class="c">// constant tree captures nothing, so each lambda names the state itself.</span>
+<span class="k">template</span> &lt;<span class="k">auto</span>&amp; Count&gt;
+  requires <span class="t">lv::dependency</span>&lt;<span class="t">std::remove_cvref_t</span>&lt;decltype(Count)&gt;&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> stepper(<span class="t">lv::tree_node</span> <span class="k">auto</span> shown) {
+  <span class="k">return</span> <span class="t">lv::row</span>(
+    {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}},
+    <span class="t">lv::button</span>({.on_clicked = [] { --Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>})),
+    shown,
+    <span class="t">lv::button</span>({.on_clicked = [] { ++Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>}))
+  );
+}
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test
+<code>part_handler_capturing_lambda</code> pins the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: no matching function for call to &#x27;tap_button(make(int)::&lt;lambda()&gt;)&#x27;
+concept tree_handler = detail::without_captures__name_the_state_as_a_template_argument&lt;F&gt;;
+</code></pre>
+</figure>
+<p>Guide: <a href="concepts.html">Concepts for parts</a>.</p>
+<h3 id="extendable-4">extendable-4</h3>
+<p><strong>Keep the design in a token file named once for the project,
+and let a library of parts take the design as a template
+parameter.</strong></p>
+<p>A library of parts then serves several products, each with its own
+tokens, and no part names a file.</p>
+<figure class="code"><figcaption><span>examples/looks/screen.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(looks::tok)&gt; <span class="t">lv::design</span>&lt;<span class="t">lv::override</span>&gt;{
+  .tokens = looks::tok, .type = <span class="t">lv::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, looks::barlow}})
+};
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="looks.html">Looks</a>.</p>
+<h3 id="extendable-5">extendable-5</h3>
+<p><strong>Connect a platform as an object that feeds
+<code>lv::display</code> and <code>lv::pointer</code> and joins the loop
+with <code>lv::in_loop</code>; the application names no
+platform.</strong></p>
+<p>The same application then runs in a window, in a browser and on a
+board, and each platform is one file.</p>
+<figure class="code"><figcaption><span>examples/window/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> main() {
+  <span class="t">lv::application</span> app{<span class="t">lv::host</span>};
+  platform::sdl_window window{app, <span class="s">&quot;CppReflectUI&quot;</span>, frame};
+  <span class="k">if</span> (!window) <span class="k">return</span> <span class="n">1</span>;
+  <span class="t">lv::display</span> display{app, frame, window};  <span class="c">// LVGL draws into the frame; the window shows it</span>
+  <span class="t">lv::pointer</span> mouse{display, window};       <span class="c">// the window&#x27;s mouse feeds it</span>
+
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;app::ui&gt;(display.screen());
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">2</span>;
+  app::start(root);  <span class="c">// the application&#x27;s task, on the mounted tree</span>
+  <span class="k">return</span> app.run();  <span class="c">// until the window is closed</span>
+}
+</code></pre>
+</figure>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: <a href="input.html">A pointer</a>.</p>
+<h3 id="extendable-6">extendable-6</h3>
+<p><strong>Reach a widget that has no short name with
+<code>lv::widget&lt;"spinbox"&gt;</code>: its properties and events come
+from LVGL's headers, as for every widget.</strong></p>
+<p>Nothing is written by hand for one widget, so a widget of a new LVGL
+version works once that version builds.</p>
+<p>No example yet: the ports of LVGL's spin box examples use it, without
+a marked part to show.</p>
+<p>Checked: no tool checks this rule yet.</p>
+<p>Guide: Extending CppReflectUI (not written yet).</p>
+
+    <p class="doc-source"><a href="rules.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/rules.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Swipes and holds: CppReflectUI</title>
+<meta name="description" content="A finger that moves across a page is a swipe; a finger that stays on a widget is a hold. A swipe gives its direction as a value, to a handler or to a task that waits for it. A hold gives its progress in a state.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="gestures.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html" aria-current="page">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="swipes-and-holds">Swipes and holds</h1>
+<p>A finger that moves across a page is a swipe; a finger that stays on
+a widget is a hold. A swipe gives its direction as a value, to a handler
+or to a task that waits for it. A hold gives its progress in a
+state.</p>
+<p>Both are in <code>#include &lt;lv/gesture.hpp&gt;</code>, and the
+pointer is in <code>#include &lt;lv/pointer.hpp&gt;</code> (see <a
+href="which-header.html">Which header</a> and <a
+href="input.html">Input</a>). Neither is part of
+<code>&lt;lv/lv.hpp&gt;</code>.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>A page that takes a swipe with a handler, and a task that waits for
+one:</p>
+<p><code>.on_swiped = &amp;on_swipe</code> is called with the direction,
+<code>lv::swipe::left</code>, <code>right</code>, <code>up</code> or
+<code>down</code>: the way the finger moved.
+<code>co_await lv::swiped(page)</code> gives the same value. The filter
+<code>lv::swiped&lt;lv::swipe::left, lv::swipe::right&gt;(page)</code>
+ignores the other directions and goes on waiting. As an arm of
+<code>lv::first</code> it is
+<code>lv::swiped(page).then([](lv::swipe d) { ... })</code>.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li>LVGL sends a swipe while the finger is still down, when it has moved
+the distance of the gesture limits, in the direction of the larger
+movement. A swipe that starts anywhere on the page counts, also on a
+button.</li>
+<li>It goes to the widget that was pressed if that keeps gestures, and
+otherwise to its first ancestor that does. Every widget passes gestures
+on, and a swipe that reaches no widget that keeps them is lost. A wait
+for a swipe, and <code>.on_swiped</code>, make their widget one that
+keeps them, so the nearest page that waits gets the swipe and a wait
+above it sees nothing. A wait gives the swipes back when it ends, by a
+swipe or by its task's end, so the next swipe reaches the page above
+again; <code>.on_swiped</code> keeps them for the widget's life.</li>
+<li>A drag that LVGL takes as a scroll is no swipe.</li>
+<li>A swipe that a wait or <code>.on_swiped</code> takes ends the press:
+the button it started on is not clicked when the finger is lifted. A
+wait for other directions leaves the press alone.</li>
+</ul>
+<h2 id="hold">Hold</h2>
+<p><code>co_await lv::hold(ring, 1 * sec, progress)</code> gives
+<code>true</code> when the finger stayed on the widget for the whole
+time, and <code>false</code> when it was lifted before, or the drag
+became a scroll. While it stays, <code>progress</code> goes from 0 to
+100; when it leaves, it goes back to 0. A bar or an arc follows the
+state through <code>lv::computed</code>. If the finger is down when the
+wait begins, the time runs from then. The state must outlive the
+wait.</p>
+<h2 id="the-limits">The limits</h2>
+<p>The thresholds belong to the pointer. The defaults are LVGL's:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Default</th>
+<th>What it decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>swipe_distance</code></td>
+<td>50 px</td>
+<td>how far the finger goes before a swipe is sent</td>
+</tr>
+<tr>
+<td><code>swipe_speed</code></td>
+<td>3 px</td>
+<td>how far it goes in each read of LVGL, 33 ms; a slower drag starts
+the count again</td>
+</tr>
+<tr>
+<td><code>scroll_limit</code></td>
+<td>10 px</td>
+<td>how far it goes before a drag is a scroll</td>
+</tr>
+<tr>
+<td><code>long_press</code></td>
+<td>400 ms</td>
+<td>the time of LVGL's own long press, one for the device; a hold has
+its own time</td>
+</tr>
+</tbody>
+</table></div>
+<p>A design keeps them as a token group <code>gesture</code>, and the
+pointer takes it: <code>lv::pointer mouse{display, tok.gesture}</code>.
+Without a group,
+<code>lv::gesture_limits{.swipe_distance = 30 * px}</code> is one with
+the other members at their defaults. Signal's design has the group with
+these values.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<ul>
+<li>Turn the swipes off for part of a page:
+<code>.gesture_bubble = false</code> on a widget that no wait names. It
+keeps the swipes of what lies in it, and nothing above it sees them. A
+brewing page does this, and still takes a hold.</li>
+<li>Let a list scroll up and down and keep the swipes sideways:
+<code>.scroll_dir = "ver"</code> on the list. A list with the default
+direction takes a sideways drag as an elastic scroll, and gives no
+swipe. A page that is no scroll container needs
+<code>.scroll_dir = "none"</code> for the same reason.</li>
+</ul>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>The progress of a hold is a state of percents:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: use of deleted function &#x27;void lv::hold(const V&amp;, lv::duration, lv::state&lt;T&gt;&amp;) [with V = lv::view&lt;lv::detail::fixed&lt;4&gt;{&quot;obj&quot;}&gt;; T = int]&#x27;: lv: the progress of lv::hold is an lv::state&lt;lv::percent&gt;: lv::state&lt;lv::percent&gt; progress{lv::percent{0}}. It goes from 0 to 100 while the finger stays.
+</code></pre>
+</figure>
+<h2 id="what-it-costs">What it costs</h2>
+<ul>
+<li>No scan of LVGL's names: a wait is an event handler on the widget,
+and a hold is one animation while the finger stays. A hold allocates one
+animation of LVGL while it runs; a swipe allocates nothing.</li>
+<li><code>.on_swiped</code> is one more handler member of every widget
+in a props struct; it adds one name to the 70 or so handlers.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The swipe is sent while the finger is down, once for each press. A
+page that follows the finger needs the drag itself, which is not
+built.</li>
+<li>A wait or a handler on a page makes the page keep the swipes: a
+handler on the screen and one on a page inside it do not both fire; the
+page's does.</li>
+</ul>
+
+    <p class="doc-source"><a href="gestures.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/gestures.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

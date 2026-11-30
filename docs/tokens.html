@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Design tokens: CppReflectUI</title>
+<meta name="description" content="Design tokens come from a Design Tokens Format file that the compiler reads, and a style takes them as typed constants.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="tokens.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html" aria-current="page">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="design-tokens">Design tokens</h1>
+<p>Design tokens come from a Design Tokens Format file that the compiler
+reads, and a style takes them as typed constants.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<h2 id="read-a-token-file">Read a token file</h2>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
+    , <span class="n">0</span>};
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+
+<span class="t">lv::box</span>({.style = {.bg_color = tok.color.surface, .radius = tok.radius.card}})
+</code></pre>
+</figure>
+<ul>
+<li>Each group of tokens becomes a struct, and each token a typed
+<code>lv::token&lt;T&gt;</code>.</li>
+<li>The types are colors, dimensions (spacing, radius, sizes),
+durations, numbers (opacity), font family and weight, and easing
+curves.</li>
+<li>The composite types are shadow, border, typography, transition and
+gradient.</li>
+<li>An alias is resolved by the compiler.</li>
+<li>A misspelled token, a broken alias and a value that cannot be read
+are compile errors.</li>
+</ul>
+<p>The forms a token file is written in, and the tools that check and
+convert one, are in <a
+href="editor-support.html#design-token-files">Editor support</a>.</p>
+<h2 id="name-the-tokens-of-another-file">Name the tokens of another
+file</h2>
+<p>A project's token file can name the tokens of another file instead of
+copying them: <code>"{color.surface}"</code> in the project's
+<code>tokens.json</code> is Signal's surface.
+<code>lv::tokens_over</code> reads the file over the files it refers
+to:</p>
+<figure class="code"><figcaption><span>tests/tokens_over.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> project_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;over_project.json&quot;</span>
+    , <span class="n">0</span>};
+<span class="k">constexpr</span> <span class="k">char</span> day_document[] = {
+<span class="k">#embed</span> <span class="s">&quot;over_day.json&quot;</span>
+    , <span class="n">0</span>};
+<span class="k">constexpr</span> <span class="k">char</span> dark_document[] = {
+<span class="k">#embed</span> <span class="s">&quot;over_dark.json&quot;</span>
+    , <span class="n">0</span>};
+
+<span class="k">constexpr</span> <span class="k">auto</span> day = <span class="t">lv::tokens_over</span>&lt;project_json, day_document&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> dark = <span class="t">lv::tokens_over</span>&lt;project_json, dark_document&gt;;
+</code></pre>
+</figure>
+<ul>
+<li>An alias is looked up in the project's file first, then in each file
+it refers to, in the order written. A group the project shares with the
+other file, such as <code>color</code>, hides none of the other file's
+tokens.</li>
+<li>An alias inside the other file is resolved the same way, so it may
+name the project's tokens.</li>
+<li>The struct holds the project's groups only. The other file's tokens
+are its own reading, such as <code>lv::signal::day_tokens</code>.</li>
+<li>Signal's files are <code>lv::signal::day_document</code> and
+<code>lv::signal::dark_document</code>
+(<code>&lt;lv/signal.hpp&gt;</code>).</li>
+<li>An alias that no file holds is a compile error that says how many
+files it searched.</li>
+<li>A token of the project at the path of a token of the other file wins
+for every alias. To make that a compile error that names both, forbid it
+in the <a href="settings.html">settings file</a>:</li>
+</ul>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;allow&quot;: {&quot;shadowed_tokens&quot;: false}}
+</code></pre>
+</figure>
+<p>One project file read over Signal's day file and over its dark file
+gives two readings of one shape, the two designs of a <a
+href="looks.html#a-look-that-follows-the-mode">look that follows the
+mode</a>:</p>
+<figure class="code"><figcaption><span>tests/tokens_over.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(day)&gt; <span class="t">lv::design</span>&lt;day_design&gt;{.tokens = day};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(dark)&gt; <span class="t">lv::design</span>&lt;dark_design&gt;{.tokens = dark};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::mode_designs_of</span>&lt;day_design, dark_design&gt; <span class="t">lv::mode_designs</span>&lt;<span class="t">lv::override</span>&gt;{};
+</code></pre>
+</figure>
+<p>Design tools read the pair through a resolver document of the Design
+Tokens Format 2025.10 beside the token file. It names the same files,
+the other file as a modifier with a context for each mode and the
+project as the last set, since a later file wins on the same path.
+<code>tools/check_tokens.py</code> checks it against the standard's
+schema, warns about a path that two of its files hold, and the editor
+stubs resolve the aliases through it:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{
+  &quot;version&quot;: &quot;2025.10&quot;,
+  &quot;modifiers&quot;: {&quot;mode&quot;: {&quot;contexts&quot;: {&quot;day&quot;: [{&quot;$ref&quot;: &quot;signal/day.json&quot;}], &quot;dark&quot;: [{&quot;$ref&quot;: &quot;signal/dark.json&quot;}]}, &quot;default&quot;: &quot;day&quot;}},
+  &quot;sets&quot;: {&quot;project&quot;: {&quot;sources&quot;: [{&quot;$ref&quot;: &quot;tokens.json&quot;}]}},
+  &quot;resolutionOrder&quot;: [{&quot;$ref&quot;: &quot;#/modifiers/mode&quot;}, {&quot;$ref&quot;: &quot;#/sets/project&quot;}]
+}
+</code></pre>
+</figure>
+<p>The paths of a resolver are relative to it, so a project names
+Signal's files where its build finds CppReflectUI's headers.</p>
+<h2 id="read-a-resolver-document">Read a resolver document</h2>
+<p>The compiler can read the resolver document itself, so the list of
+files is written once, in the form design tools read
+(<code>#include &lt;lv/resolver.hpp&gt;</code>). The program embeds the
+resolver and each file it names, gives the files by the paths the
+resolver writes, and chooses a context for each modifier by its
+name:</p>
+<figure class="code"><figcaption><span>tests/resolved_tokens.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;signal_over.json&quot;</span>
+    , <span class="n">0</span>};
+<span class="k">constexpr</span> <span class="k">char</span> tokens_resolver_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;signal_over.resolver.json&quot;</span>
+    , <span class="n">0</span>};
+
+<span class="c">// The resolver names Signal&#x27;s files as &quot;cppreflectui/signal/day.json&quot; and &quot;cppreflectui/signal/dark.json&quot;.</span>
+<span class="k">constexpr</span> <span class="t">lv::token_files</span> signal_files{<span class="t">lv::token_file</span>&lt;<span class="s">&quot;signal_over.json&quot;</span>, tokens_json&gt;, <span class="t">lv::signal::day_file</span>,
+                                       <span class="t">lv::signal::dark_file</span>};
+
+<span class="k">constexpr</span> <span class="k">auto</span> signal_day = <span class="t">lv::resolved_tokens</span>&lt;tokens_resolver_json, signal_files, {.mode = <span class="s">&quot;day&quot;</span>}&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> signal_dark = <span class="t">lv::resolved_tokens</span>&lt;tokens_resolver_json, signal_files, {.mode = <span class="s">&quot;dark&quot;</span>}&gt;;
+</code></pre>
+</figure>
+<ul>
+<li>The result is <code>lv::tokens_over</code> of the resolver's last
+file over the files before it, the later file looked in first: the
+resolver's rule that a later file wins on the same path. It has the type
+and the value <code>lv::tokens_over</code> gives for the same
+files.</li>
+<li>A modifier without a context in the braces takes the resolver's
+<code>default</code>. A context the modifier does not have, a missing
+context without a default, a file the resolver names that
+<code>lv::token_files</code> does not hold, and <code>"context"</code>
+written for <code>"contexts"</code> are compile errors that say what to
+write. A name in the braces that is no modifier of the resolver is GCC's
+own error: it cannot convert the braces to the resolver's inputs.</li>
+<li>A source of a set or a context is a file,
+<code>{"$ref": "tokens.json"}</code>; tokens written inside the resolver
+are not read yet. One reading holds at most five files: the project's
+and four it refers to.</li>
+<li><code>lv::signal::day_file</code> and
+<code>lv::signal::dark_file</code> are Signal's files by the paths
+<code>cppreflectui/signal/day.json</code> and
+<code>cppreflectui/signal/dark.json</code>. CppReflectUI's CMake copies
+the two files to <code>cppreflectui/signal/</code> in the build
+directory of the project when it configures, whether CppReflectUI is
+fetched with FetchContent, added with <code>add_subdirectory</code>, or
+built on its own. A design tool opens the resolver with the copies
+beside it; <code>tools/check_tokens.py</code> and the editor stubs find
+Signal's files of the CppReflectUI checkout for a path under
+<code>cppreflectui/signal/</code>. CppReflectUI has no install rules
+yet: a project that uses an installed copy copies
+<code>include/lv/signal/day.json</code> and <code>dark.json</code> to
+the same place itself.</li>
+</ul>
+<h2 id="styles-take-tokens">Styles take tokens</h2>
+<p>A design value in a style must be a token: a color, a length, an
+opacity, a time, a number.</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code>.style = {.radius = tok.card.radius}                            <span class="c">// ok</span>
+.style = <span class="t">lv::style</span>({...}) | tok.card.border | tok.card.shadow  <span class="c">// composite tokens merge with |</span>
+.style = {.radius = <span class="t">lv::raw</span>(<span class="n">3</span> * px)}                           <span class="c">// a deliberate, searchable exception</span>
+.style = {.radius = <span class="n">8</span> * px}                                    <span class="c">// error: it takes a design token</span>
+</code></pre>
+</figure>
+<p>The last line stops the build:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a design token (for example tok.space.md) or lv::raw(...), holding a length (120 * lv::px, 50 * lv::pct or lv::size_content). You gave lv::length. A bare value is no token: write lv::raw(...) around it, or take it from the token file.
+</code></pre>
+</figure>
+<p>Layout values, such as <code>.size</code>, <code>.range</code> and
+<code>.value</code>, and LVGL's names stay free.</p>
+<p>To accept plain values in styles, change the project setting in the
+<a href="settings.html">settings file</a>:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;rules&quot;: {&quot;raw_style_values&quot;: true}}
+</code></pre>
+</figure>
+<h2 id="three-tiers">Three tiers</h2>
+<p>Keep tokens in three tiers:</p>
+<ol type="1">
+<li>primitive values, such as
+<code>primitive.color.blue-500</code>;</li>
+<li>semantic roles that alias them, such as
+<code>color.primary</code>;</li>
+<li>component tokens that alias those, such as
+<code>card.radius</code>.</li>
+</ol>
+<p>UI code uses the last two.</p>
+<h2 id="where-a-style-lives">Where a style lives</h2>
+<p>A style in a mounted tree is a constant <code>lv_style_t</code> in
+read-only memory. LVGL keeps a pointer to it.</p>
+<p>A style for one part in one state,
+<code>lv::on("knob", "pressed", {...})</code>, is one more constant
+style. It costs no heap beyond LVGL's entry in the widget's list of
+styles. <a href="themes.html#style-a-part-in-a-state">Themes</a> shows it,
+and <a href="looks.html">Looks</a> builds such styles from groups of
+tokens.</p>
+
+    <p class="doc-source"><a href="tokens.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/tokens.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

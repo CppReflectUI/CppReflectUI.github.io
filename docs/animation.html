@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Animation: CppReflectUI</title>
+<meta name="description" content="lv::animate moves one property of a widget from one value to another, and a task can wait for it to end.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="animation.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html" aria-current="page">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="animation">Animation</h1>
+<p><code>lv::animate</code> moves one property of a widget from one
+value to another, and a task can wait for it to end.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<h2 id="a-fall-and-a-rise">A fall and a rise</h2>
+<p>The ball of <code>examples/bounce</code> falls and rises in tasks
+that each await one animation, eased by curves from the token file:</p>
+<figure class="code"><figcaption><span>examples/bounce/scene.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// One fall from `height`, or one rise to it.</span>
+inline <span class="t">lv::task</span>&lt;&gt; fall(<span class="t">lv::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; box_view, <span class="k">int</span> height) {
+  <span class="k">co_await</span> <span class="t">lv::animate</span>(
+    box_view, {.y = {(landing - height) * px, landing * px}}, fall_time(height), *tok.motion.fall
+  );
+  squash = <span class="n">100</span> * height / drop_height;
+}
+inline <span class="t">lv::task</span>&lt;&gt; rise(<span class="t">lv::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; box_view, <span class="k">int</span> height) {
+  <span class="k">co_await</span> <span class="t">lv::animate</span>(
+    box_view, {.y = {landing * px, (landing - height) * px}}, fall_time(height), *tok.motion.rise
+  );
+}
+</code></pre>
+</figure>
+<p>The <a href="tasks.html">task</a> that calls them is the whole scene: a
+ball that bounces lower each time and squashes, with a shadow under it.
+<code>tests/example_bounce.cpp</code> steps its clock and pins the
+motion, and its pictures at fixed times.</p>
+<h2 id="what-can-move">What can move</h2>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; open(<span class="t">lv::view</span>&lt;<span class="s">&quot;arc&quot;</span>&gt; arc) {
+  <span class="k">co_await</span> <span class="t">lv::animate</span>(arc, {.value = {<span class="n">0</span>, <span class="n">100</span>}}, <span class="n">300</span> * ms);
+  <span class="k">bool</span> finished = <span class="k">co_await</span> <span class="t">lv::animate</span>(arc, {.width = {<span class="n">80</span> * px, <span class="n">120</span> * px}}, <span class="n">200</span> * ms);
+}
+</code></pre>
+</figure>
+<p><code>lv::animatable&lt;"arc"&gt;</code> lists the properties that
+take one number: a whole number, a length, an angle, an opacity. It is
+generated from the same setters as
+<code>lv::props&lt;"arc"&gt;</code>.</p>
+<p>Both ends have the property's type. <code>.width = {0, 100}</code> is
+a compile error, and so is <code>{10 * px, 50 * pct}</code>.</p>
+<h2 id="style-values-opacity-translation-scale">Style values: opacity,
+translation, scale</h2>
+<p>The plain call moves the local style values of the main part too:
+every style property that takes one number, each with its own type.
+<code>lv::animatable&lt;"label"&gt;</code> lists them after the widget's
+own.</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; appear(<span class="t">lv::view</span>&lt;<span class="s">&quot;label&quot;</span>&gt; label) {
+  <span class="k">co_await</span> <span class="t">lv::animate</span>(label, {.opa = {<span class="n">0</span> * pct, <span class="n">100</span> * pct}}, <span class="n">220</span> * ms, <span class="t">lv::ease::out_quad</span>);
+  <span class="k">co_await</span> <span class="t">lv::animate</span>(label, {.translate_y = {<span class="n">0</span> * px, -<span class="n">24</span> * px}}, <span class="n">220</span> * ms);
+}
+</code></pre>
+</figure>
+<p><code>lv::in&lt;"part", "state"&gt;(view)</code> names the part and
+the state whose local style value the animation moves, as
+<code>lv::on</code> names them for a style. One name is a part or a
+state (<code>lv::in&lt;"indicator"&gt;</code>,
+<code>lv::in&lt;"pressed"&gt;</code>); two are the part and then the
+state. Behind <code>lv::in</code> the struct is
+<code>lv::animatable_style&lt;&gt;</code>: every style property that
+takes one number is a member, <code>width</code> and <code>height</code>
+included.</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; press(<span class="t">lv::view</span>&lt;<span class="s">&quot;arc&quot;</span>&gt; arc) {
+  <span class="k">co_await</span> <span class="t">lv::animate</span>(<span class="t">lv::in</span>&lt;<span class="s">&quot;indicator&quot;</span>&gt;(arc), {.arc_width = {<span class="n">2</span> * px, <span class="n">8</span> * px}}, <span class="n">120</span> * ms);
+  <span class="k">co_await</span> <span class="t">lv::animate</span>(<span class="t">lv::in</span>&lt;<span class="s">&quot;knob&quot;</span>, <span class="s">&quot;pressed&quot;</span>&gt;(arc), {.opa = {<span class="n">20</span> * pct, <span class="n">100</span> * pct}}, <span class="n">120</span> * ms);
+}
+</code></pre>
+</figure>
+<ul>
+<li>A name that is both a widget setter and a style property
+(<code>width</code>, <code>height</code>, <code>x</code>,
+<code>y</code>) is the widget's in the plain call. The style value is
+reached through <code>lv::in</code>.</li>
+<li>The animation sets <code>from</code> at once, as it does for a
+widget setter; it does not read what a theme or a look gives. The value
+stays at <code>to</code>, or where it was when the animation was
+deleted, and a local value beats a theme, a look and
+<code>.style</code>: nothing but another local value changes it
+afterwards.</li>
+<li>Two selectors are two animations that run side by side. Two
+animations of one property in one selector replace each other, and
+<code>{.opa = ...}</code> and <code>lv::in&lt;"main"&gt;(view)</code>
+are one selector.</li>
+<li>Colors, fonts, enums and pointers are not numbers: they are no
+members. A shorthand such as <code>pad_all</code> is one number for
+LVGL, and sets four properties: do not animate it and one of its parts
+together.</li>
+<li>Known limit: nothing removes a local value that an animation has
+set. It stays, and beats the theme, until another local value replaces
+it.</li>
+<li><code>lv::in</code> costs a file nothing until it calls
+<code>lv::animate</code>; the properties are found by reflection from
+LVGL's <code>lv_obj_set_style_*</code> functions.</li>
+</ul>
+<h2 id="how-the-value-moves">How the value moves</h2>
+<p>A fourth argument says how the value moves:</p>
+<ul>
+<li>a name from <code>lv::ease</code>: LVGL's own paths and named
+curves, such as <code>lv::ease::in_quad</code>, <code>out_back</code>
+and <code>bounce</code>;</li>
+<li>a <code>cubicBezier</code> design token, such as
+<code>*tok.motion.fall</code> above;</li>
+<li>an <code>lv::bezier</code>, as in CSS.</li>
+</ul>
+<p>Without it the value moves at one speed.</p>
+<h2 id="when-it-ends">When it ends</h2>
+<p>The result is <code>true</code> when the animation ran to its end. It
+is <code>false</code> when something stopped it: a newer animation of
+the same property took over, or LVGL's <code>lv_anim_delete()</code>
+removed it.</p>
+<p>Cancelling the task, or losing in <code>lv::first</code>, deletes the
+animation.</p>
+
+    <p class="doc-source"><a href="animation.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/animation.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

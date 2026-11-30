@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tasks: CppReflectUI</title>
+<meta name="description" content="A task is a coroutine on LVGL&#x27;s loop: UI steps written top to bottom, which wait for events, time and animations.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="tasks.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html" aria-current="page">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="tasks">Tasks</h1>
+<p>A task is a coroutine on LVGL's loop: UI steps written top to bottom,
+which wait for events, time and animations.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<h2 id="a-task">A task</h2>
+<p>The ball of <code>examples/bounce</code> falls, bounces lower each
+time, rests, and is picked up again. One task says so in order:</p>
+<figure class="code"><figcaption><span>examples/bounce/scene.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>inline <span class="t">lv::task</span>&lt;&gt; bounce(<span class="t">lv::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; box_view) {
+  <span class="k">for</span> (<span class="k">bool</span> to_right = true;; to_right = !to_right) {
+    <span class="t">lv::spawn</span>(slide(box_view, to_right ? left : right, to_right ? right : left), box_view);
+    <span class="k">co_await</span> fall(box_view, drop_height);
+    <span class="k">for</span> (<span class="k">int</span> height = next_height(drop_height); height &gt; last_height;
+         height     = next_height(height)) {
+      <span class="k">co_await</span> rise(box_view, height);
+      <span class="k">co_await</span> fall(box_view, height);
+    }
+    <span class="k">co_await</span> <span class="t">lv::sleep</span>(rest);
+    <span class="k">co_await</span> rise(box_view, drop_height);  <span class="c">// picked up again</span>
+    <span class="k">co_await</span> <span class="t">lv::sleep</span>(held);
+  }
+}
+</code></pre>
+</figure>
+<p><code>fall</code> and <code>rise</code> are tasks of their own, each
+one <a href="animation.html">animation</a>.
+<code>tests/example_bounce.cpp</code> steps the clock and pins the
+motion.</p>
+<h2 id="wait-for-an-event">Wait for an event</h2>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; count_clicks(<span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; button) {
+  <span class="k">for</span> (;;) {  <span class="c">// ends by itself when the button is deleted</span>
+    <span class="k">co_await</span> button.next().clicked;
+    <span class="k">co_await</span> <span class="t">lv::sleep</span>(<span class="n">100</span> * ms);
+    ++clicks;
+  }
+}
+</code></pre>
+</figure>
+<p><code>view.next()</code> names every LVGL event of a widget:
+<code>clicked</code>, <code>value_changed</code> and the rest. The names
+are generated from LVGL's list of events.</p>
+<h2 id="wait-for-the-first-of-several">Wait for the first of
+several</h2>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::task</span>&lt;<span class="k">bool</span>&gt; confirm(<span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; ok, <span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; cancel) {
+  <span class="k">co_return</span> <span class="k">co_await</span> <span class="t">lv::first</span>(
+    ok.next().clicked.then([] { <span class="k">return</span> true; }),
+    cancel.next().clicked.then([] { <span class="k">return</span> false; }),
+    <span class="t">lv::sleep</span>(<span class="n">5</span> * sec).then([] { <span class="k">return</span> false; })
+  );
+}
+</code></pre>
+</figure>
+<p><code>lv::first</code> waits for whichever comes first and cancels
+the rest. It returns what the winner's handler returns.</p>
+<h2 id="start-a-task-and-end-it">Start a task, and end it</h2>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::spawn</span>(count_clicks(button));
+<span class="t">lv::spawn</span>(blink(lamp), panel);  <span class="c">// belongs to the panel: it ends when the panel is deleted</span>
+</code></pre>
+</figure>
+<ul>
+<li>A task that belongs to a part of the screen is spawned with that
+part as its owner. It ends when the owner is deleted.</li>
+<li>A task without an owner lives until it returns, or until a widget it
+has waited on is deleted.</li>
+<li><strong>A deleted widget cancels the task.</strong> Once a task has
+waited on a widget, it is tied to it. Deleting the widget destroys the
+task and runs the destructors of its local objects.</li>
+<li>To react to the deletion instead, wait for
+<code>view.next().gone</code>.</li>
+<li>Everything runs on the UI thread. The frames of the coroutines come
+from LVGL's allocator.</li>
+</ul>
+<h2 id="work-from-another-thread">Work from another thread</h2>
+<p>Another thread never calls LVGL. It posts work to the UI thread
+through <code>lv::ui_scheduler</code>, in its own header
+<code>&lt;lv/ui_scheduler.hpp&gt;</code>, on a hosted system only:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::ui_scheduler</span> ui;  <span class="c">// on the UI thread</span>
+
+ui.post([reading] { temperature = reading; });  <span class="c">// from any thread</span>
+<span class="k">co_await</span> ui.schedule();                         <span class="c">// in a task: go on in a later turn of the loop</span>
+</code></pre>
+</figure>
+<p><code>post()</code> only locks a mutex and queues the work. The UI
+thread runs the queue from an LVGL timer, in the order of posting.</p>
+<p>It needs no LVGL build option: <code>LV_USE_OS</code> may stay off. A
+program whose <a href="settings.html">settings</a> say
+<code>"allow": {"threads": false}</code> cannot use it: the build stops
+and names the key.</p>
+
+    <p class="doc-source"><a href="tasks.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/tasks.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

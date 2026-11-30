@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Build a coffee machine in seven steps: CppReflectUI</title>
+<meta name="description" content="This tutorial builds the touch panel of a coffee machine, 480 x 320, in seven programs. Each step adds one idea, and the page shows only what changed. The design is the mock-up in `design/coffee`: every step has its layout from the first one, and grows richer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="tutorial.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html" aria-current="page">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="build-a-coffee-machine-in-seven-steps">Build a coffee machine in
+seven steps</h1>
+<p>This tutorial builds the touch panel of a coffee machine, 480 x 320,
+in seven programs. Each step adds one idea, and the page shows only what
+changed. The design is the mock-up in <a
+href="https://github.com/CppReflectUI/CppReflectUI/tree/main/design/coffee"><code>design/coffee</code></a>:
+every step has its layout from the first one, and grows richer.</p>
+<p><img src="media/coffee-7.png"
+alt="The finished machine: the title CHOOSE A DRINK, the step dots 1 / 4 and a gear; four tiles with a photo, a name and a price, the espresso tile filled black with lime text and a tick; the button NEXT" /></p>
+<p>Each step is a whole program in <a
+href="https://github.com/CppReflectUI/CppReflectUI/tree/main/examples/coffee"><code>examples/coffee/</code></a>.
+A test builds it, runs it without a window, drives it with a finger
+where the step takes one, and compares the pictures it draws with the
+ones on this page, byte for byte.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Folder</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>1-screen</code></td>
+<td>A screen of photo tiles as one tree, a state, and looks and fonts
+from your own token file</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>2-values</code></td>
+<td>Values that say what they are, set with steppers</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>3-pages</code></td>
+<td>A page per screen, which slides in, and swipes</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>4-time</code></td>
+<td>A ring that fills while the machine brews, a hold that cancels, and
+a cup that lands</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>5-design</code></td>
+<td>Signal's colours by reference, a look that follows the mode, and
+icons</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>6-files</code></td>
+<td>The same program, split into files by screen</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>7-service</code></td>
+<td>A service page from the top, the display's mode, and the program's
+settings</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-a-screen">1. A screen</h2>
+<p>The reader chooses a drink from four tiles. From this first step the
+screen has the layout of the mock-up in <a
+href="https://github.com/CppReflectUI/CppReflectUI/tree/main/design/coffee"><code>design/coffee</code></a>.
+The title is top left and the step top right; below come the content,
+and a footer with the button that goes on.</p>
+<p>The drink is a state of an enum. For each drink,
+<code>lv::computed</code> makes a value from the state, whether it is
+the chosen one, and stores nothing.</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// What the reader chooses.</span>
+enum class drink { espresso, lungo, cappuccino, latte };
+
+<span class="k">constinit</span> <span class="t">lv::state</span> chosen{drink::espresso};
+
+<span class="c">// For each drink, whether it is the chosen one: a value made from the state.</span>
+<span class="k">template</span> &lt;drink D&gt;
+<span class="k">constinit</span> <span class="t">lv::computed</span> picked{[](drink d) { <span class="k">return</span> d == D; }, chosen};
+</code></pre>
+</figure>
+<p>The photos are PNG files, cut out, that the compiler decodes into the
+pixels the display draws. Tables in the order of the enum hold what a
+tile shows of each drink.</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A photo of each drink, cut out, at 1.5 x target: the compiler decodes it.</span>
+<span class="k">constexpr</span> unsigned <span class="k">char</span> espresso_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/espresso-72.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> lungo_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/lungo-72.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> cappuccino_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/cappuccino-72.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> latte_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/latte-72.png&quot;</span>
+};
+
+<span class="c">// What a tile shows of each drink, in the order of the enum.</span>
+<span class="k">constexpr</span> decltype(<span class="t">lv::image_file</span>&lt;espresso_png&gt;) photos[] = {
+  <span class="t">lv::image_file</span>&lt;espresso_png&gt;,
+  <span class="t">lv::image_file</span>&lt;lungo_png&gt;,
+  <span class="t">lv::image_file</span>&lt;cappuccino_png&gt;,
+  <span class="t">lv::image_file</span>&lt;latte_png&gt;,
+};
+<span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* names[]  = {<span class="s">&quot;ESPRESSO&quot;</span>, <span class="s">&quot;LUNGO&quot;</span>, <span class="s">&quot;CAPPUCCINO&quot;</span>, <span class="s">&quot;LATTE&quot;</span>};
+<span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* prices[] = {<span class="s">&quot;2.20&quot;</span>, <span class="s">&quot;2.40&quot;</span>, <span class="s">&quot;3.10&quot;</span>, <span class="s">&quot;3.40&quot;</span>};
+</code></pre>
+</figure>
+<p>A tile is a part: a function that returns a piece of tree, one for
+each drink. It is checked while its drink is the chosen one, and a click
+chooses it. The screen is the header, the tiles and the footer.</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A tile: the photo, the name and the price. It is checked while its drink is the chosen one.</span>
+<span class="k">template</span> &lt;drink D&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> tile() {
+  <span class="k">return</span> <span class="t">lv::button</span>(
+    {
+      .checked    = <span class="t">lv::bind</span>(picked&lt;D&gt;),
+      .style      = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;,
+      .on_clicked = [] { chosen = D; },
+    },
+    <span class="t">lv::image</span>({.src = photos[<span class="t">std::to_underlying</span>(D)]}),
+    <span class="t">lv::group</span>(
+      {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile-text&quot;</span>&gt;},
+      <span class="t">lv::label</span>({.text = names[<span class="t">std::to_underlying</span>(D)], .style = label_text}),
+      <span class="t">lv::group</span>(
+        {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;price-row&quot;</span>&gt;},
+        <span class="t">lv::label</span>({.text = prices[<span class="t">std::to_underlying</span>(D)], .style = price_text}),
+        <span class="t">lv::label</span>({.text = <span class="s">&quot;€&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;currency&quot;</span>&gt; | currency_text})
+      )
+    )
+  );
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> tiles = <span class="t">lv::group</span>(
+  {.id = <span class="s">&quot;tiles&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tiles&quot;</span>&gt;},
+  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile-row&quot;</span>&gt;}, tile&lt;drink::espresso&gt;(), tile&lt;drink::lungo&gt;()),
+  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile-row&quot;</span>&gt;}, tile&lt;drink::cappuccino&gt;(), tile&lt;drink::latte&gt;())
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, header(<span class="s">&quot;CHOOSE A DRINK&quot;</span>, <span class="n">1</span>, <span class="s">&quot;1 / 4&quot;</span>), tiles,
+  footer(no_back, primary(<span class="s">&quot;NEXT&quot;</span>))
+);
+</code></pre>
+</figure>
+<p>The header and the footer are parts too, and every screen of the
+machine uses them.</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The header: the title top left, and the step top right as dots and &quot;n / 4&quot;.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> dot(<span class="k">bool</span> on) {
+  <span class="k">return</span> <span class="t">lv::group</span>({.style = on ? <span class="t">lv::look</span>&lt;<span class="s">&quot;dot dot-on&quot;</span>&gt; : <span class="t">lv::look</span>&lt;<span class="s">&quot;dot&quot;</span>&gt;});
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> header(<span class="k">const</span> <span class="k">char</span>* title, <span class="k">int</span> step, <span class="k">const</span> <span class="k">char</span>* count) {
+  <span class="k">return</span> <span class="t">lv::group</span>(
+    {.id = <span class="s">&quot;header&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;header&quot;</span>&gt;},
+    <span class="t">lv::label</span>({.id = <span class="s">&quot;title&quot;</span>, .text = title, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;title&quot;</span>&gt; | title_text}),
+    <span class="t">lv::group</span>(
+      {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;dots&quot;</span>&gt;},
+      dot(step &gt;= <span class="n">1</span>),
+      dot(step &gt;= <span class="n">2</span>),
+      dot(step &gt;= <span class="n">3</span>),
+      dot(step &gt;= <span class="n">4</span>),
+      <span class="t">lv::label</span>({.text = count, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;step&quot;</span>&gt; | caption_text})
+    )
+  );
+}
+
+<span class="c">// The footer: going back bottom left, going on bottom right.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> primary(<span class="k">const</span> <span class="k">char</span>* text) {
+  <span class="k">return</span> <span class="t">lv::button</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;primary&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = text, .style = label_text}));
+}
+
+<span class="c">// A screen with nothing to go back to keeps the place empty.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> no_back = <span class="t">lv::group</span>({.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}});
+
+<span class="k">constexpr</span> <span class="k">auto</span> footer(<span class="t">lv::tree_node</span> <span class="k">auto</span> back, <span class="t">lv::tree_node</span> <span class="k">auto</span> next) {
+  <span class="k">return</span> <span class="t">lv::group</span>({.id = <span class="s">&quot;footer&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;footer&quot;</span>&gt;}, back, next);
+}
+</code></pre>
+</figure>
+<p>A node names its look, and the token file says how it looks. The
+project names its token file once, as
+<code>lv::design&lt;lv::override&gt;</code>. The values come first:
+colours, spaces, sizes, and the layout as named tokens, so that the
+footer's height is a token whose description says
+<code>target + space-4</code>. Then each group is a look, its entries
+named for the style properties they set. A look's layer
+(<code>pressed</code>, <code>checked</code>) is a state of the
+widget.</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/tokens.json</span><span>JSON</span></figcaption>
+<pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://www.designtokens.org/schemas/2025.10/format.json&quot;,
+  &quot;$description&quot;: &quot;The design of step 1 of the coffee machine tutorial (docs/tutorial.md), after the mock-up in design/coffee: values first, then one group for each look. A look&#x27;s entries are named for the style properties they set.&quot;,
+  &quot;color&quot;: {
+    &quot;$type&quot;: &quot;color&quot;,
+    &quot;ground&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#ffffff&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [1, 1, 1]}},
+    &quot;surface&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#ecedf0&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.9255, 0.9294, 0.9412]}},
+    &quot;surface-raised&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#dcdee3&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.8627, 0.8706, 0.8902]}},
+    &quot;line&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#c4c7cf&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.7686, 0.7804, 0.8118]}},
+    &quot;line-strong&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#5f626c&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.3725, 0.3843, 0.4235]}},
+    &quot;reading&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#0a0a0c&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.0392, 0.0392, 0.0471]}},
+    &quot;muted&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#4a4d57&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.2902, 0.302, 0.3412]}},
+    &quot;active&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#0a0a0c&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.0392, 0.0392, 0.0471]}},
+    &quot;on-active&quot;: {&quot;$value&quot;: {&quot;hex&quot;: &quot;#d4ff3a&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.8314, 1, 0.2275]}}
+  },
+  &quot;space&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;none&quot;: {&quot;$value&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}},
+    &quot;1&quot;: {&quot;$value&quot;: {&quot;value&quot;: 4, &quot;unit&quot;: &quot;px&quot;}},
+    &quot;2&quot;: {&quot;$value&quot;: {&quot;value&quot;: 8, &quot;unit&quot;: &quot;px&quot;}},
+    &quot;3&quot;: {&quot;$value&quot;: {&quot;value&quot;: 12, &quot;unit&quot;: &quot;px&quot;}},
+    &quot;4&quot;: {&quot;$value&quot;: {&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;}},
+    &quot;6&quot;: {&quot;$value&quot;: {&quot;value&quot;: 24, &quot;unit&quot;: &quot;px&quot;}}
+  },
+  &quot;size&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;screen-width&quot;: {&quot;$value&quot;: {&quot;value&quot;: 480, &quot;unit&quot;: &quot;px&quot;}, &quot;$description&quot;: &quot;The machine&#x27;s screen, landscape.&quot;},
+    &quot;screen-height&quot;: {&quot;$value&quot;: {&quot;value&quot;: 320, &quot;unit&quot;: &quot;px&quot;}},
+    &quot;target&quot;: {&quot;$value&quot;: {&quot;value&quot;: 48, &quot;unit&quot;: &quot;px&quot;}, &quot;$description&quot;: &quot;The smallest touch target: every control is at least this in both directions.&quot;},
+    &quot;photo&quot;: {&quot;$value&quot;: {&quot;value&quot;: 72, &quot;unit&quot;: &quot;px&quot;}, &quot;$description&quot;: &quot;The photo of a drink on its tile: 1.5 x target.&quot;},
+    &quot;button&quot;: {&quot;$value&quot;: {&quot;value&quot;: 144, &quot;unit&quot;: &quot;px&quot;}, &quot;$description&quot;: &quot;The narrowest button with a word: 3 x target.&quot;}
+  },
+  &quot;layout&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;margin&quot;: {&quot;$value&quot;: &quot;{space.6}&quot;, &quot;$description&quot;: &quot;Left and right of every screen.&quot;},
+    &quot;gap&quot;: {&quot;$value&quot;: &quot;{space.3}&quot;, &quot;$description&quot;: &quot;Between blocks, and between the content and the footer.&quot;},
+    &quot;pad&quot;: {&quot;$value&quot;: &quot;{space.4}&quot;, &quot;$description&quot;: &quot;Inside a tile.&quot;},
+    &quot;dot&quot;: {&quot;$value&quot;: &quot;{space.3}&quot;, &quot;$description&quot;: &quot;A dot of the step: a square.&quot;},
+    &quot;header-height&quot;: {&quot;$value&quot;: &quot;{size.target}&quot;, &quot;$description&quot;: &quot;The header: target.&quot;},
+    &quot;footer-height&quot;: {&quot;$value&quot;: {&quot;value&quot;: 64, &quot;unit&quot;: &quot;px&quot;}, &quot;$description&quot;: &quot;The footer: target + space-4.&quot;}
+  },
+  &quot;font&quot;: {
+    &quot;$type&quot;: &quot;fontFamily&quot;,
+    &quot;display&quot;: {&quot;$value&quot;: &quot;Barlow Condensed&quot;},
+    &quot;text&quot;: {&quot;$value&quot;: &quot;Barlow&quot;}
+  },
+  &quot;opacity&quot;: {
+    &quot;$type&quot;: &quot;number&quot;,
+    &quot;quiet&quot;: {&quot;$value&quot;: 0.8, &quot;$description&quot;: &quot;Text beside a value that names its unit, such as the currency.&quot;}
+  },
+  &quot;text&quot;: {
+    &quot;$type&quot;: &quot;typography&quot;,
+    &quot;title&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 24, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 600, &quot;letterSpacing&quot;: {&quot;value&quot;: 2, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.1667}},
+    &quot;label&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 700, &quot;letterSpacing&quot;: {&quot;value&quot;: 1, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.25}},
+    &quot;price&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.display}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 24, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 700, &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.1667}},
+    &quot;currency&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 13, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 600, &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.3846}},
+    &quot;caption&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 13, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 500, &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.3846}}
+  },
+  &quot;page&quot;: {
+    &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.ground}&quot;},
+    &quot;bg_opa&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
+    &quot;pad_left&quot;: {&quot;$value&quot;: &quot;{layout.margin}&quot;},
+    &quot;pad_right&quot;: {&quot;$value&quot;: &quot;{layout.margin}&quot;},
+    &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.reading}&quot;},
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;column&quot;
+      }
+    }
+  },
+  &quot;header&quot;: {
+    &quot;height&quot;: {&quot;$value&quot;: &quot;{layout.header-height}&quot;},
+    &quot;pad_column&quot;: {&quot;$value&quot;: &quot;{layout.gap}&quot;},
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;row&quot;,
+        &quot;flex_cross_place&quot;: &quot;center&quot;,
+        &quot;flex_track_place&quot;: &quot;center&quot;
+      }
+    }
+  },
+  &quot;title&quot;: {
+    &quot;flex_grow&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1}
+  },
+  &quot;dots&quot;: {
+    &quot;pad_column&quot;: {&quot;$value&quot;: &quot;{space.2}&quot;},
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;row&quot;,
+        &quot;flex_cross_place&quot;: &quot;center&quot;,
+        &quot;flex_track_place&quot;: &quot;center&quot;
+      }
+    }
+  },
+  &quot;dot&quot;: {
+    &quot;width&quot;: {&quot;$value&quot;: &quot;{layout.dot}&quot;},
+    &quot;height&quot;: {&quot;$value&quot;: &quot;{layout.dot}&quot;},
+    &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.line}&quot;},
+    &quot;bg_opa&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1}
+  },
+  &quot;dot-on&quot;: {
+    &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.active}&quot;}
+  },
+  &quot;step&quot;: {
+    &quot;pad_left&quot;: {&quot;$value&quot;: &quot;{space.1}&quot;},
+    &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.muted}&quot;}
+  },
+  &quot;tiles&quot;: {
+    &quot;flex_grow&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
+    &quot;pad_row&quot;: {&quot;$value&quot;: &quot;{layout.gap}&quot;},
+    &quot;pad_bottom&quot;: {&quot;$value&quot;: &quot;{layout.gap}&quot;},
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;column&quot;
+      }
+    }
+  },
+  &quot;tile-row&quot;: {
+    &quot;flex_grow&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
+    &quot;pad_column&quot;: {&quot;$value&quot;: &quot;{layout.gap}&quot;},
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;row&quot;
+      }
+    }
+  },
+  &quot;tile&quot;: {
+    &quot;flex_grow&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
+    &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.surface}&quot;},
+    &quot;bg_opa&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
+    &quot;radius&quot;: {&quot;$value&quot;: &quot;{space.none}&quot;},
+    &quot;shadow_width&quot;: {&quot;$value&quot;: &quot;{space.none}&quot;},
+    &quot;pad_left&quot;: {&quot;$value&quot;: &quot;{layout.pad}&quot;},
+    &quot;pad_right&quot;: {&quot;$value&quot;: &quot;{layout.pad}&quot;},
+    &quot;pad_top&quot;: {&quot;$value&quot;: &quot;{space.none}&quot;},
+    &quot;pad_bottom&quot;: {&quot;$value&quot;: &quot;{space.none}&quot;},
+    &quot;pad_column&quot;: {&quot;$value&quot;: &quot;{layout.pad}&quot;},
+    &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.reading}&quot;},
+    &quot;pressed&quot;: {
+      &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.surface-raised}&quot;},
+      &quot;color_filter_opa&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 0}
+    },
+    &quot;checked&quot;: {
+      &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.active}&quot;},
+      &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.on-active}&quot;}
+    },
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;row&quot;,
+        &quot;flex_cross_place&quot;: &quot;center&quot;,
+        &quot;flex_track_place&quot;: &quot;center&quot;,
+        &quot;height&quot;: &quot;100%&quot;
+      }
+    }
+  },
+  &quot;tile-text&quot;: {
+    &quot;pad_row&quot;: {&quot;$value&quot;: &quot;{space.1}&quot;},
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;column&quot;
+      }
+    }
+  },
+  &quot;price-row&quot;: {
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;row&quot;,
+        &quot;flex_cross_place&quot;: &quot;end&quot;
+      }
+    }
+  },
+  &quot;currency&quot;: {
+    &quot;pad_left&quot;: {&quot;$value&quot;: &quot;{space.1}&quot;},
+    &quot;text_opa&quot;: {&quot;$value&quot;: &quot;{opacity.quiet}&quot;}
+  },
+  &quot;footer&quot;: {
+    &quot;height&quot;: {&quot;$value&quot;: &quot;{layout.footer-height}&quot;},
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_flow&quot;: &quot;row&quot;,
+        &quot;flex_main_place&quot;: &quot;space_between&quot;,
+        &quot;flex_cross_place&quot;: &quot;start&quot;
+      }
+    }
+  },
+  &quot;primary&quot;: {
+    &quot;height&quot;: {&quot;$value&quot;: &quot;{size.target}&quot;},
+    &quot;min_width&quot;: {&quot;$value&quot;: &quot;{size.button}&quot;},
+    &quot;pad_left&quot;: {&quot;$value&quot;: &quot;{space.6}&quot;},
+    &quot;pad_right&quot;: {&quot;$value&quot;: &quot;{space.6}&quot;},
+    &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.active}&quot;},
+    &quot;bg_opa&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
+    &quot;radius&quot;: {&quot;$value&quot;: &quot;{space.none}&quot;},
+    &quot;shadow_width&quot;: {&quot;$value&quot;: &quot;{space.none}&quot;},
+    &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.on-active}&quot;},
+    &quot;pressed&quot;: {
+      &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.surface-raised}&quot;},
+      &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.reading}&quot;},
+      &quot;color_filter_opa&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 0}
+    },
+    &quot;$extensions&quot;: {
+      &quot;io.github.cppreflectui&quot;: {
+        &quot;layout&quot;: &quot;flex&quot;,
+        &quot;flex_main_place&quot;: &quot;center&quot;,
+        &quot;flex_cross_place&quot;: &quot;center&quot;,
+        &quot;flex_track_place&quot;: &quot;center&quot;
+      }
+    }
+  }
+}
+</code></pre>
+</figure>
+<p>The text is set in the machine's own typeface, from the typography
+tokens: words in Barlow, figures in Barlow Condensed, as in the mock-up.
+A font is a style to merge with a look; <code>main.cpp</code> names each
+one with <code>lv::font_of</code>:</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The fonts of the typography tokens, as styles to merge. The compiler draws each font from the</span>
+<span class="c">// machine&#x27;s typeface in a file of its own (font_text_*.cpp), and this file names it.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> title_text    = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt;}) | tok.text.title;
+<span class="k">constexpr</span> <span class="k">auto</span> label_text    = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.label&quot;</span>&gt;}) | tok.text.label;
+<span class="k">constexpr</span> <span class="k">auto</span> price_text    = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.price&quot;</span>&gt;});
+<span class="k">constexpr</span> <span class="k">auto</span> caption_text  = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.caption&quot;</span>&gt;});
+<span class="k">constexpr</span> <span class="k">auto</span> currency_text = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.currency&quot;</span>&gt;});
+</code></pre>
+</figure>
+<p>Fonts live in files of their own. The compiler draws each font from
+its TrueType file, once, in <code>font_text_&lt;name&gt;.cpp</code>:
+drawn in place, every font would hold its memory in the compiler until
+the end of <code>main.cpp</code>. The build stops before the link when a
+file names a font that no file draws.</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/font_text_title.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&quot;design.hpp&quot;</span>
+
+<span class="k">#include</span> <span class="s">&lt;lv/font.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;lv/look.hpp&gt;</span>
+
+<span class="k">namespace</span> {
+
+<span class="k">constexpr</span> unsigned <span class="k">char</span> face_ttf[] = {
+<span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-SemiBold.ttf&quot;</span>
+};
+<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">lv::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">600</span>, face_ttf, <span class="t">lv::ascii_plus</span>&lt;<span class="s">&quot;€&quot;</span>&gt;}});
+
+}  <span class="c">// namespace</span>
+
+<span class="k">template</span> &lt;&gt;
+<span class="k">const</span> <span class="t">lv::drawn_font</span> <span class="t">lv::font_object</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt; = <span class="t">lv::draw</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt;(type);
+</code></pre>
+</figure>
+<p>The program checks the screen it drew against the token file. The
+header is <code>target</code> high, the footer
+<code>target + space-4</code>, and the content between them the rest of
+the screen. A size that does not follow the design ends the program with
+a code of its own.</p>
+<figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The screen keeps the sizes of the design: each is a token, or a formula of tokens. The header</span>
+<span class="c">// is target high with the title in its middle, the footer target + space-4, and the content</span>
+<span class="c">// between them the rest. A size that does not follow the design is an exit code of its own.</span>
+<span class="k">int</span> geometry(<span class="t">lv::obj</span> screen, <span class="t">lv::mounted</span>&lt;ui&gt;&amp; root) {
+  <span class="k">const</span> <span class="k">auto</span> width = tok.size.screen_width-&gt;raw(), height = tok.size.screen_height-&gt;raw();
+  <span class="k">const</span> <span class="k">auto</span> header = tok.size.target-&gt;raw(), footer = header + tok.space._4-&gt;raw();
+  <span class="k">const</span> <span class="k">auto</span> title = root-&gt;get&lt;<span class="s">&quot;title&quot;</span>&gt;();
+  <span class="k">if</span> (screen.get&lt;<span class="s">&quot;width&quot;</span>&gt;() != width || screen.get&lt;<span class="s">&quot;height&quot;</span>&gt;() != height) <span class="k">return</span> <span class="n">8</span>;
+  <span class="k">if</span> (root-&gt;get&lt;<span class="s">&quot;header&quot;</span>&gt;().get&lt;<span class="s">&quot;height&quot;</span>&gt;() != header) <span class="k">return</span> <span class="n">4</span>;
+  <span class="k">if</span> (<span class="t">std::abs</span>(<span class="n">2</span> * title.get&lt;<span class="s">&quot;y&quot;</span>&gt;() + title.get&lt;<span class="s">&quot;height&quot;</span>&gt;() - header) &gt; <span class="n">1</span>) <span class="k">return</span> <span class="n">4</span>;
+  <span class="k">if</span> (root-&gt;get&lt;<span class="s">&quot;footer&quot;</span>&gt;().get&lt;<span class="s">&quot;height&quot;</span>&gt;() != footer) <span class="k">return</span> <span class="n">5</span>;
+  <span class="k">if</span> (root-&gt;get&lt;<span class="s">&quot;tiles&quot;</span>&gt;().get&lt;<span class="s">&quot;height&quot;</span>&gt;() != height - header - footer) <span class="k">return</span> <span class="n">6</span>;
+  <span class="k">return</span> <span class="n">0</span>;
+}
+</code></pre>
+</figure>
+<p><img src="media/coffee-1.png"
+alt="Step 1: the title CHOOSE A DRINK and the step dots 1 / 4, four tiles with a photo, a name and a price, the espresso tile filled black with lime text, and the button NEXT" /></p>
+<p>See <a href="tree.html">The tree and its widgets</a>, <a
+href="state.html">State and bindings</a>, <a href="images.html">Images</a>,
+<a href="looks.html">Looks</a> and <a href="fonts.html">Fonts</a>.</p>
+<h2 id="2-values-that-say-what-they-are">2. Values that say what they
+are</h2>
+<p>The second screen sets the cup: its strength and its size. A plain
+<code>int</code> would say neither. So the strength is a struct of one
+member, and the size is an mp-units quantity in millilitres, within what
+the drink can be made in. The beans, in grams, are made from the
+strength.</p>
+<figure class="code"><figcaption><span>examples/coffee/2-values/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The strength of a cup, from 1 to 5: a struct of one member says what the number is.</span>
+<span class="k">struct</span> strength {
+  <span class="k">int</span> value;
+};
+
+<span class="k">constexpr</span> strength mildest{<span class="n">1</span>};
+<span class="k">constexpr</span> strength strongest{<span class="n">5</span>};
+
+<span class="c">// The size, a quantity in millilitres, within what the drink can be made in.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> ml = <span class="t">mp_units::si::milli</span>&lt;<span class="t">mp_units::si::litre</span>&gt;;
+<span class="k">using</span> millilitres = decltype(<span class="n">40</span> * ml);
+
+<span class="k">struct</span> cup_sizes {
+  millilitres least, usual, most;
+};
+<span class="k">constexpr</span> cup_sizes sizes[] = {
+  {<span class="n">20</span> * ml, <span class="n">40</span> * ml, <span class="n">60</span> * ml},
+  {<span class="n">80</span> * ml, <span class="n">110</span> * ml, <span class="n">150</span> * ml},
+  {<span class="n">140</span> * ml, <span class="n">180</span> * ml, <span class="n">240</span> * ml},
+  {<span class="n">180</span> * ml, <span class="n">240</span> * ml, <span class="n">300</span> * ml},
+};
+<span class="k">constexpr</span> <span class="k">auto</span> size_step = <span class="n">10</span> * ml;
+
+<span class="k">constexpr</span> cup_sizes sizes_of(drink d) { <span class="k">return</span> sizes[<span class="t">std::to_underlying</span>(d)]; }
+
+<span class="k">constinit</span> <span class="t">lv::state</span> bold{strength{<span class="n">3</span>}};
+<span class="k">constinit</span> <span class="t">lv::state</span> cup{sizes_of(drink::espresso).usual};
+
+<span class="c">// The beans, a quantity in grams, made from the strength.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> least_dose = <span class="n">6</span> * g;  <span class="c">// the beans of the mildest cup</span>
+<span class="k">constexpr</span> <span class="k">auto</span> dose_step  = <span class="n">2</span> * g;  <span class="c">// what one step of strength adds</span>
+
+<span class="k">constinit</span> <span class="t">lv::computed</span> beans{[](strength s) { <span class="k">return</span> least_dose + s.value * dose_step; }, bold};
+
+<span class="c">// The steppers: what each button does, and when it can go no further.</span>
+<span class="k">void</span> milder() { bold = strength{<span class="t">std::max</span>(mildest.value, bold.get().value - <span class="n">1</span>)}; }
+<span class="k">void</span> stronger() { bold = strength{<span class="t">std::min</span>(strongest.value, bold.get().value + <span class="n">1</span>)}; }
+<span class="k">void</span> smaller() { cup = <span class="t">std::max</span>(sizes_of(chosen.get()).least, cup.get() - size_step); }
+<span class="k">void</span> larger() { cup = <span class="t">std::min</span>(sizes_of(chosen.get()).most, cup.get() + size_step); }
+
+<span class="k">constinit</span> <span class="t">lv::computed</span> at_mildest{[](strength s) { <span class="k">return</span> s.value &lt;= mildest.value; }, bold};
+<span class="k">constinit</span> <span class="t">lv::computed</span> at_strongest{[](strength s) { <span class="k">return</span> s.value &gt;= strongest.value; }, bold};
+<span class="k">constinit</span> <span class="t">lv::computed</span> at_smallest{
+  [](drink d, millilitres c) { <span class="k">return</span> c &lt;= sizes_of(d).least; }, chosen, cup
+};
+<span class="k">constinit</span> <span class="t">lv::computed</span> at_largest{
+  [](drink d, millilitres c) { <span class="k">return</span> c &gt;= sizes_of(d).most; }, chosen, cup
+};
+</code></pre>
+</figure>
+<p>A state of a plain integer does not compile:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: a state of a plain integer does not say what the number is. If it is a measure, give it a unit with mp-units: `lv::state speed{0 * km / h};`. If it counts things, use lv::counter: `lv::state clicks{lv::counter{}};`. For anything else, name it: `struct tab_index { int value; };`. To allow plain integers, set rules.raw_integer_state in the settings.
+</code></pre>
+</figure>
+<p>The summary shows the chosen drink. Its photo, name and price are
+values made from the state, read from tables in the order of the enum. A
+photo is a pointer, which a state may hold, so the summary's image
+follows the drink.</p>
+<figure class="code"><figcaption><span>examples/coffee/2-values/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A photo of each drink, cut out, at 1.5 x target: the compiler decodes it.</span>
+<span class="k">constexpr</span> unsigned <span class="k">char</span> espresso_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/espresso-72.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> lungo_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/lungo-72.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> cappuccino_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/cappuccino-72.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> latte_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;../assets/latte-72.png&quot;</span>
+};
+
+<span class="c">// What a tile shows of each drink, in the order of the enum.</span>
+<span class="k">constexpr</span> decltype(<span class="t">lv::image_file</span>&lt;espresso_png&gt;) photos[] = {
+  <span class="t">lv::image_file</span>&lt;espresso_png&gt;,
+  <span class="t">lv::image_file</span>&lt;lungo_png&gt;,
+  <span class="t">lv::image_file</span>&lt;cappuccino_png&gt;,
+  <span class="t">lv::image_file</span>&lt;latte_png&gt;,
+};
+<span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* names[]  = {<span class="s">&quot;ESPRESSO&quot;</span>, <span class="s">&quot;LUNGO&quot;</span>, <span class="s">&quot;CAPPUCCINO&quot;</span>, <span class="s">&quot;LATTE&quot;</span>};
+<span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* prices[] = {<span class="s">&quot;2.20&quot;</span>, <span class="s">&quot;2.40&quot;</span>, <span class="s">&quot;3.10&quot;</span>, <span class="s">&quot;3.40&quot;</span>};
+
+<span class="c">// The chosen drink&#x27;s photo, name and price, for the summary.</span>
+<span class="k">constinit</span> <span class="t">lv::computed</span> photo{[](drink d) { <span class="k">return</span> photos[<span class="t">std::to_underlying</span>(d)]; }, chosen};
+<span class="k">constinit</span> <span class="t">lv::computed</span> name{[](drink d) { <span class="k">return</span> names[<span class="t">std::to_underlying</span>(d)]; }, chosen};
+<span class="k">constinit</span> <span class="t">lv::computed</span> price{[](drink d) { <span class="k">return</span> prices[<span class="t">std::to_underlying</span>(d)]; }, chosen};
+
+<span class="c">// What the fields say of the values.</span>
+<span class="k">constexpr</span> <span class="t">std::array</span> strength_words{
+  <span class="s">&quot;1 of 5 · Mild&quot;</span>, <span class="s">&quot;2 of 5 · Light&quot;</span>, <span class="s">&quot;3 of 5 · Medium&quot;</span>, <span class="s">&quot;4 of 5 · Strong&quot;</span>, <span class="s">&quot;5 of 5 · Intense&quot;</span>
+};
+<span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* size_ranges[] = {
+  <span class="s">&quot;20 to 60 mL&quot;</span>, <span class="s">&quot;80 to 150 mL&quot;</span>, <span class="s">&quot;140 to 240 mL&quot;</span>, <span class="s">&quot;180 to 300 mL&quot;</span>
+};
+
+<span class="k">constinit</span> <span class="t">lv::computed</span> strength_word{
+  [](strength s) { <span class="k">return</span> strength_words[static_cast&lt;<span class="t">std::size_t</span>&gt;(s.value - mildest.value)]; }, bold
+};
+<span class="k">constinit</span> <span class="t">lv::computed</span> size_range{
+  [](drink d) { <span class="k">return</span> size_ranges[<span class="t">std::to_underlying</span>(d)]; }, chosen
+};
+</code></pre>
+</figure>
+<p>A stepper is a part: -, what is set, and +. Each button is disabled
+while its value can go no further. A field puts its name and what it
+says over the stepper; the strength shows as five segments, each checked
+up to the strength.</p>
+<figure class="code"><figcaption><span>examples/coffee/2-values/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A stepper: -, what is set, +. A button that can go no further is disabled.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> stepper(
+  <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_least, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_most,
+  <span class="t">lv::tree_handler</span> <span class="k">auto</span> less, <span class="t">lv::tree_handler</span> <span class="k">auto</span> more, <span class="t">lv::tree_node</span> <span class="k">auto</span> shown
+) {
+  <span class="k">return</span> <span class="t">lv::group</span>(
+    {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;stepper&quot;</span>&gt;},
+    <span class="t">lv::button</span>(
+      {.disabled = <span class="t">lv::bind</span>(at_least), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = less},
+      <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>, .style = sign_text})
+    ),
+    shown,
+    <span class="t">lv::button</span>(
+      {.disabled = <span class="t">lv::bind</span>(at_most), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = more},
+      <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>, .style = sign_text})
+    )
+  );
+}
+
+<span class="c">// A field: its name and what it says of its value, over its control.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> field(
+  <span class="k">const</span> <span class="k">char</span>* text, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; note, <span class="t">lv::tree_node</span> <span class="k">auto</span> control
+) {
+  <span class="k">return</span> <span class="t">lv::group</span>(
+    {.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;field&quot;</span>&gt;},
+    <span class="t">lv::group</span>(
+      {.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;field-top&quot;</span>&gt;},
+      <span class="t">lv::label</span>({.text = text, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;overline&quot;</span>&gt; | overline_text}),
+      <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(note), .style = note_text})
+    ),
+    control
+  );
+}
+
+<span class="c">// The strength as five segments: a segment is checked up to the strength.</span>
+<span class="k">template</span> &lt;<span class="k">int</span> I&gt;
+<span class="k">constinit</span> <span class="t">lv::computed</span> segment_on{[](strength s) { <span class="k">return</span> s.value &gt;= I; }, bold};
+
+<span class="k">template</span> &lt;<span class="k">int</span> I&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> segment() {
+  <span class="k">return</span> <span class="t">lv::group</span>({.checked = <span class="t">lv::bind</span>(segment_on&lt;I&gt;), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;segment&quot;</span>&gt;});
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> segments = <span class="t">lv::group</span>(
+  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;segments&quot;</span>&gt;}, segment&lt;<span class="n">1</span>&gt;(), segment&lt;<span class="n">2</span>&gt;(), segment&lt;<span class="n">3</span>&gt;(), segment&lt;<span class="n">4</span>&gt;(),
+  segment&lt;<span class="n">5</span>&gt;()
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> size_value = <span class="t">lv::group</span>(
+  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;value&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(cup, <span class="s">&quot;{}&quot;</span>), .style = numeral_text}),
+  <span class="t">lv::label</span>({.text = <span class="s">&quot;mL&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | body_text})
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> fields = <span class="t">lv::group</span>(
+  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;fields&quot;</span>&gt;},
+  field(<span class="s">&quot;STRENGTH&quot;</span>, strength_word, stepper(at_mildest, at_strongest, &amp;milder, &amp;stronger, segments)),
+  field(<span class="s">&quot;SIZE&quot;</span>, size_range, stepper(at_smallest, at_largest, &amp;smaller, &amp;larger, size_value))
+);
+
+<span class="c">// The summary of the cup: the chosen drink&#x27;s photo, name, beans and price.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> summary = <span class="t">lv::group</span>(
+  {.id = <span class="s">&quot;summary&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;summary&quot;</span>&gt;},
+  <span class="t">lv::group</span>(
+    {.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;photo-box&quot;</span>&gt;},
+    <span class="t">lv::image</span>({.id = <span class="s">&quot;summary-photo&quot;</span>, .src = <span class="t">lv::bind</span>(photo)})
+  ),
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(name), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;summary-name&quot;</span>&gt; | label_text}),
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(beans, <span class="s">&quot;{} g of beans&quot;</span>), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;beans&quot;</span>&gt; | caption_text}),
+  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;spacer&quot;</span>&gt;}),
+  <span class="t">lv::group</span>(
+    {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;price-row&quot;</span>&gt;},
+    <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(price), .style = numeral_text}),
+    <span class="t">lv::label</span>({.text = <span class="s">&quot;€&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | body_text})
+  )
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> your_cup = <span class="t">lv::group</span>(
+  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, header(<span class="s">&quot;YOUR CUP&quot;</span>, <span class="n">2</span>, <span class="s">&quot;2 / 4&quot;</span>),
+  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;cup&quot;</span>&gt;}, fields, summary), footer(back(<span class="s">&quot;BACK&quot;</span>), primary(<span class="s">&quot;BREW&quot;</span>))
+);
+</code></pre>
+</figure>
+<p>A quantity bound with a format shows its number, and the label beside
+it says "mL". The program checks this screen against the token file too,
+and then a stronger cup: 14 g of beans, at 40 mL.</p>
+<p><img src="media/coffee-2.png"
+alt="Step 2: the title YOUR CUP and the step dots 2 / 4; the strength 4 of 5, Strong, with four of five segments filled; the size 40 mL between - and +; the summary of the espresso with 14 g of beans and its price; BACK and BREW" /></p>
+<p>See <a href="values.html">Values and units</a> and <a
+href="state.html">State and bindings</a>.</p>
+<h2 id="3-pages">3. Pages</h2>
+<p>The two screens become pages of one state, <code>current</code>. NEXT
+and BACK set it, and a button names the screen it goes to.</p>
+<figure class="code"><figcaption><span>examples/coffee/3-pages/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Where the machine is: one page for each screen, and a button that goes to one.</span>
+enum class screen { drinks, your_cup };
+
+<span class="k">constinit</span> <span class="t">lv::state</span>&lt;screen&gt; current{screen::drinks};
+
+<span class="k">template</span> &lt;screen To&gt;
+<span class="k">void</span> go() {
+  current = To;
+}
+</code></pre>
+</figure>
+<p><code>lv::shown</code> builds the page of the current screen. Going
+on, the new page slides in from the right while the old one slides out
+to the left, in the time and the curve of the token file. Going back, to
+a screen earlier in the enum, <code>.enter_back</code> and
+<code>.leave_back</code> slide the other way. Only when the slide ends
+is the old page deleted.</p>
+<figure class="code"><figcaption><span>examples/coffee/3-pages/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The page of the current screen. Going on, the new page slides in from the right and the old one</span>
+<span class="c">// out to the left; going back, to an earlier screen of the enum, the other way. The time and the</span>
+<span class="c">// curve are the token file&#x27;s.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> width = tok.size.screen_width-&gt;raw();
+<span class="k">constexpr</span> <span class="k">auto</span> slide_in =
+  <span class="t">lv::transition</span>({.x = {width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> slide_out =
+  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, -width * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> back_in =
+  <span class="t">lv::transition</span>({.x = {-width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> back_out =
+  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, width * px}}, *tok.duration.enter, *tok.ease.out);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+  <span class="t">lv::shown</span>(
+    current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
+    <span class="t">lv::is</span>&lt;screen::drinks&gt;(drinks), <span class="t">lv::is</span>&lt;screen::your_cup&gt;(your_cup)
+  )
+);
+</code></pre>
+</figure>
+<p>A swipe does what the footer's buttons do: left goes on, right goes
+back. The page takes a swipe with <code>.on_swiped</code>, and
+<code>.scroll_dir = "none"</code> makes sure a sideways drag is a swipe
+and not a scroll.</p>
+<figure class="code"><figcaption><span>examples/coffee/3-pages/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A swipe right does what BACK does.</span>
+<span class="k">void</span> cup_swiped(<span class="t">lv::swipe</span> way) {
+  <span class="k">if</span> (way == <span class="t">lv::swipe::right</span>) go&lt;screen::drinks&gt;();
+}
+</code></pre>
+</figure>
+<p>The test swipes with a finger, sample by sample, from points the
+tokens give, and checks that a swipe that starts on a tile does not
+choose it.</p>
+<p><img src="media/coffee-3.png"
+alt="Step 3: half way through the slide, the drinks page leaving to the left and the cup page coming in from the right" /></p>
+<p>See <a href="mounting.html">Mounting and slots</a> and <a
+href="gestures.html">Swipes and holds</a>.</p>
+<h2 id="4-time">4. Time</h2>
+<p>BREW starts the brewing. A task fills the ring one second at a time
+over the drink's brew time and counts the seconds down; when it is done,
+the machine shows the finished cup. A hold of the ring for a second
+cancels: <code>lv::hold</code> gives <code>true</code> when the finger
+stayed for the whole time.</p>
+<figure class="code"><figcaption><span>examples/coffee/4-time/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Each second moves the ring on for a second and counts one down; at the end the cup is ready.</span>
+<span class="t">lv::task</span>&lt;&gt; count_down(<span class="t">lv::view</span>&lt;<span class="s">&quot;arc&quot;</span>&gt; ring) {
+  <span class="k">const</span> seconds total = brew_time(chosen.get());
+  <span class="k">for</span> (left = total; left.get() &gt; <span class="n">0</span> * s; left -= <span class="n">1</span> * s) {
+    <span class="k">const</span> seconds gone = total - left.get();
+    <span class="k">co_await</span> <span class="t">lv::animate</span>(
+      ring, {.value = {filled(gone, total), filled(gone + <span class="n">1</span> * s, total)}}, <span class="n">1</span> * sec
+    );
+  }
+  go&lt;screen::enjoy&gt;();
+}
+
+<span class="c">// A finger that stays on the ring for a second cancels; one that leaves sooner does not.</span>
+<span class="t">lv::task</span>&lt;&gt; hold_to_cancel(<span class="t">lv::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; ring) {
+  <span class="k">while</span> (!<span class="k">co_await</span> <span class="t">lv::hold</span>(ring, <span class="n">1</span> * sec)) {
+  }
+  go&lt;screen::your_cup&gt;();
+}
+</code></pre>
+</figure>
+<p>Both tasks belong to the page's widgets, so leaving the page ends
+them. The brewing page takes no swipe:
+<code>.gesture_bubble = false</code> on it keeps the swipes of what lies
+in it.</p>
+<p><img src="media/coffee-4.png"
+alt="Step 4: the brewing page of a cappuccino with 20 of its 45 seconds left: the ring more than half full around &quot;20&quot;, the stage EXTRACTING, the drink, its strength and size, and CANCEL" /></p>
+<p>The finished cup lands: it fades in, grows and drops into place, with
+<code>lv::animate</code> on the photo's style. Steam rises over it in
+three wisps of one mask, tinted by its look, and after ten seconds the
+machine shows the drinks again.</p>
+<p><img src="media/coffee-4-enjoy.png"
+alt="Step 4: the finished cappuccino with steam over it, READY, its name, &quot;180 mL · Medium · 3.10 €&quot;, &quot;Back to the drinks in 10 s&quot;, and NEW DRINK" /></p>
+<p>See <a href="tasks.html">Tasks</a>, <a
+href="animation.html">Animation</a> and <a href="gestures.html">Swipes and
+holds</a>.</p>
+<h2 id="5-a-design-system">5. A design system</h2>
+<p>The machine takes Signal's colours instead of copying them. Its token
+file names Signal's tokens, <code>"{color.surface}"</code>, and the
+program reads it over Signal's day file and over its dark file: two
+designs of one shape. A look with a colour is a mode look,
+<code>.look = lv::mode_look&lt;"tile"&gt;</code>, which takes its
+colours from the design of the display's mode.</p>
+<figure class="code"><figcaption><span>examples/coffee/5-design/design.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#pragma</span> once
+
+<span class="c">// The design of the program: its token file, named once, read over Signal&#x27;s day file and over its</span>
+<span class="c">// dark file. The colours of the looks name Signal&#x27;s (&quot;{color.surface}&quot;), so the token file holds</span>
+<span class="c">// none, and each look that has a colour follows the mode (lv::mode_look). main.cpp and each</span>
+<span class="c">// font_*.cpp include it; it holds no font file, so a file that includes it draws nothing.</span>
+
+<span class="k">#include</span> <span class="s">&lt;lv/look.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;lv/mode_look.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;lv/signal.hpp&gt;</span>
+
+<span class="k">namespace</span> coffee {
+
+<span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
+  , <span class="n">0</span>
+};
+<span class="k">constexpr</span> <span class="k">auto</span> tok      = <span class="t">lv::tokens_over</span>&lt;tokens_json, <span class="t">lv::signal::day_document</span>&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> tok_dark = <span class="t">lv::tokens_over</span>&lt;tokens_json, <span class="t">lv::signal::dark_document</span>&gt;;
+
+<span class="k">struct</span> day_design {};
+<span class="k">struct</span> dark_design {};
+
+}  <span class="c">// namespace coffee</span>
+
+<span class="c">// The looks read the day reading; a mode look reads both, in the order of the modes.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(coffee::tok)&gt; <span class="t">lv::design</span>&lt;<span class="t">lv::override</span>&gt;{
+  .tokens = coffee::tok
+};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(coffee::tok)&gt; <span class="t">lv::design</span>&lt;coffee::day_design&gt;{
+  .tokens = coffee::tok
+};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(coffee::tok_dark)&gt; <span class="t">lv::design</span>&lt;coffee::dark_design&gt;{
+  .tokens = coffee::tok_dark
+};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::mode_designs_of</span>&lt;coffee::day_design, coffee::dark_design&gt;
+  <span class="t">lv::mode_designs</span>&lt;<span class="t">lv::override</span>&gt;{};
+</code></pre>
+</figure>
+<p>Design tools read the same pair through
+<code>tokens.resolver.json</code> beside the token file.</p>
+<p>The icons arrive: a tick on the chosen tile and before READY, a
+chevron on BACK, and minus and plus on the steppers. An icon is a
+character of Phosphor's font, drawn, like every font, in a file of its
+own.</p>
+<figure class="code"><figcaption><span>examples/coffee/5-design/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A stepper: -, what is set, +. A button that can go no further is disabled.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> stepper(
+  <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_least, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_most,
+  <span class="t">lv::tree_handler</span> <span class="k">auto</span> less, <span class="t">lv::tree_handler</span> <span class="k">auto</span> more, <span class="t">lv::tree_node</span> <span class="k">auto</span> shown
+) {
+  <span class="k">return</span> <span class="t">lv::group</span>(
+    {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;stepper&quot;</span>&gt;},
+    <span class="t">lv::button</span>(
+      {.disabled = <span class="t">lv::bind</span>(at_least), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = less},
+      <span class="t">lv::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = small_icons})
+    ),
+    shown,
+    <span class="t">lv::button</span>(
+      {.disabled = <span class="t">lv::bind</span>(at_most), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = more},
+      <span class="t">lv::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = small_icons})
+    )
+  );
+}
+</code></pre>
+</figure>
+<p><img src="media/coffee-5.png"
+alt="Step 5: the drinks in Signal&#39;s colours, the espresso tile filled black with a tick in its corner" /></p>
+<p><img src="media/coffee-5-cup.png"
+alt="Step 5: the cup, with minus and plus as icons and BACK after a chevron" /></p>
+<p>See <a href="tokens.html">Tokens</a>, <a href="looks.html">Looks</a> and
+<a href="icons.html">Icons</a>.</p>
+<h2 id="6-split-into-files">6. Split into files</h2>
+<p>The program of step 5 becomes files: what several screens share, a
+file for each page, the parts, the design, and the shell that shows the
+pages.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>6-files/
+  main.cpp                 the checks and the pictures, without a window
+  shell.cpp, shell.hpp     the frame and its pages
+  state.hpp                what several screens share
+  screens/                 one page each: drinks, cup, brewing, enjoy
+  parts/                   the header, the footer, the photos
+  images/                  each photo, decoded once
+  design/                  the token file, its resolver, and one file for each font
+  platform/window.cpp      the same machine in a window
+</code></pre>
+</figure>
+<p>A page is defined in its file and declared in its header. The shell
+names it in <code>lv::shown</code> without seeing its tree, so no page
+is compiled twice.</p>
+<figure class="code"><figcaption><span>examples/coffee/6-files/screens/drinks.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="k">const</span> <span class="t">lv::page</span> drinks_page = <span class="t">lv::page_of</span>&lt;drinks&gt;;
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/coffee/6-files/shell.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Going on, the new page slides in from the right and the old one out to the left; going back, to</span>
+<span class="c">// an earlier screen of the enum, the other way. The time and the curve are the token file&#x27;s.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> slide_in =
+  <span class="t">lv::transition</span>({.x = {width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> slide_out =
+  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, -width * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> back_in =
+  <span class="t">lv::transition</span>({.x = {-width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> back_out =
+  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, width * px}}, *tok.duration.enter, *tok.ease.out);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+  <span class="t">lv::shown</span>(
+    current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
+    <span class="t">lv::is</span>&lt;screen::drinks&gt;(drinks_page), <span class="t">lv::is</span>&lt;screen::your_cup&gt;(cup_page),
+    <span class="t">lv::is</span>&lt;screen::brewing&gt;(brewing_page), <span class="t">lv::is</span>&lt;screen::enjoy&gt;(enjoy_page)
+  )
+);
+</code></pre>
+</figure>
+<p>Two pages show the photos of the drinks, so each photo is decoded
+once, in <code>images/image_&lt;drink&gt;_72.cpp</code>, and both name
+it with <code>lv::image_of</code>:</p>
+<figure class="code"><figcaption><span>examples/coffee/6-files/parts/photos.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> decltype(<span class="t">lv::image_of</span>&lt;<span class="s">&quot;espresso-72&quot;</span>&gt;) photos[] = {
+  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;espresso-72&quot;</span>&gt;,
+  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;lungo-72&quot;</span>&gt;,
+  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;cappuccino-72&quot;</span>&gt;,
+  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;latte-72&quot;</span>&gt;,
+};
+</code></pre>
+</figure>
+<p>The pictures are those of step 5, byte for byte.</p>
+<p>See <a href="mounting.html">Mounting and slots</a>, <a
+href="images.html">Images</a> and <a href="fonts.html">Fonts</a>.</p>
+<h2 id="7-a-service-page">7. A service page</h2>
+<p>The service page lies above the drinks: the gear and a swipe down
+open it, and it comes down from the top with transitions of its own.
+Each row ends in its control. The rows scroll, and the last of them,
+Display, switches the display between day and dark.</p>
+<figure class="code"><figcaption><span>examples/coffee/7-service/screens/service.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The brightness of the screen, in tenths, and whether the machine saves power when idle.</span>
+<span class="k">constexpr</span> <span class="t">lv::counter</span> dimmest{<span class="n">1</span>};
+<span class="k">constexpr</span> <span class="t">lv::counter</span> brightest{<span class="n">10</span>};
+
+<span class="k">constinit</span> <span class="t">lv::state</span> bright{<span class="t">lv::counter</span>{<span class="n">7</span>}};
+<span class="k">constinit</span> <span class="t">lv::state</span> eco{true};
+
+<span class="k">void</span> darker() { bright = <span class="t">lv::counter</span>{<span class="t">std::max</span>(dimmest.value, bright.get().value - <span class="n">1</span>)}; }
+<span class="k">void</span> brighter() { bright = <span class="t">lv::counter</span>{<span class="t">std::min</span>(brightest.value, bright.get().value + <span class="n">1</span>)}; }
+
+<span class="c">// A row: the name of the setting, and its control at the end.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> row(<span class="k">const</span> <span class="k">char</span>* name, <span class="t">lv::tree_node</span> <span class="k">auto</span> control) {
+  <span class="k">return</span> <span class="t">lv::group</span>(
+    {.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;row&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = name, .style = body_text}), control
+  );
+}
+
+<span class="c">// What a row says of its setting, and the chevron that opens its page.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> value_then_page(<span class="k">const</span> <span class="k">char</span>* strong, <span class="k">const</span> <span class="k">char</span>* rest) {
+  <span class="k">return</span> <span class="t">lv::group</span>(
+    {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;row-value&quot;</span>&gt;},
+    <span class="t">lv::label</span>({.text = strong, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;row-strong&quot;</span>&gt;, .style = fact_text}),
+    <span class="t">lv::label</span>({.text = rest, .style = body_text}),
+    <span class="t">lv::group</span>({.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;go&quot;</span>&gt;}, <span class="t">lv::icon</span>&lt;<span class="s">&quot;caret-right&quot;</span>&gt;({.style = small_icons}))
+  );
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> brightness_control = <span class="t">lv::group</span>(
+  {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;mini&quot;</span>&gt;},
+  <span class="t">lv::button</span>(
+    {.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;flat-square&quot;</span>&gt;, .on_clicked = &amp;darker},
+    <span class="t">lv::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = small_icons})
+  ),
+  <span class="t">lv::bar</span>(
+    {.range = {<span class="n">0</span>, brightest.value}, .value = <span class="t">lv::bind</span>(bright), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;track&quot;</span>&gt;}
+  ),
+  <span class="t">lv::button</span>(
+    {.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;flat-square&quot;</span>&gt;, .on_clicked = &amp;brighter},
+    <span class="t">lv::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = small_icons})
+  )
+);
+
+<span class="c">// The mode as two segments, DAY and DARK: the one of the display&#x27;s mode is checked, as the chosen</span>
+<span class="c">// tile is.</span>
+<span class="k">template</span> &lt;<span class="t">lv::signal::mode</span> M&gt;
+<span class="k">constinit</span> <span class="t">lv::computed</span> in_mode{[](<span class="t">lv::signal::mode</span> m) { <span class="k">return</span> m == M; }, mode};
+
+<span class="k">template</span> &lt;<span class="t">lv::signal::mode</span> M&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> segment(<span class="k">const</span> <span class="k">char</span>* text) {
+  <span class="k">return</span> <span class="t">lv::button</span>(
+    {.checked    = <span class="t">lv::bind</span>(in_mode&lt;M&gt;),
+     .look       = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;choice&quot;</span>&gt;,
+     .on_clicked = [] { mode = M; }},
+    <span class="t">lv::label</span>({.text = text, .style = label_text})
+  );
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> mode_control = <span class="t">lv::group</span>(
+  {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;choices&quot;</span>&gt;},
+  segment&lt;<span class="t">lv::signal::mode::day</span>&gt;(<span class="s">&quot;DAY&quot;</span>), segment&lt;<span class="t">lv::signal::mode::dark</span>&gt;(<span class="s">&quot;DARK&quot;</span>)
+);
+
+<span class="c">// Five rows are more than the page holds: they scroll up and down, and a sideways drag is still a</span>
+<span class="c">// swipe.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> rows = <span class="t">lv::group</span>(
+  {.scroll_dir = <span class="s">&quot;ver&quot;</span>, .scrollbar_mode = <span class="s">&quot;off&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;rows&quot;</span>&gt;},
+  row(<span class="s">&quot;Descale&quot;</span>, value_then_page(<span class="s">&quot;12 days&quot;</span>, <span class="s">&quot;left&quot;</span>)),
+  row(<span class="s">&quot;Water hardness&quot;</span>, value_then_page(<span class="s">&quot;3&quot;</span>, <span class="s">&quot;of 5&quot;</span>)), row(<span class="s">&quot;Brightness&quot;</span>, brightness_control),
+  row(<span class="s">&quot;Eco mode&quot;</span>, <span class="t">lv::toggle</span>({.checked = <span class="t">lv::bind</span>(eco), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;switch&quot;</span>&gt;})),
+  row(<span class="s">&quot;Display&quot;</span>, mode_control)
+);
+
+<span class="c">// A swipe right does what BACK does.</span>
+<span class="k">void</span> service_swiped(<span class="t">lv::swipe</span> way) {
+  <span class="k">if</span> (way == <span class="t">lv::swipe::right</span>) go&lt;screen::drinks&gt;();
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> service = <span class="t">lv::group</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;, .on_swiped = &amp;service_swiped},
+  header(<span class="s">&quot;SERVICE&quot;</span>), rows, footer(back(<span class="s">&quot;BACK&quot;</span>, &amp;go&lt;screen::drinks&gt;), nothing)
+);
+</code></pre>
+</figure>
+<p>The mode is a state. The display follows it with Signal's day and
+dark themes, and every mode look follows with them:</p>
+<figure class="code"><figcaption><span>examples/coffee/7-service/state.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Day or dark: the display follows it, and so does every look with a colour.</span>
+inline <span class="k">constinit</span> <span class="t">lv::state</span> mode{<span class="t">lv::signal::mode::day</span>};
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/coffee/7-service/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::day</span>};
+  display.follow(coffee::mode, {<span class="t">lv::signal::day</span>, <span class="t">lv::signal::dark</span>});
+</code></pre>
+</figure>
+<p>The program's settings are one file, <code>cppreflectui.json</code>.
+It keeps the image limit of step 4, and forbids what the machine does
+not need: threads and floating point.</p>
+<figure class="code"><figcaption><span>examples/coffee/7-service/cppreflectui.json</span><span>JSON</span></figcaption>
+<pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://raw.githubusercontent.com/CppReflectUI/CppReflectUI/main/docs/reference/cppreflectui-settings.schema.json&quot;,
+  &quot;allow&quot;: {&quot;threads&quot;: false, &quot;floating_point&quot;: false},
+  &quot;limits&quot;: {&quot;compile_time_image&quot;: {&quot;value&quot;: 20736, &quot;unit&quot;: &quot;px&quot;}}
+}
+</code></pre>
+</figure>
+<p><img src="media/coffee-7-service.png"
+alt="Step 7: the service page: Descale, Water hardness, Brightness and Eco mode, each ending in its control, and BACK" /></p>
+<p><img src="media/coffee-7-service-display.png"
+alt="Step 7: the rows scrolled to Display, DAY chosen" /></p>
+<p><img src="media/coffee-7-service-dark.png"
+alt="Step 7: the same rows in the dark mode, DARK chosen" /></p>
+<p>See <a href="themes.html">Themes</a>, <a href="looks.html">Looks</a> and
+<a href="settings.html">Settings</a>.</p>
+<h2 id="what-comes-next">What comes next</h2>
+<ul>
+<li>Run the machine in a window: build with
+<code>-DCPPREFLECTUI_BUILD_WINDOW_EXAMPLES=ON</code> and start
+<code>coffee_7_window</code>.</li>
+<li>A page that follows the finger while it is dragged is planned; the
+<a href="https://cppreflectui.github.io/status.html">status page</a>
+lists it, with what else is planned.</li>
+</ul>
+
+    <p class="doc-source"><a href="tutorial.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/tutorial.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

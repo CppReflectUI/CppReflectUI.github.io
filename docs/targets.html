@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Targets: CppReflectUI</title>
+<meta name="description" content="Where a program of CppReflectUI runs: a desktop, a microcontroller, and, as an experiment, a browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="targets.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html" aria-current="page">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="targets">Targets</h1>
+<p>Where a program of CppReflectUI runs: a desktop, a microcontroller,
+and, as an experiment, a browser.</p>
+<p>Header: none of its own.</p>
+<h2 id="a-desktop">A desktop</h2>
+<p>A window on the desktop is a platform object that feeds the display
+and the pointer. <code>examples/window</code> opens one with SDL: <a
+href="input.html">A pointer</a>.</p>
+<h2 id="a-microcontroller">A microcontroller</h2>
+<p>The library builds with <code>-fno-exceptions -fno-rtti</code>.
+<code>examples/mcu/slice.cpp</code> runs on an Arm Cortex-M4 in QEMU
+every night: a compile-time tree, a label bound to a state, and a
+task.</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>brew install arm-none-eabi-binutils arm-none-eabi-gcc qemu   <span class="c"># GCC 16.2, without its libraries</span>
+tools/arm-toolchain.sh build/_tools/arm                      <span class="c"># builds newlib and libstdc++, once</span>
+tools/arm-run.sh                                             <span class="c"># builds the slice, runs it in QEMU</span>
+</code></pre>
+</figure>
+<p>The nightly run of 2026-11-28 measured this at commit 34a61ac, with
+LVGL's default configuration, where every widget and feature is on:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code of the slice (text)</td>
+<td>279,364 bytes</td>
+</tr>
+<tr>
+<td>Initialised data (data)</td>
+<td>4,224 bytes</td>
+</tr>
+<tr>
+<td>Zeroed data (bss)</td>
+<td>73,016 bytes</td>
+</tr>
+<tr>
+<td>LVGL's heap for the screen</td>
+<td>988 bytes</td>
+</tr>
+<tr>
+<td>LVGL's heap for the task</td>
+<td>128 bytes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-same-screen-in-plain-c">The same screen in plain C</h3>
+<p><code>tools/arm_slice_c.c</code> makes the screen of the slice with
+LVGL's C API alone: the same widgets, the label bound to an LVGL
+subject, and an LVGL timer that runs three times where the slice runs a
+task. The preset <code>arm-m4</code> builds it with the same LVGL, the
+same configuration and the same flags, and <code>tools/arm-run.sh</code>
+runs it after the slice. Both columns come from one local build of
+2026-11-28 (main at a4b254d with the contracts of the device), not from
+the nightly run above.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>CppReflectUI (<code>slice.elf</code>)</th>
+<th>Plain C (<code>slice_c.elf</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.text</code></td>
+<td>261,896 bytes</td>
+<td>244,288 bytes</td>
+</tr>
+<tr>
+<td><code>.data</code></td>
+<td>192 bytes</td>
+<td>184 bytes</td>
+</tr>
+<tr>
+<td><code>.bss</code></td>
+<td>73,020 bytes</td>
+<td>73,020 bytes</td>
+</tr>
+<tr>
+<td>LVGL's heap for the screen</td>
+<td>988 bytes</td>
+<td>964 bytes</td>
+</tr>
+<tr>
+<td>LVGL's heap for the task (C: the timer)</td>
+<td>128 bytes</td>
+<td>36 bytes</td>
+</tr>
+</tbody>
+</table></div>
+<p>What differs, from the object file of the slice and the two link
+maps:</p>
+<ul>
+<li>The slice checks its contracts and the C program does not. The Arm
+toolchain file checks them with <code>quick_enforce</code>: a violated
+precondition stops the program at once, with no message and no record in
+memory, so the checks cost a few hundred bytes of code and no data
+(<code>docs/research/size-vs-c.md</code>). Under the default
+<code>enforce</code> each check keeps a record with the name of its
+function in <code>.data</code>: 16 records in the slice, 113 before the
+checks of <code>bind_member</code> left the template.</li>
+<li>One run-time <code>set</code> of the dial is 6,300 bytes of code;
+the C program calls one setter.</li>
+<li>LVGL's library adds 4.5 KB more code to the slice than to the C
+program: functions the slice links and the C program does not.</li>
+<li>The slice follows its state with CppReflectUI's own watcher list;
+the C program uses LVGL's subject. The slice's display puts a theme of
+CppReflectUI over LVGL's default theme; the C program has the default
+theme only.</li>
+<li>The slice's task is a coroutine frame in LVGL's heap that waits on
+LVGL timers; the C task is one timer.</li>
+<li>Each further widget costs about as much as in C. A pair of a label
+and an arc with constant properties adds 88 bytes of flash to the slice,
+and 57 bytes to the C program. A constant property is a call of its
+setter with the value as an operand, as in C; a text, a style, a handler
+and a bound value go through one function per property. Measured on
+2026-11-28 with 0 and 16 extra pairs.</li>
+</ul>
+<p>On the device the contracts stop the program:
+<code>cmake/arm/toolchain.cmake</code> sets
+<code>-fcontract-evaluation-semantic=quick_enforce</code>, and links
+<code>std::terminate</code> to newlib's <code>abort</code>
+(<code>-Wl,--defsym=_ZSt9terminatev=abort</code>), because
+<code>quick_enforce</code> calls <code>std::terminate</code>, and
+libstdc++'s brings the run time of exceptions with it (10 KB).
+<code>tools/arm-run.sh</code> runs <code>tools/arm_violation.cpp</code>,
+which violates a precondition, and fails if the program goes on or links
+the exception run time. A build that keeps <code>enforce</code> (to
+print what was violated) defines <code>handle_contract_violation</code>
+itself, as the slice does: the standard library's handler also brings
+the run time of exceptions with it.</p>
+<p>The firmware names CppReflectUI's headers
+<code>cppreflectui/include/lv/...</code>, not by the directory they were
+built in: the target <code>cppreflectui</code> maps that path with
+<code>-fmacro-prefix-map</code> (a contract check keeps the file it is
+written in). Two builds of the slice from one commit in two directories
+gave the same <code>slice.elf</code>, byte for byte (2026-11-28), and
+352 bytes less code than with the paths.</p>
+<p>A program may link with <code>-flto</code>. GCC 16 cannot write a
+structured binding pack into an LTO stream (GCC bug 123970), so
+CppReflectUI's run-time code uses none; <code>tests/lto.cpp</code>
+compiles with <code>-flto</code> on every pull request. On the slice,
+full LTO of every file measured 238,192 bytes of code against 279,500
+without (2026-11-28,
+<code>docs/research/gcc-lto-pack-ice.md</code>).</p>
+<p>CppReflectUI builds with LVGL's flex left out
+(<code>LV_USE_FLEX 0</code>, with LVGL's list and menu, which need it):
+only <code>lv::row</code> and <code>lv::column</code> need flex, and
+they say so at compile time. <code>tests/no_flex.cpp</code> is the
+check.</p>
+<h2 id="a-browser">A browser</h2>
+<p><code>examples/wasm</code> is an interactive application built for
+WebAssembly every night, by GCC trunk with a third-party back end. It is
+an experiment, not a supported target.</p>
+
+    <p class="doc-source"><a href="targets.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/targets.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

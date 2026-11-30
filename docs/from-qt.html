@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Coming from Qt Quick: CppReflectUI</title>
+<meta name="description" content="You write QML or use Qt Quick for MCUs, and want the same kind of screen in C++. This page maps what you know to what CppReflectUI has today.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="from-qt.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html" aria-current="page">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="coming-from-qt-quick">Coming from Qt Quick</h1>
+<p>You write QML or use Qt Quick for MCUs, and want the same kind of
+screen in C++. This page maps what you know to what CppReflectUI has
+today.</p>
+<p>A screen is a tree again, but it is one <code>constexpr</code> C++
+value, not a document that a runtime reads. There is no second language,
+no code generator and no engine: the C++ compiler checks the screen.</p>
+<h2 id="concepts">Concepts</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Qt Quick</th>
+<th>CppReflectUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A <code>.qml</code> file with an <code>Item</code> tree</td>
+<td>A <code>constexpr</code> tree:
+<code>lv::column({...})[children]</code>. Properties go in
+<code>()</code>, children in <code>[]</code></td>
+</tr>
+<tr>
+<td><code>Column</code>, <code>Row</code></td>
+<td><code>lv::column</code>, <code>lv::row</code>.
+<code>lv::group</code> is a plain box with no padding of its own</td>
+</tr>
+<tr>
+<td><code>anchors.centerIn: parent</code>, <code>x</code>,
+<code>y</code></td>
+<td><code>.align = "center"</code>, <code>.x</code>, <code>.y</code>
+with a unit: <code>.x = 12 * px</code></td>
+</tr>
+<tr>
+<td><code>Text { text: ... }</code></td>
+<td><code>lv::label({.text = ...})</code></td>
+</tr>
+<tr>
+<td><code>Button { onClicked: ... }</code></td>
+<td><code>lv::button({.on_clicked = &amp;handler})</code></td>
+</tr>
+<tr>
+<td>A property binding <code>text: speed</code></td>
+<td><code>.text = lv::bind(speed)</code></td>
+</tr>
+<tr>
+<td>A binding with an expression</td>
+<td><code>lv::computed</code>, bound the same way</td>
+</tr>
+<tr>
+<td>A <code>Q_PROPERTY</code> of a model object</td>
+<td>An <code>lv::state</code>. It has a type, and a measure has a
+unit</td>
+</tr>
+<tr>
+<td>A <code>Repeater</code> over a model</td>
+<td><code>lv::each(tracks, &amp;track::id)[row template]</code> over an
+<code>lv::list</code>. See <a href="lists.html">Lists</a></td>
+</tr>
+<tr>
+<td><code>Timer { onTriggered: ... }</code></td>
+<td>A coroutine: <code>co_await lv::sleep(100 * ms)</code> in an
+<code>lv::task</code></td>
+</tr>
+<tr>
+<td><code>Connections { onSomething: ... }</code></td>
+<td>A coroutine that waits:
+<code>co_await button.next().clicked</code></td>
+</tr>
+<tr>
+<td><code>NumberAnimation</code>, <code>Behavior</code>, easing</td>
+<td><code>lv::animate(widget, {.value = {0, 100}}, 300 * ms, lv::ease::in_quad)</code></td>
+</tr>
+<tr>
+<td><code>State</code> and <code>Transition</code></td>
+<td><code>lv::match</code> on a state, and animations in a task</td>
+</tr>
+<tr>
+<td><code>Image { source: "a.png" }</code></td>
+<td><code>lv::image_file&lt;a_png&gt;</code>. The compiler decodes the
+PNG, and the device needs no decoder</td>
+</tr>
+<tr>
+<td><code>FontLoader</code> and a font family</td>
+<td><code>lv::typeface</code>. The compiler makes the font from a
+TrueType file</td>
+</tr>
+<tr>
+<td><code>Loader</code>, <code>StackView</code></td>
+<td><code>lv::mount&lt;tree&gt;</code> creates a page and its owner
+deletes it. <code>lv::one_of</code> holds one of several trees in a
+slot, for a root. See <a href="mounting.html">Where a tree lives</a>. The
+printer port has a page switcher</td>
+</tr>
+<tr>
+<td>A Qt Quick Controls style</td>
+<td>A theme: <code>lv::theme({...})</code> gives each kind of widget its
+look</td>
+</tr>
+<tr>
+<td>Colors and sizes kept in one design file</td>
+<td>A W3C Design Tokens file, read at compile time. A style takes tokens
+only</td>
+</tr>
+<tr>
+<td>A property of the wrong type</td>
+<td>A compile error that says what the property takes</td>
+</tr>
+<tr>
+<td>Work on another thread</td>
+<td><code>lv::ui_scheduler::post()</code> on hosted systems</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-get-that-qml-does-not-give">What you get that QML does
+not give</h2>
+<ul>
+<li><strong>Units in the type.</strong> <code>120 * km / h</code> is not
+<code>120 * px</code>, and a speed in metres per second that does not
+fit an integer is refused.</li>
+<li><strong>Errors at build time.</strong> A wrong property, a
+misspelled enumerator name or a missing unit stops the build, where QML
+shows a warning at run time.</li>
+<li><strong>No runtime.</strong> A tree is built from constants, so the
+device holds no QML engine and no parser.</li>
+<li><strong>One licence.</strong> CppReflectUI and LVGL are MIT. Nothing
+in the build is sold.</li>
+</ul>
+<h2 id="things-that-are-the-same">Things that are the same</h2>
+<ul>
+<li>A screen has a tree, and you change it by changing values.</li>
+<li>Values follow state: change the state and the widgets that are bound
+to it update.</li>
+<li>A theme sets the look of every widget of a kind, and a node still
+has the last word.</li>
+</ul>
+<h2 id="how-to-port-step-by-step">How to port, step by step</h2>
+<p>These steps are for a person or an agent. The <a
+href="port-slint-printer.html">walkthrough of the printer panel</a> ports
+a Slint demo, and the steps are the same.</p>
+<ol type="1">
+<li><strong>Inventory the source UI.</strong> List the QML files and
+their components, and the C++ objects they read. List the models behind
+<code>ListView</code> and <code>Repeater</code>, the <code>State</code>
+and <code>Transition</code> items, the <code>qsTr</code> texts, the
+fonts, the images and the styles. Check each against the concept table
+above and the list of what is not there yet.</li>
+<li><strong>Make the decisions below.</strong> Do it before you write
+code. Translations, lists and images change the shape of the port.</li>
+<li><strong>Make the token file.</strong> Copy the colors, sizes, radii,
+durations and easing curves from where your QML keeps them into a W3C
+Design Tokens file. Add each font as a type style. A style takes tokens
+only.</li>
+<li><strong>Port page by page, one file for each page.</strong> A page
+is one constant tree and one function that mounts it. Start with the
+page that needs the fewest other parts. A QML component becomes a C++
+function that returns a piece of tree.</li>
+<li><strong>Bind state.</strong> A value that a C++ object gives to QML
+becomes an <code>lv::state</code>. A binding with an expression becomes
+an <code>lv::computed</code>. Keep a page's own state in the page's
+file, and shared state in one header.</li>
+<li><strong>Add behaviour.</strong> An <code>onClicked</code> handler
+becomes a function, named as <code>.on_clicked = &amp;handler</code>. A
+<code>Timer</code> becomes a coroutine that sleeps. A
+<code>NumberAnimation</code> or a <code>Behavior</code> becomes
+<code>lv::animate</code> in a task.</li>
+<li><strong>Build and run.</strong> Build a page as soon as it is
+written. Write each page as a PNG file with <code>lv::write_png</code>,
+so that you and an agent can look at the result without a display.</li>
+<li><strong>Compare a screenshot.</strong> Take a screenshot of the Qt
+app at the same size, and put it beside the port. Keep the port's
+picture as a reference, and let a test compare every page on each push,
+as <code>tests/ports_printer.cpp</code> does.</li>
+<li><strong>Check the memory.</strong> Mount each page on the target and
+read <code>app.heap()</code>. Compare it with the heap you can
+spare.</li>
+<li><strong>Record the gaps.</strong> Write down each thing you left out
+or changed, and why, as the port's README does under "What differs from
+the original". Do not hide a gap behind a workaround that has no
+name.</li>
+</ol>
+<h2 id="decisions-you-must-make">Decisions you must make</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Options</th>
+<th>Our advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reusable parts</td>
+<td>C++ functions now, or wait for components with state and slots</td>
+<td>Write functions, and pass the state in as an argument. A part that
+takes children has no counterpart yet</td>
+</tr>
+<tr>
+<td>Lists</td>
+<td>Fixed children, <code>lv::each</code> over an <code>lv::list</code>,
+or wait for a list that recycles its rows</td>
+<td><code>lv::each</code> for a list of up to a few dozen rows that
+changes. A long scrolling list that recycles its rows is a gap: decide
+before you start</td>
+</tr>
+<tr>
+<td>Translations</td>
+<td>One language, one build for each language, or a switch at run
+time</td>
+<td><code>qsTr</code> has no counterpart. Keep the texts of a build in
+one header. A switch at run time is a gap</td>
+</tr>
+<tr>
+<td>Fonts, sizes and glyphs</td>
+<td>Compile-time fonts with <code>lv::typeface</code>, or
+<code>lv::scaled_font</code> for a size known at run time</td>
+<td>List the sizes the design uses, and the characters it shows. Each
+size costs compile time and flash: see <a href="fonts.html">Fonts</a>.
+<code>lv::scaled_font</code> needs <code>CPPREFLECTUI_TTF</code></td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Compile-time pictures with <code>lv::image_file</code>, or files
+decoded on the device with <code>lv::encoded_image</code></td>
+<td>Icons and small art at compile time. Photos stay files, and a
+decoder is a CMake option: <code>CPPREFLECTUI_PNG</code> or
+<code>CPPREFLECTUI_JPEG</code>. Convert SVG to PNG at the size
+shown</td>
+</tr>
+<tr>
+<td>Memory budget</td>
+<td>Measure with <code>app.heap()</code> after each mount</td>
+<td>Measure on the target, and keep headroom. <code>app.heap()</code>
+reads zero when LVGL uses another allocator. A label or a button takes
+about 200 bytes of heap on a Cortex-M4</td>
+</tr>
+<tr>
+<td>Page switching</td>
+<td>Mount a page when shown and delete it when it goes, or mount all
+pages and hide them</td>
+<td>Mount and delete: a page that is not shown has no widgets. A
+<code>Loader</code> that unloads its item does the same</td>
+</tr>
+<tr>
+<td>Themes</td>
+<td>One theme, or several that switch at run time</td>
+<td>One theme. A theme cannot change at run time yet</td>
+</tr>
+<tr>
+<td>Assets with an unclear licence</td>
+<td>Use them, replace them, or leave them out</td>
+<td>Replace them, and list each asset and its licence in a NOTICE file.
+A font's licence must allow its glyphs in a device. Assets of a Qt
+example keep that example's licence: Qt for MCUs examples are
+commercial, and some Qt 6 examples are BSD-3-Clause</td>
+</tr>
+<tr>
+<td>Something is missing</td>
+<td>Change the design, leave it out, use <code>lv::raw(...)</code>, or
+wait</td>
+<td>Look it up first. Then change the design, or leave it out and record
+it. Use <code>lv::raw(...)</code> for one reasoned exception</td>
+</tr>
+</tbody>
+</table></div>
+<p>Numbers for the memory row come from
+<code>docs/research/memory.md</code>.</p>
+<h2 id="not-there-yet">Not there yet</h2>
+<ul>
+<li><strong>Components.</strong> A repeated part is a C++ function that
+returns a piece of tree. Components with their own state, parameters and
+slots are planned.</li>
+<li><strong>A <code>ListView</code> over a long model.</strong>
+<code>lv::each</code> over an <code>lv::list</code> builds a row for
+each row, up to the list's capacity. A list that recycles its rows while
+it scrolls is planned.</li>
+<li><strong>Translations.</strong> <code>qsTr</code> has no counterpart
+yet.</li>
+<li><strong>Qt Design Studio.</strong> There is no visual editor. The
+workflow is text and a screenshot: <code>lv::write_png</code> and the
+agent tools.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="quick-start.html">Quick start</a> builds a screen in one
+file.</li>
+<li><a href="themes.html">Themes</a> shows how a look is made once and
+used by every widget.</li>
+<li><a href="port-slint-printer.html">Port walkthrough: the Slint printer
+panel</a> shows a whole port, with its decisions.</li>
+<li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/README.md">examples/ports</a> lists the
+examples that other frameworks inspired.</li>
+</ul>
+
+    <p class="doc-source"><a href="from-qt.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/from-qt.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

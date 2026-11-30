@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Concepts for parts: CppReflectUI</title>
+<meta name="description" content="A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace lv. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="concepts.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html" aria-current="page">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="concepts-for-parts">Concepts for parts</h1>
+<p>A part is a function that returns a piece of tree: a spin box, a
+card, a heading. Its parameters are checked at compile time by the
+concepts of namespace <code>lv</code>. A wrong argument is refused at
+the call, with the name of the concept in the message, and not deep
+inside the part.</p>
+<h2 id="the-concepts">The concepts</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What satisfies it</th>
+<th>Where you write it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lv::tree_handler</code></td>
+<td>A function, or a lambda that captures nothing: what a constexpr tree
+can hold</td>
+<td><code>lv::tree_handler auto clicked</code>, in a part that builds a
+constexpr tree</td>
+</tr>
+<tr>
+<td><code>lv::event_handler</code></td>
+<td>Anything callable with an <code>lv::event</code> or with nothing,
+also a lambda that captures one pointer</td>
+<td><code>lv::event_handler auto clicked</code>, in code that runs:
+<code>view.on&lt;&gt;()</code></td>
+</tr>
+<tr>
+<td><code>lv::dependency</code></td>
+<td>An <code>lv::state</code> or an <code>lv::computed</code>: what a
+widget can follow</td>
+<td><code>const lv::dependency auto&amp; count</code>, or the template
+argument
+<code>template &lt;lv::dependency auto&amp; Count&gt;</code></td>
+</tr>
+<tr>
+<td><code>lv::state_value</code></td>
+<td>What a state can hold: a bool, an enum, a quantity, a named value, a
+colour, a pointer</td>
+<td><code>template &lt;lv::state_value T&gt;</code></td>
+</tr>
+<tr>
+<td><code>lv::tree_node</code></td>
+<td>A node of a tree: what <code>lv::button({...})[...]</code> makes, or
+a part returns</td>
+<td><code>lv::tree_node auto content</code></td>
+</tr>
+<tr>
+<td><code>lv::view_value</code></td>
+<td>A view of a widget: <code>lv::obj</code>,
+<code>lv::view&lt;"label"&gt;</code></td>
+<td><code>lv::view_value auto widget</code></td>
+</tr>
+<tr>
+<td><code>lv::style_value</code></td>
+<td>The type of <code>.style</code>: what <code>lv::style({...})</code>
+makes</td>
+<td><code>lv::style_value auto extra</code></td>
+</tr>
+<tr>
+<td><code>lv::font_value</code></td>
+<td>What <code>.text_font</code> takes: a font from
+<code>lv::typeface</code>, <code>lv::raw(font)</code>, or
+<code>lv::bind(scaled)</code></td>
+<td><code>const lv::font_value auto&amp; font</code></td>
+</tr>
+<tr>
+<td><code>lv::token_value</code></td>
+<td>A design token of any kind: <code>tok.color.surface</code>,
+<code>tok.space.md</code></td>
+<td><code>lv::token_value auto value</code></td>
+</tr>
+<tr>
+<td><code>lv::token_of&lt;T&gt;</code></td>
+<td>A design token that holds a <code>T</code></td>
+<td><code>lv::token_of&lt;lv_color_t&gt; auto fill</code></td>
+</tr>
+<tr>
+<td><code>lv::repeat_part</code></td>
+<td>A generic lambda that captures nothing: what
+<code>lv::for_each</code> calls in the compiler</td>
+<td><code>lv::for_each&lt;E&gt;(part)</code>; see <a
+href="repetition.html">Repetition</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>No concept has an article. A concept that names a kind of value ends
+in <code>_value</code>, as <code>state_value</code> does:
+<code>view_value</code>, <code>style_value</code>,
+<code>font_value</code>, <code>token_value</code>.
+<code>lv::token_of&lt;T&gt;</code> is a token that holds a
+<code>T</code>. The others name what a value is used for.</p>
+<p>A group of tokens, such as a pair of colours, is a struct of tokens.
+It is not a token, so <code>lv::token_value</code> refuses it. Take the
+group by a template parameter, or take its two tokens as two
+parameters.</p>
+<p><code>tests/concepts.cpp</code> states, with
+<code>static_assert</code>, what satisfies each concept and what does
+not.</p>
+<h2 id="a-part">A part</h2>
+<p>A part takes its state, its handlers and its fonts as parameters, and
+builds the tree from them.</p>
+<figure class="code"><figcaption><span>examples/parts/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A heading in a font that a style accepts: a typeface&#x27;s font, lv::raw(font) or lv::bind(font).</span>
+<span class="k">constexpr</span> <span class="k">auto</span> heading(<span class="k">const</span> <span class="k">char</span>* name, <span class="k">const</span> <span class="t">lv::font_value</span> <span class="k">auto</span>&amp; font) {
+  <span class="k">return</span> <span class="t">lv::label</span>({
+    .text  = name,
+    .style = {.text_font = font},
+  });
+}
+
+<span class="c">// A number with a button on each side. The state is any state or computed; the handlers are</span>
+<span class="c">// functions or lambdas that capture nothing.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> spin_box(
+  <span class="k">const</span> <span class="k">char</span>* name, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; count, <span class="t">lv::tree_handler</span> <span class="k">auto</span> fewer,
+  <span class="t">lv::tree_handler</span> <span class="k">auto</span> more
+) {
+  <span class="k">return</span> <span class="t">lv::row</span>(
+    {.flex_align = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">300</span> * px, <span class="t">lv::size_content</span>}},
+    <span class="t">lv::label</span>({.flex_grow = <span class="n">1</span>, .text = name}),
+    <span class="t">lv::button</span>({.on_clicked = fewer}, <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>})),
+    <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(count, <span class="s">&quot;{}&quot;</span>)}),
+    <span class="t">lv::button</span>({.on_clicked = more}, <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>}))
+  );
+}
+
+<span class="c">// The same with the state as a template argument: the lambdas name it, and the part needs</span>
+<span class="c">// no handler parameters.</span>
+<span class="k">template</span> &lt;<span class="k">auto</span>&amp; Count&gt;
+  requires <span class="t">lv::dependency</span>&lt;<span class="t">std::remove_cvref_t</span>&lt;decltype(Count)&gt;&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> counting_spin_box(<span class="k">const</span> <span class="k">char</span>* name) {
+  <span class="k">return</span> spin_box(
+    name,
+    Count,
+    [] { Count.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> --c; }); },
+    [] { Count.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> ++c; }); }
+  );
+}
+
+<span class="c">// A box around any piece of tree.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> card(<span class="t">lv::tree_node</span> <span class="k">auto</span> content) {
+  <span class="k">return</span> <span class="t">lv::box</span>({.flex_flow = <span class="s">&quot;column&quot;</span>, .size = {<span class="n">320</span> * px, <span class="t">lv::size_content</span>}}, content);
+}
+</code></pre>
+</figure>
+<p>The state and the two functions that change it are ordinary
+globals.</p>
+<figure class="code"><figcaption><span>examples/parts/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> copies{<span class="t">lv::counter</span>{<span class="n">1</span>}};
+<span class="k">constinit</span> <span class="t">lv::state</span> pages{<span class="t">lv::counter</span>{<span class="n">1</span>}};
+
+<span class="k">void</span> fewer_copies() {
+  copies.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> --c; });
+}
+<span class="k">void</span> more_copies() {
+  copies.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> ++c; });
+}
+</code></pre>
+</figure>
+<p>The tree calls the parts. The first spin box gets its state and its
+functions as arguments. The second names its state as a template
+argument and carries its own lambdas.</p>
+<figure class="code"><figcaption><span>examples/parts/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = card(
+  <span class="t">lv::column</span>(
+    {}, heading(<span class="s">&quot;Print&quot;</span>, title_font), spin_box(<span class="s">&quot;Copies&quot;</span>, copies, &amp;fewer_copies, &amp;more_copies),
+    counting_spin_box&lt;pages&gt;(<span class="s">&quot;Pages&quot;</span>)
+  )
+);
+</code></pre>
+</figure>
+<h2 id="a-lambda-as-a-handler">A lambda as a handler</h2>
+<p>A handler in a constexpr tree is a function pointer, so a function
+and a lambda that captures nothing both work, in a tree and through
+<code>lv::tree_handler auto</code>. A part that builds a constexpr tree
+takes <code>lv::tree_handler</code>, and a lambda with a capture is
+refused at the part's own call. <code>lv::event_handler</code> is for
+code that runs, such as <code>view.on&lt;&gt;()</code>, where a lambda
+may capture one pointer. A lambda that takes an <code>lv::event</code>
+gets the event. <code>tests/handlers.cpp</code> presses the buttons of
+such parts and checks the states.</p>
+<p>A lambda cannot capture a state, because a capture is a value that
+the tree would have to keep. Name the state as a template argument
+instead, as <code>counting_spin_box</code> does: the lambda names the
+global, and captures nothing.</p>
+<p>A lambda with a capture that is passed to a part taking
+<code>lv::tree_handler</code> is refused at the call, and the compiler
+names the failed expression,
+<code>without_captures__name_the_state_as_a_template_argument</code>.
+Written straight into a tree, or through a part that takes
+<code>lv::event_handler</code>, it is refused where the tree takes
+it:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: lv: wrong value for this property. It takes a function or a lambda that captures nothing:
+`&amp;function`, `[] { ... }` or `[](lv::event e) { ... }`. A handler in a constexpr tree is a plain
+function pointer, so it cannot hold state: name the state as a template argument ...
+</code></pre>
+</figure>
+<p>To give a handler a capture, add it to a view that is already
+mounted: <code>view.on&lt;LV_EVENT_CLICKED&gt;(handler)</code> keeps a
+capture of one pointer.</p>
+<h2 id="a-wrong-argument">A wrong argument</h2>
+<p>A part that constrains its parameters refuses a wrong argument at the
+call. The message names the concept and the type that failed it:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: no matching function for call to &#x27;spin_box(...)&#x27;
+  required for the satisfaction of &#x27;dependency&lt;auto:N&gt;&#x27; [with auto:N = int]
+</code></pre>
+</figure>
+<h2 id="editors">Editors</h2>
+<p>Clang, which most editors use, does not yet read a constrained
+placeholder as a non-type template parameter
+(<code>template &lt;lv::dependency auto&amp; Count&gt;</code>, Clang
+21). GCC reads it. Write the same constraint as a requires clause, as
+the example does, and both read the part.</p>
+
+    <p class="doc-source"><a href="concepts.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/concepts.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

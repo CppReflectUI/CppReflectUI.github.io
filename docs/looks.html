@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Looks: CppReflectUI</title>
+<meta name="description" content="A look is a named group of the project&#x27;s design tokens, used as a style: .style = lv::look&lt;&quot;tile&quot;&gt;. The code says what an element is, and the token file says how it looks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="looks.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html" aria-current="page">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="looks">Looks</h1>
+<p>A look is a named group of the project's design tokens, used as a
+style: <code>.style = lv::look&lt;"tile"&gt;</code>. The code says what
+an element is, and the token file says how it looks.</p>
+<p><code>lv::look</code> is in its own header:
+<code>#include &lt;lv/look.hpp&gt;</code> (see <a
+href="which-header.html">Which header</a>).</p>
+<p>The compiler finds the group in the token file, matches each entry to
+the style property of the same name, and builds a constant style in
+flash. A look costs no run time and no heap from CppReflectUI: LVGL
+keeps a pointer to the constant, as it does for every style of
+CppReflectUI.</p>
+<p><img src="media/looks.png"
+alt="A printer&#39;s home screen: the title Printer, three tiles in blue, green and red that say Print, Scan and Copy, and the line Ready to print in green" /></p>
+<h2 id="name-the-token-file-once">Name the token file once</h2>
+<p>A project names its token file once, before the first look. The file
+with the specialization is included by every file of the project.</p>
+<figure class="code"><figcaption><span>examples/looks/screen.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {
+<span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
+  , <span class="n">0</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> barlow[] = {
+<span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-Medium.ttf&quot;</span>
+};
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/looks/screen.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(looks::tok)&gt; <span class="t">lv::design</span>&lt;<span class="t">lv::override</span>&gt;{
+  .tokens = looks::tok, .type = <span class="t">lv::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, looks::barlow}})
+};
+</code></pre>
+</figure>
+<p><code>lv::design_of</code> holds the tokens and the typeface that
+draws the fonts of the typography tokens. A project whose looks have no
+typography token leaves the typeface out: <code>{.tokens = tok}</code>.
+A registration that comes after the first look is a compile error.</p>
+<h2 id="write-what-each-element-is">Write what each element is</h2>
+<figure class="code"><figcaption><span>examples/looks/screen.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> tile = []&lt;action Action&gt; {
+  <span class="k">return</span> <span class="t">lv::button</span>(
+    {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt; | <span class="t">lv::look_of</span>&lt;<span class="s">&quot;tile&quot;</span>, Action&gt;},
+    <span class="t">lv::label</span>({.text = <span class="t">lv::like</span>&lt;Action, names&gt;})
+  );
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Printer&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;title&quot;</span>&gt;}),
+  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tiles&quot;</span>&gt;}, <span class="t">lv::for_each</span>&lt;action, <span class="t">lv::but</span>&lt;action::none&gt;&gt;(tile)),
+  <span class="t">lv::label</span>({
+    .checked = true,
+    .text    = <span class="s">&quot;Ready to print&quot;</span>,
+    .style   = <span class="t">lv::look</span>&lt;<span class="s">&quot;status&quot;</span>&gt;,
+  })
+);
+</code></pre>
+</figure>
+<p>A look is a style value. It goes wherever a style goes: in a node, in
+a theme, in a part that takes an <code>lv::style_value</code>, and on
+either side of <code>|</code> with <code>lv::on(...)</code>, another
+style or a composite token. It is resolved when it is first used, and a
+file that names no look does not pay for any.</p>
+<p>The token file holds one group for each look. Its entries are named
+for the style properties they set.</p>
+<figure class="code"><figcaption><span>examples/looks/tokens.json</span><span>JSON</span></figcaption>
+<pre tabindex="0"><code>{
+ &quot;$schema&quot;: &quot;https://www.designtokens.org/schemas/2025.10/format.json&quot;,
+ &quot;$description&quot;: &quot;The design of the looks example: values first, then one group for each look. A group&#x27;s entries are named for the style properties they set.&quot;,
+ &quot;font&quot;: {
+  &quot;text&quot;: {
+   &quot;$type&quot;: &quot;fontFamily&quot;,
+   &quot;$value&quot;: &quot;Barlow&quot;
+  }
+ },
+ &quot;text&quot;: {
+  &quot;$type&quot;: &quot;typography&quot;,
+  &quot;body&quot;: {
+   &quot;$value&quot;: {
+    &quot;fontFamily&quot;: &quot;{font.text}&quot;,
+    &quot;fontSize&quot;: {&quot;value&quot;: 14, &quot;unit&quot;: &quot;px&quot;},
+    &quot;fontWeight&quot;: 500,
+    &quot;lineHeight&quot;: 1.2,
+    &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}
+   }
+  },
+  &quot;label&quot;: {
+   &quot;$value&quot;: {
+    &quot;fontFamily&quot;: &quot;{font.text}&quot;,
+    &quot;fontSize&quot;: {&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;},
+    &quot;fontWeight&quot;: 500,
+    &quot;lineHeight&quot;: 1.2,
+    &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}
+   }
+  },
+  &quot;title&quot;: {
+   &quot;$value&quot;: {
+    &quot;fontFamily&quot;: &quot;{font.text}&quot;,
+    &quot;fontSize&quot;: {&quot;value&quot;: 24, &quot;unit&quot;: &quot;px&quot;},
+    &quot;fontWeight&quot;: 500,
+    &quot;lineHeight&quot;: 1.2,
+    &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}
+   }
+  }
+ },
+ &quot;color&quot;: {
+  &quot;$type&quot;: &quot;color&quot;,
+  &quot;paper&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.9451, 0.9608, 0.9765], &quot;hex&quot;: &quot;#f1f5f9&quot;}
+  },
+  &quot;ink&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.1137, 0.1608, 0.2392], &quot;hex&quot;: &quot;#1d293d&quot;}
+  },
+  &quot;gray&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.3843, 0.4549, 0.5569], &quot;hex&quot;: &quot;#62748e&quot;}
+  },
+  &quot;white&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [1, 1, 1], &quot;hex&quot;: &quot;#ffffff&quot;}
+  },
+  &quot;green&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.651, 0.2431], &quot;hex&quot;: &quot;#00a63e&quot;}
+  },
+  &quot;blue&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.1686, 0.498, 1], &quot;hex&quot;: &quot;#2b7fff&quot;}
+  },
+  &quot;blue_deep&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.0824, 0.3647, 0.9882], &quot;hex&quot;: &quot;#155dfc&quot;}
+  },
+  &quot;teal&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.7373, 0.4902], &quot;hex&quot;: &quot;#00bc7d&quot;}
+  },
+  &quot;teal_deep&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.6, 0.4], &quot;hex&quot;: &quot;#009966&quot;}
+  },
+  &quot;red&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [1, 0.1255, 0.3373], &quot;hex&quot;: &quot;#ff2056&quot;}
+  },
+  &quot;red_deep&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.9922, 0.2392, 0.4275], &quot;hex&quot;: &quot;#fd3d6d&quot;}
+  },
+  &quot;ink_pressed&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.1922, 0.2549, 0.3451], &quot;hex&quot;: &quot;#314158&quot;}
+  }
+ },
+ &quot;space&quot;: {
+  &quot;$type&quot;: &quot;dimension&quot;,
+  &quot;page&quot;: {
+   &quot;$value&quot;: {&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;}
+  },
+  &quot;gap&quot;: {
+   &quot;$value&quot;: {&quot;value&quot;: 12, &quot;unit&quot;: &quot;px&quot;}
+  }
+ },
+ &quot;page&quot;: {
+  &quot;bg_color&quot;: {
+   &quot;$value&quot;: &quot;{color.paper}&quot;
+  },
+  &quot;bg_opa&quot;: {
+   &quot;$type&quot;: &quot;number&quot;,
+   &quot;$value&quot;: 1
+  },
+  &quot;pad_all&quot;: {
+   &quot;$value&quot;: &quot;{space.page}&quot;
+  },
+  &quot;pad_row&quot;: {
+   &quot;$value&quot;: &quot;{space.gap}&quot;
+  },
+  &quot;text_color&quot;: {
+   &quot;$value&quot;: &quot;{color.ink}&quot;
+  },
+  &quot;text_font&quot;: {
+   &quot;$value&quot;: &quot;{text.body}&quot;
+  },
+  &quot;$extensions&quot;: {
+   &quot;io.github.cppreflectui&quot;: {
+    &quot;layout&quot;: &quot;flex&quot;,
+    &quot;flex_flow&quot;: &quot;column&quot;
+   }
+  }
+ },
+ &quot;title&quot;: {
+  &quot;text_font&quot;: {
+   &quot;$value&quot;: &quot;{text.title}&quot;
+  }
+ },
+ &quot;tiles&quot;: {
+  &quot;pad_column&quot;: {
+   &quot;$value&quot;: &quot;{space.gap}&quot;
+  },
+  &quot;width&quot;: {
+   &quot;$type&quot;: &quot;dimension&quot;,
+   &quot;$value&quot;: {&quot;value&quot;: 288, &quot;unit&quot;: &quot;px&quot;}
+  },
+  &quot;height&quot;: {
+   &quot;$type&quot;: &quot;dimension&quot;,
+   &quot;$value&quot;: {&quot;value&quot;: 104, &quot;unit&quot;: &quot;px&quot;}
+  },
+  &quot;$extensions&quot;: {
+   &quot;io.github.cppreflectui&quot;: {
+    &quot;layout&quot;: &quot;flex&quot;,
+    &quot;flex_flow&quot;: &quot;row&quot;
+   }
+  }
+ },
+ &quot;tile&quot;: {
+  &quot;width&quot;: {
+   &quot;$type&quot;: &quot;dimension&quot;,
+   &quot;$value&quot;: {&quot;value&quot;: 88, &quot;unit&quot;: &quot;px&quot;}
+  },
+  &quot;height&quot;: {
+   &quot;$type&quot;: &quot;dimension&quot;,
+   &quot;$value&quot;: {&quot;value&quot;: 104, &quot;unit&quot;: &quot;px&quot;}
+  },
+  &quot;radius&quot;: {
+   &quot;$type&quot;: &quot;dimension&quot;,
+   &quot;$value&quot;: {&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;}
+  },
+  &quot;bg_opa&quot;: {
+   &quot;$type&quot;: &quot;number&quot;,
+   &quot;$value&quot;: 1
+  },
+  &quot;shadow_width&quot;: {
+   &quot;$type&quot;: &quot;dimension&quot;,
+   &quot;$value&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}
+  },
+  &quot;text_color&quot;: {
+   &quot;$value&quot;: &quot;{color.white}&quot;
+  },
+  &quot;text_font&quot;: {
+   &quot;$value&quot;: &quot;{text.label}&quot;
+  },
+  &quot;pressed&quot;: {
+   &quot;bg_opa&quot;: {
+    &quot;$type&quot;: &quot;number&quot;,
+    &quot;$value&quot;: 0.8
+   }
+  },
+  &quot;$extensions&quot;: {
+   &quot;io.github.cppreflectui&quot;: {
+    &quot;bg_grad_dir&quot;: &quot;ver&quot;,
+    &quot;layout&quot;: &quot;flex&quot;,
+    &quot;flex_flow&quot;: &quot;column&quot;,
+    &quot;flex_main_place&quot;: &quot;center&quot;,
+    &quot;flex_cross_place&quot;: &quot;center&quot;,
+    &quot;flex_track_place&quot;: &quot;center&quot;
+   }
+  }
+ },
+ &quot;status&quot;: {
+  &quot;text_color&quot;: {
+   &quot;$value&quot;: &quot;{color.gray}&quot;
+  },
+  &quot;checked&quot;: {
+   &quot;text_color&quot;: {
+    &quot;$value&quot;: &quot;{color.green}&quot;
+   }
+  }
+ },
+ &quot;tile-print&quot;: {
+  &quot;bg_color&quot;: {
+   &quot;$value&quot;: &quot;{color.blue}&quot;
+  },
+  &quot;bg_grad_color&quot;: {
+   &quot;$value&quot;: &quot;{color.blue_deep}&quot;
+  }
+ },
+ &quot;tile-scan&quot;: {
+  &quot;bg_color&quot;: {
+   &quot;$value&quot;: &quot;{color.teal}&quot;
+  },
+  &quot;bg_grad_color&quot;: {
+   &quot;$value&quot;: &quot;{color.teal_deep}&quot;
+  }
+ },
+ &quot;tile-copy&quot;: {
+  &quot;bg_color&quot;: {
+   &quot;$value&quot;: &quot;{color.red}&quot;
+  },
+  &quot;bg_grad_color&quot;: {
+   &quot;$value&quot;: &quot;{color.red_deep}&quot;
+  }
+ }
+}
+</code></pre>
+</figure>
+<h2 id="what-an-entry-may-be">What an entry may be</h2>
+<p>The token file is a plain Design Tokens file (Format 2025.10): a
+design tool opens it and finds nothing of ours that it cannot read. An
+entry is matched to the style property that has its name, and its token
+type is checked against what the property takes.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Token type</th>
+<th>Style properties</th>
+<th>Example entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>color</code></td>
+<td>A color: <code>bg_color</code>, <code>text_color</code>,
+<code>border_color</code></td>
+<td><code>"bg_color": {"$value": "{color.paper}"}</code></td>
+</tr>
+<tr>
+<td><code>color</code> with an <code>alpha</code></td>
+<td>The color, and the opacity of the same name</td>
+<td><code>"bg_color": {"$type": "color", "$value": {"hex": "#2b7fff", "colorSpace": "srgb", "components": [0.17, 0.5, 1], "alpha": 0.5}}</code>
+sets <code>bg_color</code> and <code>bg_opa</code></td>
+</tr>
+<tr>
+<td><code>dimension</code></td>
+<td>A length: <code>radius</code>, <code>width</code>,
+<code>pad_row</code>, <code>border_width</code></td>
+<td><code>"radius": {"$type": "dimension", "$value": {"value": 16, "unit": "px"}}</code></td>
+</tr>
+<tr>
+<td><code>number</code>, 0 to 1</td>
+<td>An opacity: <code>bg_opa</code>, <code>text_opa</code></td>
+<td><code>"bg_opa": {"$type": "number", "$value": 1}</code></td>
+</tr>
+<tr>
+<td><code>number</code>, whole</td>
+<td>A whole number: <code>arc_rotation</code></td>
+<td><code>"flex_grow": {"$type": "number", "$value": 1}</code></td>
+</tr>
+<tr>
+<td><code>duration</code></td>
+<td>A time: <code>anim_duration</code></td>
+<td><code>"anim_duration": {"$type": "duration", "$value": {"value": 200, "unit": "ms"}}</code></td>
+</tr>
+<tr>
+<td><code>typography</code> on <code>text_font</code></td>
+<td>A font, drawn by the compiler through the typeface</td>
+<td><code>"text_font": {"$value": "{text.label}"}</code></td>
+</tr>
+<tr>
+<td><code>shadow</code>, <code>border</code>,
+<code>transition</code></td>
+<td>Merged as <code>style | token</code> is, under any name</td>
+<td><code>"elevation": {"$value": "{elevation.card}"}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A color with an alpha sets the opacity property of its color
+(<code>bg_color</code> with <code>bg_opa</code>, <code>text_color</code>
+with <code>text_opa</code>, <code>image_recolor</code> with
+<code>image_recolor_opa</code>). Only a color that carries an alpha does
+it: an opaque color sets no opacity, and an <code>bg_opa</code> entry in
+the same group wins. The alpha is the <code>alpha</code> member of the
+color object, as the standard writes it.</p>
+<p>A shorthand such as <code>pad_all</code>, <code>pad_gap</code> or
+<code>margin_hor</code> is kept as the properties it stands for, so that
+the style is a constant and a state can override one of them. A JSON
+object has no order, so the order of the entries does not matter: an
+entry the group names itself (<code>pad_top</code>) beats a shorthand
+that covers it, and a narrower shorthand (<code>pad_hor</code>) beats a
+wider one (<code>pad_all</code>). This is the one rule of every style: a
+theme, <code>lv::on</code> and a node's <code>.style</code> follow it
+too (see <a href="themes.html">Themes</a>). <code>size</code> takes two
+values, and a token holds one: write <code>width</code> and
+<code>height</code>.</p>
+<h3 id="what-the-standard-has-no-type-for">What the standard has no type
+for</h3>
+<p>An LVGL value by name (<code>flex_flow</code>,
+<code>text_align</code>, <code>layout</code>) and a size in percent are
+not Design Tokens types. They go in the <code>$extensions</code> of the
+group, under a key in reverse domain notation, as the format recommends
+(5.2.3), and a design tool keeps them without reading them:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>&quot;tiles&quot;: {
+  &quot;pad_column&quot;: {&quot;$type&quot;: &quot;dimension&quot;, &quot;$value&quot;: {&quot;value&quot;: 12, &quot;unit&quot;: &quot;px&quot;}},
+  &quot;width&quot;: {&quot;$type&quot;: &quot;dimension&quot;, &quot;$value&quot;: {&quot;value&quot;: 288, &quot;unit&quot;: &quot;px&quot;}},
+  &quot;$extensions&quot;: {
+    &quot;io.github.cppreflectui&quot;: {&quot;layout&quot;: &quot;flex&quot;, &quot;flex_flow&quot;: &quot;row&quot;, &quot;width&quot;: &quot;100%&quot;}
+  }
+}
+</code></pre>
+</figure>
+<p>The <code>$value</code> of <code>width</code> is what a design tool
+shows, and what a tree without CppReflectUI would use: the percentage in
+<code>$extensions</code> wins in a look. The key is one named constant
+(<code>vendor_key</code> in <code>include/lv/tokens.hpp</code>). An
+unknown name or value there is a compile error that lists what is valid.
+A percentage is accepted for <code>width</code>, <code>height</code>,
+<code>min_*</code>, <code>max_*</code>, <code>x</code>, <code>y</code>,
+<code>transform_width</code>, <code>transform_height</code>,
+<code>translate_x</code> and <code>translate_y</code>, the properties
+for which LVGL takes one. A string token
+(<code>"$type": "string"</code>) is no standard type for a style
+property and is a compile error that points here. A percentage as a
+dimension <code>$value</code> is one too. For percentages in the
+standard, see the research note <code>docs/research/dtcg.md</code>.</p>
+<h2 id="parts-and-states-are-layers">Parts and states are layers</h2>
+<p>A group nested in a look is a layer, and nothing else: its name is an
+LVGL state (<code>checked</code>, <code>pressed</code>,
+<code>focused</code>, <code>disabled</code>) or part (<code>knob</code>,
+<code>indicator</code>, <code>items</code>, <code>selected</code>). It
+is the same constant style that
+<code>lv::on("knob", "pressed", {...})</code> makes. A state inside a
+part is both: <code>knob.pressed</code> is the pressed state of the
+knob. A layer may have its own <code>$extensions</code>. A group named
+<code>main</code> or <code>default</code> adds no part and no state: its
+entries are those of the group it is in, and win over the entries beside
+it.</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>&quot;gauge&quot;: {
+  &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.gray}&quot;},
+  &quot;indicator&quot;: {&quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.blue}&quot;}},
+  &quot;knob&quot;: {&quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.white}&quot;}, &quot;pressed&quot;: {&quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.red}&quot;}}}
+}
+</code></pre>
+</figure>
+<p>Any other nested group is a compile error, with a "did you mean" for
+a name close to a part or state: <code>cheked</code> inside
+<code>status</code> says <code>Did you mean 'checked'?</code> and lists
+the parts and the states. A name that is a part or a state is always a
+layer, so no variant can be mistaken for one.</p>
+<h2 id="variants">Variants</h2>
+<p>The four tiles share a frame and differ in color. A variant is a
+sibling group, <code>tile-print</code> beside <code>tile</code>, because
+a group that extends or nests in its own parent is circular in the
+standard, and a group name cannot hold a dot. Several looks in one
+string stack, and a later one wins:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::button</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile tile-print&quot;</span>&gt;})
+</code></pre>
+</figure>
+<p><code>lv::look&lt;"tile"&gt; | lv::look&lt;"tile-print"&gt;</code>
+means the same. The string form is shorter, and it names each look in
+one place. In a part that <code>lv::for_each</code> repeats,
+<code>lv::look_of&lt;"tile", Action&gt;</code> is the look named for the
+enumerator: <code>tile-print</code> for <code>action::print</code>. A
+name that the token file lacks is a compile error that lists the groups,
+with the one it was probably meant to be (<code>tile_print</code>: the
+compiler spells a dash as an underscore). A group is written
+<code>lv::look&lt;"queue.card"&gt;</code> when it is in another group
+that only organizes: <code>queue</code> has no entries, and
+<code>card</code> is the look.</p>
+<p><code>"$extends"</code>, which the standard has for a variant that
+inherits its base
+(<code>"tile-print": {"$extends": "{tile}", ...}</code>), is not read
+yet. A look of a group that has it is a compile error that says so.</p>
+<h2 id="size-and-layout">Size and layout</h2>
+<p>A look may carry fixed sizes, padding, gaps, alignment and flex
+settings: LVGL keeps all of them as style properties. Positions that
+depend on other sizes stay in the tree: a token file cannot compute. For
+percentages, see the research note
+<code>docs/research/less-boilerplate.md</code>.</p>
+<p>When a node and a look both say something, these rules decide:</p>
+<ul>
+<li>The node's own properties beat a look. LVGL's local styles beat an
+added style, and <code>.size</code>, <code>.flex_flow</code> and
+<code>.style_checked</code> are local.
+<code>lv::group({.size = {30 * px, 20 * px}, .style = lv::look&lt;"tile"&gt;})</code>
+is 30 by 20.</li>
+<li>What a factory starts a widget with gives way to everything else.
+<code>lv::group</code> fills its parent, and <code>lv::row</code> and
+<code>lv::column</code> are flex containers, through one constant style
+at the bottom of the widget's styles, as a browser's default style sits
+under a page's own. The node's own properties, its looks, a state layer
+of a look and a style added later beat it; a theme does not, since a
+theme is applied before it. A look with a <code>width</code> leaves the
+height to fill, and a look that sets the flow keeps the flex
+layout.</li>
+<li>A shorthand in a look does not beat a layer of the same look: both
+are constant styles, added in order.</li>
+</ul>
+<p>Text style reaches a label by LVGL's own inheritance, from the look
+of its parent. The tile's <code>text_color</code> and
+<code>text_font</code> reach its label, so the label needs no look of
+its own. <code>text_color</code>, <code>text_opa</code>,
+<code>text_font</code>, <code>text_align</code>, letter and line spacing
+and <code>text_decor</code> are inherited; <code>image_recolor</code> is
+not, so an icon in a button needs a look of its own. A label that
+differs from its parent has a look of its own:
+<code>lv::look&lt;"status"&gt;</code>.</p>
+<h2 id="a-part-library-with-several-designs">A part library with several
+designs</h2>
+<p>A part that several designs share takes the design as a template
+parameter and passes it on:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">template</span> &lt;class Design = <span class="t">lv::override</span>&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> chip = <span class="t">lv::box</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;chip&quot;</span>, Design&gt;});
+</code></pre>
+</figure>
+<p><code>chip&lt;&gt;</code> uses the design the project registered.
+<code>chip&lt;dark&gt;</code> uses a design registered for the tag
+<code>dark</code>: <code>lv::design&lt;dark&gt;</code>, specialized in
+the same way as <code>lv::design&lt;lv::override&gt;</code>.</p>
+<h2 id="a-look-that-follows-the-mode">A look that follows the mode</h2>
+<p>A look is one constant style, so it keeps its colors when a display
+that follows a state turns from day to dark (<a
+href="themes.html">Themes</a>). A mode look is the same group in the token
+file of each mode, and its styles follow the state. It is in its own
+header, <code>#include &lt;lv/mode_look.hpp&gt;</code>.</p>
+<p>The project keeps one token file for each mode, of one shape, and
+names them in the order of the enumerators of the state. One project
+file that names Signal's colours, read over Signal's day file and over
+its dark file, gives two such designs (<a
+href="tokens.html#name-the-tokens-of-another-file">Design tokens</a>):</p>
+<figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// One token file for each mode, of one shape, named in the order of the enumerators of the mode.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(day_tokens)&gt; <span class="t">lv::design</span>&lt;day_design&gt;{.tokens = day_tokens};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(dark_tokens)&gt; <span class="t">lv::design</span>&lt;dark_design&gt;{.tokens = dark_tokens};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::mode_designs_of</span>&lt;day_design, dark_design&gt; <span class="t">lv::mode_designs</span>&lt;<span class="t">lv::override</span>&gt;{};
+</code></pre>
+</figure>
+<p>A node takes the look in <code>.look</code>, in a group, in a row of
+a list, at any depth. A node's own <code>.style</code> still wins over
+it, as it wins over a plain look:</p>
+<figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> row = <span class="t">lv::box</span>({.size = {<span class="n">120</span> * px, <span class="n">24</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;});
+
+<span class="c">// A group (which starts without the theme&#x27;s styles), a node with a mode look and an own style that wins, a plain</span>
+<span class="c">// node with no mode look, and a list of rows.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+    {.size = {<span class="n">240</span> * px, <span class="n">200</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;},
+    <span class="t">lv::group</span>({.id = <span class="s">&quot;group&quot;</span>, .size = {<span class="n">240</span> * px, <span class="n">40</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;}),
+    <span class="t">lv::box</span>({.id = <span class="s">&quot;tile&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;}),
+    <span class="t">lv::box</span>({.id = <span class="s">&quot;own&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;, .style = {.bg_color = <span class="t">lv::raw</span>(rgb(<span class="n">0x00ff00</span>))}}),
+    <span class="t">lv::box</span>({.id = <span class="s">&quot;plain&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile&quot;</span>, day_design&gt;}),
+    <span class="t">lv::each</span>(items, &amp;item::id, row));
+</code></pre>
+</figure>
+<p>The display follows the state, and a change puts the styles of the
+new mode where those of the old one stand, in place and with no
+allocation:</p>
+<figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="c">// The display follows the state; a theme per value (here none: only the mode looks follow).</span>
+  display.follow(current, {<span class="t">lv::theme_styles</span>{}, <span class="t">lv::theme_styles</span>{}});
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  current = mode::dark;  <span class="c">// every mode look is restyled in place</span>
+</code></pre>
+</figure>
+<ul>
+<li>Both token files hold the group with the same entries, the same
+layers and the same properties set. A difference is a compile error that
+names the property or the layer.</li>
+<li>A widget made after a change takes the mode of the moment. A screen
+that is not loaded keeps the mode it was built with, as it keeps its
+theme.</li>
+<li>Each widget that takes a mode look carries one LVGL event (a marker,
+as a handler is), and nothing else is allocated. A plain
+<code>lv::look</code> is unchanged and constant.</li>
+<li>A mode look holds what a theme holds: values LVGL keeps in a
+constant style.</li>
+</ul>
+<h2 id="what-a-look-costs">What a look costs</h2>
+<p>Nothing, where none is named. A file that includes
+<code>&lt;lv/lv.hpp&gt;</code> compiles in the same number of
+instructions with and without <code>lv/look.hpp</code>, and
+<code>tests/large_tree.cpp</code> is not dearer. A look is worked out
+when it is first used, once for each path and design.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Measured, in instructions of the compiler</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A look of five plain entries</td>
+<td>about 0.6 G</td>
+</tr>
+<tr>
+<td>One more layer, such as <code>pressed</code></td>
+<td>about 0.25 G</td>
+</tr>
+<tr>
+<td>One more enumerator entry, such as <code>flex_flow</code></td>
+<td>about 0.2 G</td>
+</tr>
+<tr>
+<td>One more look that asks for a font already drawn</td>
+<td>about 0.45 G: the font is drawn once for each file of the typeface
+and size, however many looks ask</td>
+</tr>
+<tr>
+<td>One more look with a font of its own size</td>
+<td>the drawing itself, about 45 G, and about 7 G more than the same
+font written in the tree</td>
+</tr>
+<tr>
+<td>1, 10 and 50 looks of nine entries, one layer and a font, each in
+one box</td>
+<td>153.0 G, 155.8 G and 169.6 G</td>
+</tr>
+<tr>
+<td>The same boxes with the styles written out</td>
+<td>146.8 G, 173.1 G and 289.9 G</td>
+</tr>
+</tbody>
+</table></div>
+<p>At run time a look is the constant <code>lv_style_t</code> and the
+property array that a written-out style makes. A box with two looks
+takes the same LVGL heap as a plain box, and a look with three layers
+takes 40 bytes more: LVGL's list of the styles of the widget. Built with
+optimization, no object of <code>lv::look</code> is left in the program.
+The cost of a font is its drawing: a project that names few sizes pays
+for few.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p>Each one is a compile error with a message that says what is
+valid.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>The message says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lv::look&lt;"queue.crad"&gt;</code></td>
+<td>There is no group <code>crad</code> in <code>queue</code>; the
+groups there; did you mean <code>card</code></td>
+</tr>
+<tr>
+<td><code>lv::look&lt;"tile.radius"&gt;</code></td>
+<td><code>tile.radius</code> is a token, not a group</td>
+</tr>
+<tr>
+<td><code>lv::look&lt;""&gt;</code></td>
+<td>The look names no look; the groups of the token file</td>
+</tr>
+<tr>
+<td>A group <code>cheked</code> nested in <code>status</code></td>
+<td>It is neither a part nor a state; did you mean <code>checked</code>;
+the parts and states; a variant is a sibling group</td>
+</tr>
+<tr>
+<td>An entry <code>colour</code></td>
+<td>It fits no style property; the nearest ones</td>
+</tr>
+<tr>
+<td><code>radius</code> as a color</td>
+<td>The entry is a color, the property takes a dimension</td>
+</tr>
+<tr>
+<td><code>"$type": "string"</code> for <code>flex_flow</code></td>
+<td>A string is no standard value; an LVGL value goes in
+<code>$extensions</code></td>
+</tr>
+<tr>
+<td><code>"$value": "50%"</code> as a dimension</td>
+<td>The standard has no percentage; use pixels for the value and
+<code>$extensions</code> for the percentage</td>
+</tr>
+<tr>
+<td><code>"flex_flow": "colum"</code> in <code>$extensions</code></td>
+<td>LVGL has no such value; its values</td>
+</tr>
+<tr>
+<td><code>"pad_all": "50%"</code> in <code>$extensions</code></td>
+<td>LVGL takes a percentage for width, height and the others only</td>
+</tr>
+<tr>
+<td>A group with <code>$extends</code></td>
+<td><code>$extends</code> is in the standard and not read yet</td>
+</tr>
+<tr>
+<td>No registration</td>
+<td>Name the token file once, before the first look</td>
+</tr>
+</tbody>
+</table></div>
+<p>In an editor, Clang marks a look that names no group of the token
+file where it is written (<a href="editor-support.html">editor
+support</a>). It does not check the entries against the style
+properties: GCC does that.</p>
+<h2 id="find-the-looks-that-nothing-uses">Find the looks that nothing
+uses</h2>
+<p>A token file grows, and a group that no element names is dead weight.
+<code>tools/look_groups.py</code> lists the component groups of a token
+file that no source names in an <code>lv::look</code>:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>python3 tools/look_groups.py tokens.json src/
+</code></pre>
+</figure>
+<p>A component group is a group with an entry named for a style
+property, or with vendor data under <code>$extensions</code>, itself or
+in one of its layers (a look that sets something only when
+<code>checked</code> is one). Groups of values (<code>color</code>,
+<code>space</code>, <code>text</code>) have none, and are never listed.
+A group named like a state or a part belongs to the look above it; with
+no look above it, it is a look of its own.
+<code>lv::look_of&lt;"tile", E&gt;</code> uses every sibling group named
+<code>tile-...</code>, since the compiler picks one by the name of an
+enumerator. A look in a comment or inside another string uses nothing.
+Names are compared as the compiler reads them, so
+<code>lv::look&lt;"tile_print"&gt;</code> uses <code>tile-print</code>.
+A group that another program uses is passed with <code>--ignore</code>.
+The test <code>look_groups_example</code> runs it on this example, and a
+misspelled <code>status.cheked</code> is listed, because no look reaches
+it.</p>
+<h2 id="the-same-screen-written-out">The same screen, written out</h2>
+<p><code>examples/looks/before.hpp</code> is the screen above with every
+design value named in the tree. Both draw the same pixels: the test
+<code>looks_example</code> compares them.</p>
+<figure class="code"><figcaption><span>examples/looks/before.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="t">lv::typeface</span> type({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, barlow}});
+
+<span class="k">constexpr</span> <span class="k">auto</span> tile(<span class="k">const</span> <span class="k">char</span>* text, <span class="k">const</span> <span class="k">auto</span>&amp; tint) {
+  <span class="k">const</span> <span class="k">auto</span>&amp; t = tok.tile;
+  <span class="k">return</span> <span class="t">lv::button</span>(
+    {
+      .flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
+      .flex_flow  = <span class="s">&quot;column&quot;</span>,
+      .style = {
+        .bg_color      = tint.bg_color,
+        .bg_grad_color = tint.bg_grad_color,
+        .bg_grad_dir   = <span class="s">&quot;ver&quot;</span>,
+        .bg_opa        = t.bg_opa,
+        .height        = t.height,
+        .radius        = t.radius,
+        .shadow_width  = t.shadow_width,
+        .text_color    = t.text_color,
+        .text_font     = type(t.text_font),
+        .width         = t.width,
+      },
+      .style_pressed = {.bg_opa = t.pressed.bg_opa},
+    },
+    <span class="t">lv::label</span>({.text = text})
+  );
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+  {
+    .flex_flow = <span class="s">&quot;column&quot;</span>,
+    .style = {
+      .bg_color   = tok.page.bg_color,
+      .bg_opa     = tok.page.bg_opa,
+      .pad_all    = tok.page.pad_all,
+      .pad_row    = tok.page.pad_row,
+      .text_color = tok.page.text_color,
+      .text_font  = type(tok.page.text_font),
+    },
+  },
+  <span class="t">lv::label</span>({
+    .text  = <span class="s">&quot;Printer&quot;</span>,
+    .style = {.text_font = type(tok.title.text_font)},
+  }),
+  <span class="t">lv::group</span>(
+    {
+      .flex_flow = <span class="s">&quot;row&quot;</span>,
+      .style = {
+        .height     = tok.tiles.height,
+        .pad_column = tok.tiles.pad_column,
+        .width      = tok.tiles.width,
+      },
+    },
+    tile(names::print, tok.tile_print), tile(names::scan, tok.tile_scan),
+    tile(names::copy, tok.tile_copy)
+  ),
+  <span class="t">lv::label</span>({
+    .checked       = true,
+    .text          = <span class="s">&quot;Ready to print&quot;</span>,
+    .style         = {.text_color = tok.status.text_color},
+    .style_checked = {.text_color = tok.status.checked.text_color},
+  })
+);
+</code></pre>
+</figure>
+<p>The words of the code, counted as <code>tools/code_words.py</code>
+counts them (an identifier, a number or a string; no punctuation, no
+comments):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Written out</th>
+<th>With looks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code that says how the screen looks</td>
+<td>162</td>
+<td>22 for the registration, once for the project, and 64 for the
+tree</td>
+</tr>
+<tr>
+<td>Token entries</td>
+<td>36</td>
+<td>36</td>
+</tr>
+</tbody>
+</table></div>
+<p>The words moved. In this example the token file is the same in both
+columns: the entries are named for style properties either way, and the
+written-out code reads them one by one. A project that keeps only
+semantic tokens today (<code>color.print</code>, <code>space.gap</code>)
+has to write the component entries the looks need, and then the token
+file grows by about what the code loses. For the printer port of the
+research note <code>docs/research/less-boilerplate.md</code>, the code
+loses about 900 words and the token file gains about 600. A look pays
+off where one group is used again: the tile look serves three tiles
+here, and the spin box look of that port serves two pages.</p>
+
+    <p class="doc-source"><a href="looks.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/looks.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

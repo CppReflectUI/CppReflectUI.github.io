@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CppReflectUI documentation: CppReflectUI</title>
+<meta name="description" content="CppReflectUI is a C++26 framework over LVGL for embedded user interfaces. The compiler checks a screen before it runs, and your code calls no C.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="README.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="cppreflectui-documentation">CppReflectUI documentation</h1>
+<p>CppReflectUI is a C++26 framework over LVGL for embedded user
+interfaces. The compiler checks a screen before it runs, and your code
+calls no C.</p>
+<h2 id="the-pages">The pages</h2>
+<p>The groups are the layers of the framework, in the order of the
+sidebar. <code>docs.json</code> holds the sidebar. The <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/README.md">README</a> shows the main features in short, and
+<code>docs/reference/</code> holds the widgets, properties and settings
+as data.</p>
+<h3 id="start">Start</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="quick-start.html">Quick start</a></td>
+<td>A speedometer screen in ten minutes: a tree, a typed value, a
+picture</td>
+</tr>
+<tr>
+<td><a href="which-header.html">Which header</a></td>
+<td>The header of every name, and what to do when the build says one is
+missing</td>
+</tr>
+<tr>
+<td><a href="rules.html">Writing good CppReflectUI code</a></td>
+<td>The rules every page teaches, each with an id, its example, its
+check and its measurement</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="core-ideas">Core ideas</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="tree.html">The tree and its widgets</a></td>
+<td>A screen as one constant tree: children as arguments, properties
+generated from LVGL, their order</td>
+</tr>
+<tr>
+<td><a href="state.html">State and bindings</a></td>
+<td>Values that widgets follow, values made from them, and actions that
+follow them</td>
+</tr>
+<tr>
+<td><a href="views.html">Views and ids</a></td>
+<td>A typed handle to one widget, reached by its id; who owns a widget;
+the untyped way</td>
+</tr>
+<tr>
+<td><a href="values.html">Values and units</a></td>
+<td>Typed property values, measures with mp-units, angles in the unit
+LVGL means, and LVGL's values by name</td>
+</tr>
+<tr>
+<td><a href="mounting.html">Where a tree lives</a></td>
+<td>Mounting a tree in a variable or a global, unmounting it, pages that
+follow a state, and one slot for one of several trees</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="a-screen-that-changes">A screen that changes</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="lists.html">Lists</a></td>
+<td>Rows that change, with a fixed capacity: only the widgets of the
+changed row are touched</td>
+</tr>
+<tr>
+<td><a href="repetition.html">Repetition</a></td>
+<td>Parts that the compiler repeats, for each enumerator, each captioned
+member or each record</td>
+</tr>
+<tr>
+<td><a href="options.html">Option lists</a></td>
+<td>The options of a dropdown or a roller as a list, or from the
+enumerators of an enum</td>
+</tr>
+<tr>
+<td><a href="match.html">Match</a></td>
+<td>A choice by value that the compiler checks: every value has exactly
+one arm</td>
+</tr>
+<tr>
+<td><a href="tasks.html">Tasks</a></td>
+<td>Coroutines on LVGL's loop: wait for events, time and the first of
+several; work from another thread</td>
+</tr>
+<tr>
+<td><a href="animation.html">Animation</a></td>
+<td>One property moved from one value to another, with an easing curve,
+awaited by a task</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="how-it-looks">How it looks</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="tokens.html">Design tokens</a></td>
+<td>A Design Tokens Format file read by the compiler; styles that take
+tokens only; three tiers</td>
+</tr>
+<tr>
+<td><a href="themes.html">Themes</a></td>
+<td>One look for every widget: the built-in Signal theme with its
+typefaces, and a theme of your own from a token file</td>
+</tr>
+<tr>
+<td><a href="looks.html">Looks</a></td>
+<td>A named group of design tokens used as a style, with parts, states
+and variants</td>
+</tr>
+<tr>
+<td><a href="fonts.html">Fonts</a></td>
+<td>A TrueType file becomes a font in read-only memory, made by the
+compiler and chosen by a typography token</td>
+</tr>
+<tr>
+<td><a href="icons.html">Icons</a></td>
+<td>Phosphor's icons by name, checked by the compiler, in a font of only
+the icons you use</td>
+</tr>
+<tr>
+<td><a href="images.html">Images</a></td>
+<td>A PNG file becomes pixels in read-only memory, decoded by the
+compiler into the display's own format</td>
+</tr>
+<tr>
+<td><a href="gestures.html">Swipes and holds</a></td>
+<td>A swipe gives its direction, a hold gives its progress; the limits
+belong to the pointer</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-program">The program</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="application.html">Application and loop</a></td>
+<td>Two objects start LVGL: the application, its clock and loop, and a
+display with its frame or band</td>
+</tr>
+<tr>
+<td><a href="input.html">A pointer</a></td>
+<td>A mouse or a touch panel, the application's loop, and a window that
+closes, hides and shows</td>
+</tr>
+<tr>
+<td><a href="settings.html">Project settings</a></td>
+<td>One JSON file for the whole program: what it may use, how strict the
+library is, and what the compiler may do</td>
+</tr>
+<tr>
+<td><a href="targets.html">Targets</a></td>
+<td>A desktop window, a Cortex-M4 with what it measures, and the
+experimental browser target</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="growing">Growing</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="concepts.html">Concepts for parts</a></td>
+<td>The concepts that constrain a part's parameters, and what a wrong
+argument looks like</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tools">Tools</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="editor-support.html">Editor support</a></td>
+<td>Completion, documentation and marks on mistakes in editors that use
+clangd, from one CMake line</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="coming-from-another-framework">Coming from another
+framework</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="from-qt.html">Coming from Qt Quick</a>, <a
+href="from-slint.html">Slint</a>, <a
+href="from-touchgfx.html">TouchGFX</a></td>
+<td>What you know, mapped to CppReflectUI; the steps of a port; the
+decisions you must make; what is not there yet</td>
+</tr>
+<tr>
+<td><a href="port-slint-printer.html">Port walkthrough: the Slint printer
+panel</a></td>
+<td>A whole application ported: the result, how it is organised, what
+differs, what it costs, and the choices made</td>
+</tr>
+<tr>
+<td><a href="port-lvgl-examples.html">Port LVGL's own examples</a></td>
+<td>How an example is ported and compared with the C original, pixel for
+pixel; what a skipped example means</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="for-ai-agents">For AI agents</h2>
+<ul>
+<li><a href="https://cppreflectui.github.io/llms.txt">llms.txt</a> lists
+the pages, and <code>llms-full.txt</code> next to it holds them all in
+one file.</li>
+<li>Every page is also published as Markdown: replace <code>.html</code>
+with <code>.md</code> in its address.</li>
+<li>Read <a href="rules.html">Writing good CppReflectUI code</a> before
+writing code. Cite a rule by its id.</li>
+<li>The repository is a Claude Code plugin. Its skills point to these
+pages.</li>
+</ul>
+<h2 id="writing-a-page">Writing a page</h2>
+<h3 id="code-on-a-page-is-built">Code on a page is built</h3>
+<ul>
+<li>A block that shows code has the line `` before it, and equals the
+lines between the two <code>//! [name]</code> lines of that file.
+Without a name it equals the whole file. A test builds the file.
+<code>python3 tools/docs.py sync</code> writes the blocks again from
+their files.</li>
+<li>A page names no <code>lv_</code> function, <code>lv_..._t</code>
+type or <code>LV_</code> name in its code. Only a page about
+<code>raw()</code> may, and it says ``.</li>
+<li>A mistake is shown as a file of <code>tests/fail/</code>, as a
+whole-file snippet, followed by `` and a <code>text</code> block with
+the message as GCC prints it. The check fails when the text does not
+show what the compile-fail test pins in
+<code>tests/CMakeLists.txt</code>.</li>
+<li>A longer valid form stands beside a short one only when it is a
+built file too, labelled "the long way". There is no hand-written bad
+code.</li>
+<li>A picture on a page is written by a test, as
+<code>quick_start_picture</code> writes its own.</li>
+<li><code>python3 tools/docs.py check</code> must pass.</li>
+<li>The root <code>README.md</code> is checked like a page, and
+<code>python3 tools/check_readme.py</code> holds it to the code: a
+change of syntax or of a feature updates it in the same pull
+request.</li>
+</ul>
+<h3 id="the-outline-of-a-guide">The outline of a guide</h3>
+<p>A guide explains one feature. It opens with its title, one sentence
+of what the feature is for, and the line <code>Header:</code> with the
+header in backticks: <code>Header: `&lt;lv/list.hpp&gt;`</code>, or
+<code>Header: `&lt;lv/lv.hpp&gt;`, the core.</code> for a feature of the
+core.</p>
+<p>Then come these sections, in this order. A section that does not
+apply holds one line that says so.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it holds</th>
+<th>What the check enforces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The smallest example</td>
+<td>The first code to copy: a part of a built file</td>
+<td>Not empty</td>
+</tr>
+<tr>
+<td>How it works</td>
+<td>The idea, short, in plain words</td>
+<td>Not empty</td>
+</tr>
+<tr>
+<td>What you can do</td>
+<td>Each form of the feature, each with a part of a built file</td>
+<td>Every C++ block is a snippet</td>
+</tr>
+<tr>
+<td>What the compiler checks</td>
+<td>A few files of <code>tests/fail/</code>, each with its message; the
+other mistakes by the name of their test</td>
+<td>Each file shown has its message, tied to its test; no other
+code</td>
+</tr>
+<tr>
+<td>What it costs</td>
+<td>A table with the rows Processor time, RAM, ROM, Stack and Compile
+time</td>
+<td>Each row links its source, or says "not measured yet" in both
+cells</td>
+</tr>
+<tr>
+<td>Rules</td>
+<td>The rules of the feature, as a block <code>and</code></td>
+<td>The ids exist, the lines are those <code>sync</code> writes, and
+every rule that names the page as its guide is listed</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>What the feature cannot do today. Planned work is named on the
+status page only</td>
+<td>Links the <a
+href="https://cppreflectui.github.io/status.html">status page</a></td>
+</tr>
+<tr>
+<td>Names</td>
+<td>The names of the header, and where every property and enumerator is
+listed</td>
+<td>Links <code>docs/reference/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The check also fails when the line <code>Header:</code> lacks an
+opt-in header that a name in the page's examples needs. <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
+says which header declares each name.</p>
+<p>A page follows the outline once <code>docs.json</code> lists it under
+<code>outline</code>; from then on the check holds it there.</p>
+<p>"What it costs" never states an unmeasured number. A number names the
+research note that measured it, and its date, or the code it is read
+from. Compile time is given in instructions of the compiler, as rough
+relative sizes.</p>
+<h3 id="prose">Prose</h3>
+<ul>
+<li>One line per paragraph.</li>
+<li>Sentences of at most 25 words, in plain words. No marketing.</li>
+<li>Exact names and exact error texts, so that an agent can follow the
+page.</li>
+<li>A page shows only what works today. A planned feature is named on
+the status page, not described on a page.</li>
+</ul>
+<h3 id="the-rules">The rules</h3>
+<p>The rules are data: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/rules.json">docs/reference/rules.json</a>.
+<code>python3 tools/rules.py --page docs/rules.md</code> writes the page
+from it, and the test <code>rules_page</code> fails when the page is
+stale.</p>
+<ul>
+<li>An id is a quality and a number, such as <code>fast-build-2</code>.
+It never changes, and a removed rule leaves its number unused.</li>
+<li>A rule is one sentence. Its example is a part of a built file, or it
+says why there is none.</li>
+<li>A rule names a check only when the compiler or the build enforces it
+in a program, with the test that pins its message.</li>
+<li>A rule of run time or compile time names its measurement and its
+date, or says "not measured yet".</li>
+<li>A guide is an existing page, or a page in <code>pages_planned</code>
+until it is written.</li>
+</ul>
+
+    <p class="doc-source"><a href="README.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/README.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

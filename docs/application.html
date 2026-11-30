@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Application and loop: CppReflectUI</title>
+<meta name="description" content="A program starts LVGL with two objects, lv::application and lv::display, and calls no C function of LVGL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="application.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html" aria-current="page">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="application-and-loop">Application and loop</h1>
+<p>A program starts LVGL with two objects, <code>lv::application</code>
+and <code>lv::display</code>, and calls no C function of LVGL.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core;
+<code>&lt;lv/host.hpp&gt;</code> for the system's clock;
+<code>&lt;lv/pointer.hpp&gt;</code> for a mouse.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>This is the <code>main</code> of the <a href="quick-start.html">quick
+start</a>. It draws one picture into memory and writes it to a file:</p>
+<figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
+
+<span class="k">int</span> main() {
+  <span class="t">lv::application</span> app;  <span class="c">// LVGL starts; it stops when app goes out of scope</span>
+  <span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark</span>};  <span class="c">// no panel; Signal is the look</span>
+
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());  <span class="c">// creates the widgets, and owns them</span>
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
+
+  speed = <span class="n">120</span> * km / h;  <span class="c">// the dial and the text follow</span>
+  <span class="k">return</span> <span class="t">lv::write_png</span>(display.screen(), <span class="s">&quot;quick_start.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
+}
+</code></pre>
+</figure>
+<p><code>lv::application</code> starts LVGL, and stops it when it goes
+out of scope. <code>lv::display</code> draws into the frame; its last
+argument is the <a href="themes.html">theme</a>.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The application owns LVGL's start and end, its clock and its loop. A
+display is tied to an application, and a pointer to a display, as each
+later object is declared after the one it uses.</p>
+<p>The frame is the display's memory, a global of the program. Its type
+gives the size and the alignment that LVGL asks for, so LVGL never
+refuses it. LVGL ignores a buffer that is not aligned, and the screen
+stays empty.</p>
+<p><code>app.run()</code> is the program's loop. A platform object, such
+as a window, joins it with a member <code>lv::in_loop</code> and is
+polled before each step. A closed window ends <code>run()</code>, unless
+the program takes the request.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<h3 id="run-in-a-window">Run in a window</h3>
+<p>A program for a desktop gives the display a window, and ends
+<code>main</code> with <code>return app.run();</code>:</p>
+<figure class="code"><figcaption><span>examples/window/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> main() {
+  <span class="t">lv::application</span> app{<span class="t">lv::host</span>};
+  platform::sdl_window window{app, <span class="s">&quot;CppReflectUI&quot;</span>, frame};
+  <span class="k">if</span> (!window) <span class="k">return</span> <span class="n">1</span>;
+  <span class="t">lv::display</span> display{app, frame, window};  <span class="c">// LVGL draws into the frame; the window shows it</span>
+  <span class="t">lv::pointer</span> mouse{display, window};       <span class="c">// the window&#x27;s mouse feeds it</span>
+
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;app::ui&gt;(display.screen());
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">2</span>;
+  app::start(root);  <span class="c">// the application&#x27;s task, on the mounted tree</span>
+  <span class="k">return</span> app.run();  <span class="c">// until the window is closed</span>
+}
+</code></pre>
+</figure>
+<p><code>lv::application app{lv::host}</code> takes the operating
+system's clock. The window is the one file that knows SDL: <a
+href="input.html">A pointer</a> says how a platform feeds the display and
+the pointer.</p>
+<h3 id="tell-the-time-on-a-device">Tell the time on a device</h3>
+<p>A device passes its own clock,
+<code>lv::application app{{.clock = &amp;since_start}}</code>. Or it
+tells the time from a timer interrupt, <code>app.advance(5 * ms)</code>.
+A host that owns the loop, such as a browser page, calls
+<code>app.step()</code> once a frame.</p>
+<h3 id="send-the-picture-to-a-panel">Send the picture to a panel</h3>
+<p><code>lv::display display{app, frame, &amp;changed}</code> calls
+<code>void changed(lv::area)</code> with the part of the frame that is
+new. An <code>lv::band&lt;320, 240, 24&gt;</code> holds 24 lines instead
+of the whole screen, and its panel function gets each piece:
+<code>void send(lv::area, std::span&lt;const std::byte&gt;)</code>.</p>
+<h3 id="stop-drawing-what-nobody-sees">Stop drawing what nobody
+sees</h3>
+<p><code>display.hide()</code> stops the drawing until
+<code>display.show()</code>. The trees, their states and their tasks
+stay. A window that is hidden or minimised tells its display so
+itself.</p>
+<h3 id="watch-the-heap">Watch the heap</h3>
+<p><code>app.heap()</code> says how much of LVGL's heap is in use. <a
+href="targets.html">Targets</a> gives what a screen and a task take on a
+microcontroller.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>A frame needs a size:</p>
+<figure class="code"><figcaption><span>tests/fail/frame_without_size.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="t">lv::frame</span>&lt;<span class="n">0</span>, <span class="n">240</span>&gt; frame;
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv::frame&lt;Width, Height&gt;: both must be greater than 0
+</code></pre>
+</figure>
+<p>A source of the loop joins an application that outlives it:</p>
+<figure class="code"><figcaption><span>tests/fail/loop_temporary_application.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="k">struct</span> source {
+  <span class="k">void</span> poll() {}
+};
+<span class="k">void</span> run(source&amp; s) { <span class="t">lv::in_loop</span>&lt;source&gt; loop{<span class="t">lv::application</span>{}, s}; }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>tests/fail/loop_temporary_application.cpp:5:68: error: use of deleted function &#x27;lv::in_loop&lt;Source&gt;::in_loop(lv::application&amp;&amp;, Source&amp;) [with Source = source]&#x27;: a source joins an application that outlives it: declare the application first, then the source
+</code></pre>
+</figure>
+<p>These stop the build too, each with a test of its own in
+<code>tests/fail/</code>:</p>
+<ul>
+<li>a band with no screen, or taller than its screen
+(<code>band_without_screen</code>,
+<code>band_taller_than_screen</code>);</li>
+<li>a panel function of the wrong shape for a frame or a band
+(<code>display_frame_temporary_panel</code>,
+<code>display_band_panel_without_pixels</code>);</li>
+<li>a source of the loop without <code>poll()</code>
+(<code>loop_not_a_source</code>).</li>
+</ul>
+<h2 id="what-it-costs">What it costs</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Cost</th>
+<th>What we know</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processor time</td>
+<td>24 animated arcs drawn into a frame nobody saw took 438 M
+instructions a second. With the display hidden, nothing is marked for
+drawing, and they took 15 M.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md">visibility.md</a>,
+measured 2026-11-19</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>The frame or the band is the program's own memory, of the size its
+type gives.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/lv/display.hpp">display.hpp</a>,
+from the code</td>
+</tr>
+<tr>
+<td>ROM</td>
+<td>The application and the display objects were 1.6 KB of the code of
+the Cortex-M4 slice.</td>
+<td><a href="targets.html">Targets</a>, measured 2026-11-15</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Compile time</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a
+href="rules.html#no-boilerplate-8"><code>no-boilerplate-8</code></a>:
+Start the program with <code>lv::application</code>, take the screen
+from an <code>lv::display</code>, and end <code>main</code> with
+<code>return app.run();</code>.</li>
+<li><a href="rules.html#fast-run-8"><code>fast-run-8</code></a>: When
+nobody sees the screen, say so with <code>display.hide()</code>: a
+display that is not visible draws nothing until it is shown again.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The first source of the loop that can wait owns the wait, so a
+second window's events are read at the next step.</li>
+</ul>
+<p>What is planned is on the <a
+href="https://cppreflectui.github.io/status.html">status page</a>.</p>
+<h2 id="names">Names</h2>
+<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::application</code>,
+<code>lv::display</code>, <code>lv::frame</code>, <code>lv::band</code>,
+<code>lv::area</code> and <code>lv::in_loop</code>, as <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
+lists them; <code>&lt;lv/host.hpp&gt;</code> declares
+<code>lv::host</code>. The widgets and properties of a screen are in the
+reference data: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json">lvgl-v9.6.0.json</a>.</p>
+
+    <p class="doc-source"><a href="application.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/application.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

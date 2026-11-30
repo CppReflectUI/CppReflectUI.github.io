@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Project settings: CppReflectUI</title>
+<meta name="description" content="A program names one settings file, cppreflectui.json, and every file of the program reads it. It says what the program may use, how strict CppReflectUI is, and what the compiler may do. A part of CppReflectUI that the file forbids is a compile error that names the key.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="settings.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html" aria-current="page">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="project-settings">Project settings</h1>
+<p>A program names one settings file, <code>cppreflectui.json</code>,
+and every file of the program reads it. It says what the program may
+use, how strict CppReflectUI is, and what the compiler may do. A part of
+CppReflectUI that the file forbids is a compile error that names the
+key.</p>
+<h2 id="the-file">The file</h2>
+<p>The file has three sections. <code>allow</code> says what the program
+may use: everything is allowed by default. <code>rules</code> relaxes
+the library's own strictness: everything is strict by default.
+<code>limits</code> bounds what the compiler does.</p>
+<p>This is the preset for a microcontroller:</p>
+<figure class="code"><figcaption><span>examples/settings/presets/microcontroller.json</span><span>JSON</span></figcaption>
+<pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://raw.githubusercontent.com/CppReflectUI/CppReflectUI/main/docs/reference/cppreflectui-settings.schema.json&quot;,
+  &quot;allow&quot;: {&quot;allocation&quot;: false, &quot;threads&quot;: false, &quot;files&quot;: false, &quot;floating_point&quot;: false},
+  &quot;limits&quot;: {&quot;compile_time_image&quot;: {&quot;value&quot;: 4096, &quot;unit&quot;: &quot;px&quot;}}
+}
+</code></pre>
+</figure>
+<p>The order of the keys is free. <code>$schema</code> lets an editor
+complete the keys and mark a misspelled one: the schema is <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/cppreflectui-settings.schema.json">docs/reference/cppreflectui-settings.schema.json</a>.
+Every key, its default and what it means is in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/settings.json">docs/reference/settings.json</a>.
+Both files are written by the library from its own settings struct, so
+they cannot disagree with what compiles.</p>
+<p>The CMake file of a program names the file once:</p>
+<figure class="code"><figcaption><span>examples/settings/CMakeLists.txt</span><span>CMake</span></figcaption>
+<pre tabindex="0"><code>cmake_minimum_required(VERSION 3.30)
+project(settings LANGUAGES C CXX)
+
+include(FetchContent)
+FetchContent_Declare(cppreflectui GIT_REPOSITORY https://github.com/CppReflectUI/CppReflectUI GIT_TAG main)
+FetchContent_MakeAvailable(cppreflectui)
+
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE cppreflectui::cppreflectui)
+cppreflectui_settings(app presets/microcontroller.json)  <span class="c"># one file for the whole program</span>
+</code></pre>
+</figure>
+<p>The program itself does not change. This one builds with each of the
+three presets in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/settings/presets">examples/settings/presets</a>,
+because it uses nothing that they forbid:</p>
+<figure class="code"><figcaption><span>examples/settings/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A program that each settings file in presets/ builds: it uses none of what they forbid.</span>
+<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+
+<span class="k">constinit</span> <span class="t">lv::state</span> taps{<span class="t">lv::counter</span>{}};
+<span class="k">void</span> tapped() { ++taps; }
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(taps, <span class="s">&quot;{} taps&quot;</span>)}),
+  <span class="t">lv::button</span>({.on_clicked = &amp;tapped}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Tap&quot;</span>}))
+);
+
+<span class="k">constinit</span> <span class="t">lv::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
+
+<span class="k">int</span> main() {
+  <span class="t">lv::application</span> app;
+  <span class="t">lv::display</span> display{app, frame};
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
+  ++taps;
+  <span class="k">return</span> taps.get().value == <span class="n">1</span> ? <span class="n">0</span> : <span class="n">2</span>;
+}
+</code></pre>
+</figure>
+<h2 id="what-a-restriction-forbids">What a restriction forbids</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What needs it in CppReflectUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allow.allocation</code></td>
+<td><code>lv::spawn</code> (a task's frame),
+<code>lv::ui_scheduler::post</code>, <code>lv::encode_png</code> and
+<code>lv::write_png</code>, <code>lv::mcp::server</code></td>
+</tr>
+<tr>
+<td><code>allow.threads</code></td>
+<td><code>lv::ui_scheduler</code></td>
+</tr>
+<tr>
+<td><code>allow.files</code></td>
+<td><code>lv::write_png</code>, <code>lv::write_new_png</code>,
+<code>lv::mcp::server::serve</code></td>
+</tr>
+<tr>
+<td><code>allow.floating_point</code></td>
+<td><code>lv::runtime</code>, which reads the numbers of a document as
+<code>double</code></td>
+</tr>
+<tr>
+<td><code>allow.shadowed_tokens</code></td>
+<td><code>lv::tokens_over</code>, when a token of the project's file has
+the path of a token in a file it refers to: the project's token wins (<a
+href="tokens.html#name-the-tokens-of-another-file">Design tokens</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A restriction changes no code: a test compiles one file with none of
+them and with all five, and compares the objects.</p>
+<p>The message names what needs the feature and the key that forbids
+it:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: lv::ui_scheduler needs threads, and this project does not
+allow them (allow.threads in cppreflectui.json).
+</code></pre>
+</figure>
+<p>"Allocation" means the system heap: <code>new</code>,
+<code>malloc</code>, a standard container that grows. LVGL's own fixed
+pool is not the system heap, so widgets, styles and bindings still work.
+A task's frame comes from that pool, but in a number the compiler does
+not know. So a program without allocation runs no task, until tasks get
+a fixed region of memory of their own.</p>
+<p>A compile error covers CppReflectUI's own functions. It cannot see
+the program's own <code>malloc</code>, <code>std::thread</code> or
+<code>fopen</code>: the compiler has no hook into the program's code.
+<code>allow.files</code> does not cover LVGL's own file drivers yet;
+they join the file with LVGL's options.</p>
+<h2 id="limits-with-units">Limits with units</h2>
+<p>A limit is a value and a unit, as in design token files:
+<code>{"value": 4096, "unit": "px"}</code>. A unit that is none of the
+limit's is a compile error that lists its units. A number of bytes takes
+<code>B</code>, <code>KiB</code> or <code>MiB</code>, and a fraction
+only if it gives whole bytes: half a KiB is 512 B.</p>
+<h2 id="mistakes-in-the-file">Mistakes in the file</h2>
+<p>A misspelled key, a wrong type and a wrong unit stop the build with
+the file's name and what is valid:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: cppreflectui.json: unknown key &#x27;thread&#x27; in allow. Did you mean
+&#x27;threads&#x27;? The keys of allow: allocation, threads, files, floating_point, shadowed_tokens.
+</code></pre>
+</figure>
+<h2 id="one-file-for-the-whole-program">One file for the whole
+program</h2>
+<p><code>cppreflectui_settings</code> compiles every C++ file of the
+program, and of each library of the project that the program links and
+that uses CppReflectUI, with the settings file. So no file can read
+other settings. A library that is part of two programs with different
+files is an error when CMake runs.</p>
+<p>A library built elsewhere with another file is found before the link:
+each object names its settings file by a hash, and a step before the
+link fails for a hash that is not the program's. Where that step does
+not run, the hash stays an undefined symbol, and the link fails.</p>
+<h2 id="without-cmake-or-without-a-file">Without CMake, or without a
+file</h2>
+<p>A build without CMake, or a CMake build that names no file, gets the
+defaults. It changes a setting with a specialization of
+<code>lv::cfg</code>, in a header that every file includes right after
+<code>&lt;lv/lv.hpp&gt;</code>:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="t">lv::config</span> <span class="t">lv::cfg</span>&lt;<span class="t">lv::override</span>&gt;{.rules = {.raw_style_values = true}};
+</code></pre>
+</figure>
+<p>A project uses the file or this specialization, not both. With a
+file, the header that CMake writes defines the specialization itself, so
+a second one is a compile error that names the file.</p>
+<h2 id="setting-it-up-with-an-agent">Setting it up with an agent</h2>
+<p>The plugin of this repository has a skill, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/settings/SKILL.md">skills/settings</a>, in which an
+agent asks what the program runs on and what the project forbids. It
+proposes a whole file from the presets, and the developer adjusts
+it.</p>
+
+    <p class="doc-source"><a href="settings.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/settings.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Quick start: CppReflectUI</title>
+<meta name="description" content="A speedometer for a 320 x 240 screen, in one short file. It shows the three ideas of CppReflectUI: a screen is a tree, a value is typed, and widgets follow a value.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="quick-start.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html" aria-current="page">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="quick-start">Quick start</h1>
+<p>A speedometer for a 320 x 240 screen, in one short file. It shows the
+three ideas of CppReflectUI: a screen is a tree, a value is typed, and
+widgets follow a value.</p>
+<p><img src="media/quick-start.png"
+alt="The finished screen: a title, a dial at half its range with &quot;120 km/h&quot; inside it, and a Reset button" /></p>
+<p>You need no display and no board. The program draws into memory and
+writes a PNG file.</p>
+<h2 id="the-program">The program</h2>
+<p>This is all of <code>main.cpp</code>, in three parts.</p>
+<p><strong>A value.</strong> <code>lv::state</code> holds a value that
+widgets follow. The speed has a unit, so <code>speed = 3 * m</code> does
+not compile.</p>
+<figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> speed{<span class="n">0</span> * km / h};
+
+<span class="k">void</span> reset() { speed = <span class="n">0</span> * km / h; }
+</code></pre>
+</figure>
+<p><strong>A screen.</strong> It is a tree, written as one constant.
+Each widget takes its properties in braces, then its children.
+<code>lv::bind(speed)</code> ties a property to the value.</p>
+<figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::label</span>({.text = <span class="s">&quot;Speed&quot;</span>}),
+  <span class="t">lv::arc</span>(
+    {
+      .range = {<span class="n">0</span>, <span class="n">240</span>},
+      .size  = {<span class="n">120</span> * px, <span class="n">120</span> * px},
+      .value = <span class="t">lv::bind</span>(speed),
+    },
+    <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="t">lv::bind</span>(speed)})
+  ),
+  <span class="t">lv::button</span>({.on_clicked = &amp;reset}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Reset&quot;</span>}))
+);
+</code></pre>
+</figure>
+<p><strong>A main.</strong> Two objects start LVGL and give it a
+display. The display takes a theme: Signal, which comes with
+CppReflectUI. <code>lv::mount</code> creates the widgets.</p>
+<figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
+
+<span class="k">int</span> main() {
+  <span class="t">lv::application</span> app;  <span class="c">// LVGL starts; it stops when app goes out of scope</span>
+  <span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark</span>};  <span class="c">// no panel; Signal is the look</span>
+
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());  <span class="c">// creates the widgets, and owns them</span>
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
+
+  speed = <span class="n">120</span> * km / h;  <span class="c">// the dial and the text follow</span>
+  <span class="k">return</span> <span class="t">lv::write_png</span>(display.screen(), <span class="s">&quot;quick_start.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
+}
+</code></pre>
+</figure>
+<p>Above them go the includes and two <code>using</code> lines for the
+units. <code>&lt;lv/all.hpp&gt;</code> is the whole library; a program
+that wants a shorter build includes <code>&lt;lv/lv.hpp&gt;</code> and
+the headers of what it uses (<a href="which-header.html">Which
+header</a>):</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/all.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;lv/png.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;lv/signal.hpp&gt;</span>
+
+<span class="k">#include</span> <span class="s">&lt;mp-units/systems/si.h&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">mp_units::si::unit_symbols</span>;
+</code></pre>
+</figure>
+<p>The whole file is <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/quick_start/main.cpp">examples/quick_start/main.cpp</a>.</p>
+<h2 id="build-and-run">Build and run</h2>
+<p>You need GCC 16.2 or newer, CMake 3.30 and Ninja. There are three
+ways to get them.</p>
+<ul>
+<li><strong>The template.</strong> <a
+href="https://github.com/CppReflectUI/CppReflectUI-template">cppreflectui-template</a>
+on GitHub holds this program, set up for a dev container and for CI. Use
+it as a template and open it in a dev container.</li>
+<li><strong>The image.</strong>
+<code>ghcr.io/cppreflectui/cppreflectui-toolchain:16</code> has GCC
+16.2, CMake, Ninja, ccache and git, for amd64 and arm64:
+<code>docker run --rm -it -v "$PWD":/w -w /w ghcr.io/cppreflectui/cppreflectui-toolchain:16 bash</code>.</li>
+<li><strong>macOS.</strong>
+<code>brew install gcc cmake ninja</code>.</li>
+</ul>
+<p>Do not put CppReflectUI's headers into a precompiled header, which
+CMake's <code>target_precompile_headers</code> does. With GCC 16.2 a
+precompiled header silently drops the precondition checks of templates
+(<a href="https://gcc.gnu.org/bugzilla/show_bug.cgi?id=128909">GCC bug
+128909</a>).</p>
+<p>Put this <code>CMakeLists.txt</code> next to
+<code>main.cpp</code>:</p>
+<figure class="code"><figcaption><span>examples/quick_start/CMakeLists.txt</span><span>CMake</span></figcaption>
+<pre tabindex="0"><code>cmake_minimum_required(VERSION 3.30)
+project(quick_start LANGUAGES C CXX)
+
+include(FetchContent)
+set(CPPREFLECTUI_UNITS ON)  <span class="c"># CppReflectUI brings mp-units, for values with a unit</span>
+FetchContent_Declare(cppreflectui GIT_REPOSITORY https://github.com/CppReflectUI/CppReflectUI GIT_TAG main)
+FetchContent_MakeAvailable(cppreflectui)
+
+add_executable(quick_start main.cpp)
+target_link_libraries(quick_start PRIVATE cppreflectui::cppreflectui)
+</code></pre>
+</figure>
+<p><code>CPPREFLECTUI_UNITS</code> makes CppReflectUI fetch <a
+href="https://github.com/mpusz/mp-units">mp-units</a>, the library
+behind <code>120 * km / h</code>. Pin a commit of CppReflectUI instead
+of <code>main</code> for a product.</p>
+<p>Then:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>cmake -B build -G Ninja -DCMAKE_C_COMPILER=gcc-16 -DCMAKE_CXX_COMPILER=g++-16
+cmake --build build
+cd build &amp;&amp; ./quick_start
+</code></pre>
+</figure>
+<p>In the container, leave the two <code>-D</code> options out. The
+first build takes a minute or two, because it compiles LVGL. Then open
+<code>quick_start.png</code>.</p>
+<h2 id="what-you-just-used">What you just used</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>In the program</th>
+<th>It gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The tree</td>
+<td><code>constexpr auto ui = lv::column({...}, children...)</code></td>
+<td>The compiler reads the screen. A wrong property or a missing unit
+stops the build.</td>
+</tr>
+<tr>
+<td>Typed values</td>
+<td><code>120 * km / h</code>, <code>320 * px</code></td>
+<td>A length is not a speed, and a number is not a length.</td>
+</tr>
+<tr>
+<td>State and binding</td>
+<td><code>lv::state</code>, <code>lv::bind(speed)</code></td>
+<td>Change the value; the dial and the text follow.</td>
+</tr>
+<tr>
+<td>Names, not C</td>
+<td><code>.align = "center"</code></td>
+<td>An LVGL value is its name in quotes. A wrong name lists the right
+ones.</td>
+</tr>
+<tr>
+<td>A theme</td>
+<td><code>lv::signal::dark</code></td>
+<td>One look for every widget. The screen has no style in it.</td>
+</tr>
+<tr>
+<td>Objects own things</td>
+<td><code>lv::application</code>, <code>lv::display</code>,
+<code>root</code></td>
+<td>Nothing to shut down or delete by hand.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="try-a-mistake">Try a mistake</h2>
+<p>Give the title a width without a unit:
+<code>lv::label({.text = "Speed", .width = 120})</code>. The build stops
+and says what the property takes:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a width or x
+(120 * lv::px, 50 * lv::pct or lv::size_content, not a vertical length). You gave int.
+</code></pre>
+</figure>
+<h2 id="if-you-come-from-another-framework">If you come from another
+framework</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You know</th>
+<th>In CppReflectUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A QML or Slint document</td>
+<td>The <code>constexpr</code> tree. It is C++: no second language, no
+code generator</td>
+</tr>
+<tr>
+<td>A property binding</td>
+<td><code>lv::bind(state)</code></td>
+</tr>
+<tr>
+<td>A signal handler or callback</td>
+<td><code>.on_clicked = &amp;reset</code>, or a coroutine that waits for
+the event</td>
+</tr>
+<tr>
+<td><code>QApplication</code> and <code>exec()</code></td>
+<td><code>lv::application</code> and <code>run()</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-next">Where next</h2>
+<ul>
+<li><a href="themes.html">Themes</a> shows Signal's other form, and how to
+make a theme of your own.</li>
+<li>The <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/README.md">README</a> shows the main features in
+short, and links the page of each.</li>
+<li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/README.md">examples</a> holds LVGL's own
+examples, rewritten with CppReflectUI.</li>
+<li><a href="from-qt.html">Coming from Qt Quick</a>, <a
+href="from-slint.html">Slint</a> and <a
+href="from-touchgfx.html">TouchGFX</a> give the steps of a port and the
+decisions you must make.</li>
+<li><a href="port-slint-printer.html">Port walkthrough: the Slint printer
+panel</a> shows a whole application ported, with its pictures and
+code.</li>
+<li><a href="port-lvgl-examples.html">Port LVGL's own examples</a> shows
+how a port is compared with the C original, pixel for pixel.</li>
+</ul>
+
+    <p class="doc-source"><a href="quick-start.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/quick-start.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

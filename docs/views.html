@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Views and ids: CppReflectUI</title>
+<meta name="description" content="A view is a typed handle to one widget: it reads and changes the widget, and never deletes it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="views.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html" aria-current="page">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="views-and-ids">Views and ids</h1>
+<p>A view is a typed handle to one widget: it reads and changes the
+widget, and never deletes it.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>A node with <code>.id = "message"</code> is reached through the
+mounted tree, and changed with <code>set</code>:</p>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">auto</span> shown = <span class="t">lv::mount</span>&lt;toast&gt;(display.screen());  <span class="c">// built in this variable; it never moves</span>
+  <span class="k">if</span> (!shown.has_value()) <span class="k">return</span> shown.error() == <span class="t">lv::mount_error::out_of_memory</span> ? <span class="n">2</span> : <span class="n">3</span>;
+  shown-&gt;get&lt;<span class="s">&quot;message&quot;</span>&gt;().set({.text = <span class="s">&quot;Saved at 12:00&quot;</span>});
+</code></pre>
+</figure>
+<p><code>shown-&gt;get&lt;"message"&gt;()</code> is an
+<code>lv::view&lt;"label"&gt;</code>. Its <code>set</code> takes the
+label's properties, written in place as in a tree.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>A view is one pointer to an LVGL widget, typed by the widget's kind.
+Copying it copies the pointer, and dropping it leaves the widget
+alone.</p>
+<p><code>get&lt;"id"&gt;()</code> finds the id when the program is
+compiled, and returns the view of that widget's kind. No search runs
+while the program runs.</p>
+<p><code>set({...})</code> calls the widget's setters for the properties
+given, in the same order as a tree does. A style in it is a named style,
+a look, or one made with <code>lv::style({...})</code>: <code>set</code>
+holds it by reference, so that its argument stays small on the
+stack.</p>
+<p><code>set({...})</code> decides while the program runs which
+properties it was given, so it links every setter of the widget: about
+15 KB on a microcontroller (<a href="targets.html">Targets</a>). Where
+code size counts, name the properties instead.
+<code>set&lt;"value", "range"&gt;(60, {0, 240})</code> takes the same
+typed values as <code>set({...})</code>, applies them in the same order,
+and links only the setters it names; a name the widget does not have is
+a compile error that names the nearest, and so is a name given twice.
+<code>set&lt;"value"&gt;(60)</code> sets one property through LVGL's own
+setter, with LVGL's arguments.</p>
+<p>Only <code>lv::mount</code> and <code>lv::owned&lt;T&gt;</code> own
+widgets. <code>lv::weak&lt;T&gt;</code> empties itself when LVGL deletes
+the widget.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<h3 id="reach-a-widget-of-a-tree-that-lives-in-a-global">Reach a widget
+of a tree that lives in a global</h3>
+<p>A tree in a <code>constinit</code> global is mounted once the display
+exists. Its widgets are reached as in a variable:</p>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">if</span> (!home_page.mount(display.screen())) <span class="k">return</span> <span class="n">1</span>;
+  home_page-&gt;get&lt;<span class="s">&quot;title&quot;</span>&gt;().set({.text = <span class="s">&quot;Ready&quot;</span>});
+</code></pre>
+</figure>
+<h3 id="keep-a-widget-made-while-the-program-runs">Keep a widget made
+while the program runs</h3>
+<p><code>lv::owned&lt;lv::view&lt;"label"&gt;&gt;</code> owns a widget
+that no tree holds, and deletes it when the owner goes. It is safe when
+the parent deletes the widget first. <code>lv::weak&lt;V&gt;</code>
+points at a widget without owning it, and becomes empty when LVGL
+deletes it.</p>
+<h3 id="reach-what-has-no-typed-form">Reach what has no typed form</h3>
+<p><code>view.set&lt;"name"&gt;(...)</code> and
+<code>view.get&lt;"name"&gt;()</code> reach any <code>lv_*_set_*</code>
+and <code>lv_*_get_*</code> function of the widget by its name. A name
+the widget does not have stops the build and lists the names it has.</p>
+<p>One thing is typed there. A getter of an angle returns an
+<code>lv::angle</code> or an <code>lv::decidegrees</code>, so
+<code>image.get&lt;"rotation"&gt;() == 90 * deg</code> holds whatever
+LVGL's number is (<a href="values.html">Values and units</a>).</p>
+<p><code>raw()</code> gives the widget's C pointer: the one door to
+LVGL's C API.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>An id the tree does not have lists the ids it has:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: lv: the tree has no id &#x27;titel&#x27;. Its ids: title.
+</code></pre>
+</figure>
+<p>A style written in place in <code>set</code> says how to write
+it:</p>
+<figure class="code"><figcaption><span>tests/fail/set_inline_style.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+
+<span class="c">// set() holds a style by reference, so a style written in place is made with lv::style({...}).</span>
+<span class="k">void</span> f(<span class="t">lv::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; box) { box.set({.style = {.radius = <span class="t">lv::raw</span>(<span class="n">2</span> * px)}}); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: use of deleted function &#x27;Self lv::view&lt;W&gt;::set(this Self, lv::detail::lazy_props&lt;W, D&gt;&amp;&amp;, None ...) [...]&#x27;: lv: a style in set() is made with lv::style({...}): view.set({.style = lv::style({.radius = ...})}).
+</code></pre>
+</figure>
+<p>These stop the build too, each with a test of its own in
+<code>tests/fail/</code>:</p>
+<ul>
+<li>a name that the widget has no setter for, in
+<code>set&lt;"name"&gt;</code> (<code>unknown_property</code>);</li>
+<li>a set of properties prepared in a variable, where <code>set</code>
+takes them in place (<code>set_named_props</code>,
+<code>set_constexpr_props</code>);</li>
+<li>an <code>lv::owned</code> or an <code>lv::weak</code> of something
+that is no view (<code>owned_not_a_view</code>,
+<code>weak_not_a_view</code>).</li>
+</ul>
+<h2 id="what-it-costs">What it costs</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Cost</th>
+<th>What we know</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processor time</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>A view is one pointer. An <code>lv::weak</code> adds a handler on
+its widget, which LVGL keeps on its heap.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/lv/owned.hpp">owned.hpp</a>,
+from the code</td>
+</tr>
+<tr>
+<td>ROM</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>One <code>set</code> stays within a budget of 4 KB of stack on a
+Cortex-M4, checked every night.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/stack_budget.py">stack_budget.py</a>,
+the budget</td>
+</tr>
+<tr>
+<td>Compile time</td>
+<td>An id costs nothing measurable: ten labels took 55.8 G instructions,
+with and without an id each.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>,
+measured 2026-11-19</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a href="rules.html#checked-9"><code>checked-9</code></a>: Reach a
+widget of a mounted tree by its id,
+<code>root-&gt;get&lt;"title"&gt;()</code>; never keep a pointer to it
+or search for it at run time.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>A view is valid while its widget lives. Keep an
+<code>lv::weak</code> where the widget may go first.</li>
+<li>The widgets that <code>lv::for_each</code> repeats have no id, so
+they are not reached by <code>get</code>.</li>
+<li>A widget of a row of <code>lv::each</code> is reached through
+<code>lv::row_view</code> (<a href="lists.html">Lists</a>).</li>
+</ul>
+<p>What is planned is on the <a
+href="https://cppreflectui.github.io/status.html">status page</a>.</p>
+<h2 id="names">Names</h2>
+<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::view</code>,
+<code>lv::owned</code>, <code>lv::weak</code> and
+<code>lv::mounted</code>, as <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
+lists them. The getters and setters each widget has are in the reference
+data: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json">lvgl-v9.6.0.json</a>.</p>
+
+    <p class="doc-source"><a href="views.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/views.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

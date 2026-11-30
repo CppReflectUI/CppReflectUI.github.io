@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>State and bindings: CppReflectUI</title>
+<meta name="description" content="A state holds a typed value of the application, and every widget, computed value and effect that follows it changes with it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="state.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html" aria-current="page">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="state-and-bindings">State and bindings</h1>
+<p>A state holds a typed value of the application, and every widget,
+computed value and effect that follows it changes with it.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<p><img src="media/state.png"
+alt="A coffee order on a dark screen: lungo in a dropdown, 4 cups between a minus and a plus button, a slider, &quot;18 g&quot;, &quot;72 g in all&quot; and &quot;Not enough beans&quot;" /></p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p><code>lv::state</code> holds a value. <code>lv::bind</code> makes a
+property follow it: here the text of a label, through a format.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> cups{<span class="t">lv::counter</span>{<span class="n">2</span>}};  <span class="c">// a value that widgets follow</span>
+
+<span class="k">constexpr</span> <span class="k">auto</span> cups_text =
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(cups, <span class="s">&quot;{} cups&quot;</span>)});  <span class="c">// shows it, and follows it</span>
+</code></pre>
+</figure>
+<p>Once the label is mounted, a new value is all the program writes. The
+label then shows "4 cups", and all else that follows <code>cups</code>
+changes with it.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  cups = <span class="t">lv::counter</span>{<span class="n">4</span>};  <span class="c">// the count, the total, the warning and the grinder follow</span>
+</code></pre>
+</figure>
+<h2 id="how-it-works">How it works</h2>
+<p>A state keeps its value and a list of what follows it: bound widgets,
+computed values and effects. The state itself takes no heap.</p>
+<p>A new value tells each follower in turn. A value equal to the one the
+state has tells nobody, except a pointer, which cannot be compared.</p>
+<p>A bound property is set when its widget is built, then after each
+change. Its follower is a small node on LVGL's heap, which goes with the
+widget.</p>
+<p>An arc, a slider, a roller and a dropdown also write the user's
+change back into the state.</p>
+<p>A state is usually a <code>constinit</code> global. It then holds its
+first value before <code>main</code> runs, and outlives every widget
+that follows it.</p>
+<p>A state cannot be copied or moved, because its followers point at it.
+Like everything of LVGL, it is touched from the UI thread only.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<h3 id="hold-a-value-that-says-what-it-is">Hold a value that says what
+it is</h3>
+<p>A state holds a quantity with its unit, an <code>lv::counter</code>,
+a struct with one member, an enum, a bool, a color or a pointer. A plain
+integer does not say what it counts, so it is refused.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>enum class drink { espresso, lungo, americano };  <span class="c">// a choice: an enum</span>
+<span class="k">struct</span> strength {                                 <span class="c">// a value with a name: a struct of one member</span>
+  <span class="k">int</span> value;
+};
+
+<span class="k">constinit</span> <span class="t">lv::state</span> chosen{drink::lungo};
+<span class="k">constinit</span> <span class="t">lv::state</span> bold{strength{<span class="n">3</span>}};
+<span class="k">constinit</span> <span class="t">lv::state</span> beans{<span class="n">60</span> * g};  <span class="c">// a measure: a quantity with its unit</span>
+</code></pre>
+</figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The value is</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A measure</td>
+<td>an mp-units quantity with an integer number:
+<code>60 * g</code></td>
+</tr>
+<tr>
+<td>A count</td>
+<td><code>lv::counter{2}</code></td>
+</tr>
+<tr>
+<td>An index, an id, a setting</td>
+<td>a struct with one integer, bool or enum member</td>
+</tr>
+<tr>
+<td>A choice</td>
+<td>an enum</td>
+</tr>
+<tr>
+<td>A switch</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td>A text</td>
+<td><code>const char*</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A text binding without a format shows a quantity with its unit, such
+as "60 g". A count or a named value shows its number.</p>
+<h3 id="make-widgets-follow-it">Make widgets follow it</h3>
+<p><code>lv::bind(state)</code> is the value of a property. A text
+property also takes a format, <code>lv::bind(state, "{} cups")</code>,
+with one <code>{}</code> for the number.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::dropdown</span>({
+    .options  = <span class="t">lv::options_of</span>&lt;drink&gt;,
+    .selected = <span class="t">lv::bind</span>(chosen),
+    .width    = <span class="n">140</span> * px,
+  }),
+  stepper&lt;cups&gt;(cups_text),
+  <span class="t">lv::slider</span>({
+    .range = {<span class="n">1</span>, <span class="n">5</span>},
+    .value = <span class="t">lv::bind</span>(bold),
+    .width = <span class="n">200</span> * px,
+  }),                                                    <span class="c">// follows, and writes back</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
+  <span class="t">lv::label</span>({.hidden = <span class="t">lv::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
+);
+</code></pre>
+</figure>
+<p>The dropdown lists the enumerators of <code>drink</code> and follows
+<code>chosen</code> both ways. The slider follows <code>bold</code> and
+writes the user's choice into it.</p>
+<h3 id="change-it">Change it</h3>
+<p>A state takes <code>=</code>, <code>++</code>, <code>--</code>,
+<code>+=</code> and <code>-=</code>, as its value does.
+<code>update(f)</code> sets the result of a function of the current
+value, and <code>get()</code> reads it.</p>
+<p>A handler that only changes a state is a lambda in the tree, as in
+the part below. A lambda in a constant tree captures nothing, so it
+names the state.</p>
+<h3 id="make-a-value-from-states">Make a value from states</h3>
+<p><code>lv::computed</code> is a value made by a function from states
+and from other computed values. It is bound like a state, and stores
+nothing of its own.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">using</span> grams = decltype(beans.get());
+
+<span class="k">constexpr</span> <span class="k">auto</span> least_dose = <span class="n">12</span> * g;  <span class="c">// the dose of the mildest cup</span>
+<span class="k">constexpr</span> <span class="k">auto</span> dose_step  = <span class="n">2</span> * g;   <span class="c">// what one step of strength adds</span>
+
+<span class="c">// Values made from states, and from each other. They store nothing; binding one makes it follow.</span>
+<span class="k">constinit</span> <span class="t">lv::computed</span> dose{[](strength s) { <span class="k">return</span> least_dose + s.value * dose_step; }, bold};
+<span class="k">constinit</span> <span class="t">lv::computed</span> needed{[](<span class="t">lv::counter</span> c, grams d) { <span class="k">return</span> c.value * d; }, cups, dose};
+<span class="k">constinit</span> <span class="t">lv::computed</span> enough{[](grams n, grams b) { <span class="k">return</span> n &lt;= b; }, needed, beans};
+</code></pre>
+</figure>
+<p>The function takes the values of the dependencies in their order. Its
+result follows the rules of a state, so it cannot be a plain integer
+either.</p>
+<p><code>get()</code> calls the function each time. A computed that is
+bound follows its dependencies, and tells its own followers only when
+its result changes.</p>
+<p>A computed can depend only on objects defined before it, so a cycle
+cannot be written.</p>
+<h3 id="act-when-a-value-changes">Act when a value changes</h3>
+<p><code>lv::effect</code> runs a function after each change of its
+dependencies. It is for what lies outside the screen: a device, a file,
+a log.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>grams grinder_dose{};  <span class="c">// what the grinder is set to: outside the screen</span>
+
+<span class="c">// An action that follows a value: it runs at start() and after every change of `needed`.</span>
+<span class="k">constinit</span> <span class="t">lv::effect</span> grinder{[](grams n) { grinder_dose = n; }, needed};
+</code></pre>
+</figure>
+<p>An effect does nothing until <code>start()</code>, which runs it at
+once. <code>reset()</code> stops it.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  grinder.start();  <span class="c">// runs now, and after every change of `needed`</span>
+</code></pre>
+</figure>
+<p>A value for the screen is a computed, not an effect that writes a
+second state: the computed cannot get out of step.</p>
+<h3 id="give-a-part-its-state">Give a part its state</h3>
+<p>A part is a function that returns a piece of tree. It takes its state
+as a template argument, so that the lambdas of its buttons can name
+it.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A count between two buttons. The part names its state as a template argument: a handler in a</span>
+<span class="c">// constant tree captures nothing, so each lambda names the state itself.</span>
+<span class="k">template</span> &lt;<span class="k">auto</span>&amp; Count&gt;
+  requires <span class="t">lv::dependency</span>&lt;<span class="t">std::remove_cvref_t</span>&lt;decltype(Count)&gt;&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> stepper(<span class="t">lv::tree_node</span> <span class="k">auto</span> shown) {
+  <span class="k">return</span> <span class="t">lv::row</span>(
+    {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}},
+    <span class="t">lv::button</span>({.on_clicked = [] { --Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>})),
+    shown,
+    <span class="t">lv::button</span>({.on_clicked = [] { ++Count; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>}))
+  );
+}
+</code></pre>
+</figure>
+<p>The tree above calls it as
+<code>stepper&lt;cups&gt;(cups_text)</code>. <a
+href="concepts.html">Concepts for parts</a> says more about the concepts a
+part takes.</p>
+<h3 id="decide-where-a-state-lives">Decide where a state lives</h3>
+<p>A state that one screen uses lives in the file of that screen, next
+to its tree. A state that several screens read lives in a header of its
+own, as an <code>inline constinit</code> global.</p>
+<p>What does not follow a state: a value read with <code>get()</code>
+and kept in a variable. It is a copy of the value at that moment.</p>
+<h3 id="share-it-with-c-code">Share it with C code</h3>
+<p>A state keeps its own list of followers, so following it needs no
+LVGL subject and no observer.</p>
+<p><code>speed.raw()</code> gives an <code>lv_subject_t</code>, made on
+its first use, that C code can share. A value C code writes reaches the
+widgets, and a value set from C++ reaches C observers.</p>
+<p>The followers of CppReflectUI are told first, then the C observers,
+whatever the order in which they were added. <code>raw()</code> of an
+<code>lv::computed</code> makes its subject on first use too.</p>
+<p>Some properties keep LVGL's own bind function, and with it a subject
+and an observer. One kind is a setter that takes an animation flag
+beside its value: the value of a bar or a slider, the selected row of a
+roller. LVGL animates those after the first draw, and its public API
+does not say when that is. The other is <code>checked</code>.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>A state of a plain integer is refused, and the message says what to
+write instead:</p>
+<figure class="code"><figcaption><span>tests/fail/state_plain_int.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="t">lv::state</span>&lt;<span class="k">int</span>&gt; speed;
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: a state of a plain integer does not say what the number is. If it is a measure, give it a unit with mp-units: `lv::state speed{0 * km / h};`. If it counts things, use lv::counter: `lv::state clicks{lv::counter{}};`. For anything else, name it: `struct tab_index { int value; };`. To allow plain integers, set rules.raw_integer_state in the settings.
+</code></pre>
+</figure>
+<p>A computed changes when it is bound, so it cannot be
+<code>constexpr</code>:</p>
+<figure class="code"><figcaption><span>tests/fail/computed_constexpr.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="k">constinit</span> <span class="t">lv::state</span>&lt;<span class="k">bool</span>&gt; on{false};
+<span class="c">// A computed is `constinit`, like a state.</span>
+<span class="k">constexpr</span> <span class="t">lv::computed</span> off{[](<span class="k">bool</span> b) { <span class="k">return</span> !b; }, on};
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: lv: an lv::computed cannot be a constexpr variable: binding it writes to it. Write `constinit lv::computed`, as for a state.
+</code></pre>
+</figure>
+<p>The function of a computed takes the values in the order of the
+dependencies:</p>
+<figure class="code"><figcaption><span>tests/fail/computed_wrong_arguments.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="k">constinit</span> <span class="t">lv::state</span> clicks{<span class="t">lv::counter</span>{}};
+<span class="k">constinit</span> <span class="t">lv::state</span>&lt;<span class="k">bool</span>&gt; on{false};
+<span class="c">// The function takes the values in the order of the dependencies: counter, then bool.</span>
+<span class="k">constinit</span> <span class="t">lv::computed</span> both{[](<span class="k">bool</span> b, <span class="k">const</span> <span class="k">char</span>* c) { <span class="k">return</span> b &amp;&amp; c != nullptr; }, clicks, on};
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: the function of an lv::computed takes the values of its dependencies, in their order: (lv::counter, bool). Take each by value or by const reference. It is called as const: a `mutable` lambda does not fit.
+</code></pre>
+</figure>
+<p>These mistakes stop the build too, each with a test of its own in
+<code>tests/fail/</code>:</p>
+<ul>
+<li>a state of a type it cannot hold, such as <code>double</code>
+(<code>state_bad_type</code>);</li>
+<li>a property bound to a state of a type it cannot take
+(<code>bind_wrong_type</code>, <code>bind_computed_wrong_type</code>),
+or one that takes several values (<code>bind_two_values</code>);</li>
+<li>a format on a property that is not a text
+(<code>bind_format_not_text</code>), or a format without exactly one
+<code>{}</code> (<code>bind_printf_format</code>);</li>
+<li>a computed that returns a plain integer
+(<code>computed_plain_int</code>), or a type no state holds
+(<code>computed_bad_result</code>);</li>
+<li>a dependency that is no state, or a temporary
+(<code>computed_not_a_state</code>, <code>computed_temporary</code>,
+<code>effect_not_a_state</code>);</li>
+<li>an effect whose function takes other values
+(<code>effect_wrong_arguments</code>).</li>
+</ul>
+<h2 id="what-it-costs">What it costs</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Cost</th>
+<th>What we know</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processor time</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>A state is its value and the head of its list of followers, in the
+global itself. A bound widget adds a node on LVGL's heap, freed with the
+widget; a computed and an effect keep their nodes inside
+themselves.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/lv/props.hpp">props.hpp</a>
+and <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/lv/computed.hpp">computed.hpp</a>,
+from the code</td>
+</tr>
+<tr>
+<td>ROM</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Compile time</td>
+<td>A binding costs almost nothing once a file has the widget: ten
+labels took 55.8 G instructions, and 56.0 G with each bound to a
+state.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>,
+measured 2026-11-19</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a
+href="rules.html#no-boilerplate-2"><code>no-boilerplate-2</code></a>: Make
+a property follow a state with <code>lv::bind</code>, instead of a
+handler that copies the value into the widget.</li>
+<li><a
+href="rules.html#no-boilerplate-3"><code>no-boilerplate-3</code></a>:
+Write a handler that only changes a state as a lambda in the tree:
+<code>.on_clicked = [] { ++cups; }</code>.</li>
+<li><a href="rules.html#checked-1"><code>checked-1</code></a>: Give every
+value a type that says what it is: a quantity, an
+<code>lv::counter</code>, or a struct of one member.</li>
+<li><a href="rules.html#expressive-2"><code>expressive-2</code></a>: Name
+a value made from states as an <code>lv::computed</code>, and bind it
+like a state: <code>.hidden = lv::bind(enough)</code>.</li>
+<li><a href="rules.html#extendable-3"><code>extendable-3</code></a>: Give
+a part its state as a template argument,
+<code>stepper&lt;cups&gt;(...)</code>, so that its handlers can name the
+state.</li>
+<li><a href="rules.html#fast-run-1"><code>fast-run-1</code></a>: Keep
+states, lists and mounted trees in <code>constinit</code> globals or in
+variables: CppReflectUI takes no heap for them.</li>
+<li><a href="rules.html#fast-run-10"><code>fast-run-10</code></a>: Make a
+property follow a state through <code>lv::bind</code>; never poll a
+value in a timer or a loop to set the property.</li>
+<li><a href="rules.html#fast-run-11"><code>fast-run-11</code></a>: Change
+only what changed: set or bind the one property, and never mount a tree
+again to show a new value.</li>
+<li><a href="rules.html#fast-build-5"><code>fast-build-5</code></a>: Bind,
+name and style nodes freely: after its first use in a file, a binding,
+an id or a property costs little to compile.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>A quantity in a state has an integer number:
+<code>0 * km / h</code>, not <code>0.0 * km / h</code>.</li>
+<li>A style property, a position and a size do not follow a state; a
+<code>set</code> at run time changes them.</li>
+<li>A text binding shows one value. A text made of two values is not a
+binding.</li>
+<li>A format shows the number of a quantity without its unit, so the
+format writes the unit: <code>"{} g in all"</code>.</li>
+<li>Two changes are two changes: between <code>a = x;</code> and
+<code>b = y;</code>, a computed of both sees the new <code>a</code> and
+the old <code>b</code>.</li>
+<li>A state is changed from the UI thread only.</li>
+</ul>
+<p>What is planned for state is on the <a
+href="https://cppreflectui.github.io/status.html">status page</a>.</p>
+<h2 id="names">Names</h2>
+<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::state</code>,
+<code>lv::bind</code>, <code>lv::computed</code>,
+<code>lv::effect</code>, <code>lv::dependency</code>,
+<code>lv::state_value</code> and <code>lv::counter</code>, as <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
+lists them. Which properties a widget has, and what each takes, is in
+the reference data: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json">lvgl-v9.6.0.json</a>.</p>
+
+    <p class="doc-source"><a href="state.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/state.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

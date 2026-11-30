@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>A pointer: CppReflectUI</title>
+<meta name="description" content="A mouse or a touch panel is an lv::pointer, an object of the program tied to a display, as the display is tied to the application. It is in its own header: #include &lt;lv/pointer.hpp&gt;.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="input.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html" aria-current="page">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="a-pointer">A pointer</h1>
+<p>A mouse or a touch panel is an <code>lv::pointer</code>, an object of
+the program tied to a display, as the display is tied to the
+application. It is in its own header:
+<code>#include &lt;lv/pointer.hpp&gt;</code>.</p>
+<h2 id="fed-by-the-platform">Fed by the platform</h2>
+<p>The platform tells the pointer what happened, in order:
+<code>press(at)</code>, <code>move(to)</code> and
+<code>release()</code>, or <code>feed(at, lv::pressed)</code> and
+<code>feed(at, lv::released)</code>. A position is an
+<code>lv::point</code> in pixels of the display. A platform object can
+feed it instead: <code>lv::pointer mouse{display, window}</code> gives
+the window a handle, <code>lv::pointer_feed</code>, that it calls with
+each event of its mouse.</p>
+<figure class="code"><figcaption><span>examples/window/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> main() {
+  <span class="t">lv::application</span> app{<span class="t">lv::host</span>};
+  platform::sdl_window window{app, <span class="s">&quot;CppReflectUI&quot;</span>, frame};
+  <span class="k">if</span> (!window) <span class="k">return</span> <span class="n">1</span>;
+  <span class="t">lv::display</span> display{app, frame, window};  <span class="c">// LVGL draws into the frame; the window shows it</span>
+  <span class="t">lv::pointer</span> mouse{display, window};       <span class="c">// the window&#x27;s mouse feeds it</span>
+
+  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;app::ui&gt;(display.screen());
+  <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">2</span>;
+  app::start(root);  <span class="c">// the application&#x27;s task, on the mounted tree</span>
+  <span class="k">return</span> app.run();  <span class="c">// until the window is closed</span>
+}
+</code></pre>
+</figure>
+<p>The samples wait in a queue inside the object, 16 by default, so
+CppReflectUI allocates nothing for them. LVGL reads its input every 33
+ms and sees the state at that moment; without the queue a press and a
+release between two reads would be lost. LVGL takes the whole queue in
+one read, and a sample makes it read at the next step, without waiting
+for the period.</p>
+<p><code>lv::pointer&lt;4&gt; mouse{display}</code> makes the queue
+smaller. When it is full, a move is merged into the newest sample, every
+press and release is kept, and a sample that does not fit makes
+<code>feed</code> return false. Feed the pointer from the code that
+steps the application, not from an interrupt.</p>
+<h2 id="the-applications-loop">The application's loop</h2>
+<p><code>app.run()</code> is the program's loop, as <code>exec()</code>
+is in other toolkits: it ends when the window is closed. A platform
+object joins the loop with a member <code>lv::in_loop</code>, which
+joins in the constructor and leaves in the destructor, and allocates
+nothing. Each step first polls every source that joined, in the order
+they joined: the window reads its events and feeds its pointer. Between
+two steps the first source that can wait
+(<code>wait(lv::duration)</code>) waits until the next step is due or an
+event comes; without one, the application's <code>idle</code> function
+does. A source is any class with <code>poll()</code>, the concept
+<code>lv::loop_source</code>, so a touch controller, a keypad or a
+socket joins in the same way.</p>
+<p>Use <code>run()</code> when CppReflectUI owns the loop, and
+<code>step()</code> when something else does, such as a browser page
+that calls in once a frame, a test that steps time by hand, or a task of
+an RTOS. <code>step()</code> polls the sources too, so the application's
+code is the same either way. The browser example steps.</p>
+<h2 id="closing-hiding-and-showing-the-window">Closing, hiding and
+showing the window</h2>
+<p>A close request of the window ends <code>run()</code>. The program
+can take it instead: <code>window.on_close(&amp;decide)</code>, where
+<code>decide()</code> returns <code>platform::close::quit</code>,
+<code>platform::close::ignore</code> or
+<code>platform::close::hide</code>.</p>
+<p><code>window.hide()</code> and <code>window.show()</code> keep the
+display, its mounted trees and their state, and <code>run()</code> goes
+on while the window is hidden. A hidden window gets no input, and its
+display draws nothing: <code>display.visible()</code> is false. When it
+is shown, the display draws its whole screen once. A task tied to a tree
+goes on while the window is hidden, because the tree still exists; it
+ends when the tree is unmounted.</p>
+<p>The display carries the visible state, whatever hides it. The
+platform writes it, <code>display.set_visible(false)</code>, when its
+window is hidden or minimised, and <code>true</code> when it is shown or
+restored. <code>display.hide()</code> and <code>display.show()</code>
+ask the panel to hide or show itself when it can, as the window can; a
+panel that cannot, such as a function, only changes the display's state,
+so a display without a window stops drawing too.
+<code>lv::display_of(widget)</code> is the display a widget is on.</p>
+<h2 id="asked-by-lvgl">Asked by LVGL</h2>
+<p>A touch panel that is polled gives the pointer a function, which LVGL
+calls at each read:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">lv::pointer_sample</span> read_panel() { <span class="k">return</span> panel_touched() ? <span class="t">lv::pointer_sample</span>{panel_at(), <span class="t">lv::pressed</span>} : <span class="t">lv::pointer_sample</span>{}; }
+<span class="t">lv::pointer</span> panel{display, &amp;read_panel};
+</code></pre>
+</figure>
+<p>A lambda without captures works as well. A lambda that captures is a
+compile error, as is feeding a polled pointer: it has no queue.</p>
+<h2 id="one-application-three-platforms">One application, three
+platforms</h2>
+<p>The applications of <code>examples/wasm</code>
+(<code>counter/app.hpp</code>, <code>bounce/app.hpp</code>) know no
+platform: a tree, states, handlers and a task, and what a platform
+needs: <code>app::width</code>, <code>app::height</code>, the tree
+<code>app::ui</code> and <code>app::start(root)</code>, which starts its
+task on the mounted tree. The platform mounts the tree and checks the
+result. Each platform gives them an <code>lv::display</code> and an
+<code>lv::pointer</code>:</p>
+<ul>
+<li>The browser page: <code>examples/wasm/platform.cpp</code> feeds the
+pointer with each event of the page as it comes, a press, a move or a
+release; a press and a release within one frame both wait in the queue
+for the next step.</li>
+<li>The desktop window: <code>examples/window/main.cpp</code>, shown
+above, through <code>examples/platform/sdl_window.hpp</code>, a window
+that shows the frame and a mouse that feeds the pointer. It is the one
+file that names SDL.</li>
+<li>A test: <code>tests/window_app.cpp</code> gives the counter a frame
+and a pointer fed from a script, and checks the clicks and the
+slider.</li>
+</ul>
+<p>LVGL's own SDL driver is not used, and no platform calls LVGL's input
+functions.</p>
+<h2 id="the-rules">The rules</h2>
+<ul>
+<li>Declare the pointer after its display, and the display after its
+window: each ends before what it uses. A source of the loop is declared
+after the application; a temporary application is a compile error, and a
+source that outlives its application leaves the loop when the
+application ends.</li>
+<li>A pointer costs LVGL about 500 bytes of its heap on a 64-bit host:
+the device and its read timer.</li>
+<li>A test feeds the pointer and steps the application: a click is two
+samples and one step, with no wait.</li>
+</ul>
+
+    <p class="doc-source"><a href="input.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/input.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

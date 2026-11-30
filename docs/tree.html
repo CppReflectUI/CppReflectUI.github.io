@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The tree and its widgets: CppReflectUI</title>
+<meta name="description" content="A screen is one constant: a tree of widgets that the compiler checks and lv::mount builds.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="tree.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html" aria-current="page">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="the-tree-and-its-widgets">The tree and its widgets</h1>
+<p>A screen is one constant: a tree of widgets that the compiler checks
+and <code>lv::mount</code> builds.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>This is the screen of the <a href="quick-start.html">quick
+start</a>:</p>
+<figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::label</span>({.text = <span class="s">&quot;Speed&quot;</span>}),
+  <span class="t">lv::arc</span>(
+    {
+      .range = {<span class="n">0</span>, <span class="n">240</span>},
+      .size  = {<span class="n">120</span> * px, <span class="n">120</span> * px},
+      .value = <span class="t">lv::bind</span>(speed),
+    },
+    <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="t">lv::bind</span>(speed)})
+  ),
+  <span class="t">lv::button</span>({.on_clicked = &amp;reset}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Reset&quot;</span>}))
+);
+</code></pre>
+</figure>
+<p>Each widget takes its properties in braces first, then its children
+as further arguments. The label inside the arc follows
+<code>speed</code>, and the button's handler <code>reset</code> sets
+it.</p>
+<h2 id="how-it-works">How it works</h2>
+<p><code>lv::props&lt;"arc"&gt;</code> is a struct that C++26 reflection
+builds from LVGL's own C API. It has one member for each
+<code>lv_arc_set_*</code> and <code>lv_obj_set_*</code> function, and
+one for each event, such as <code>on_clicked</code>. Nothing is written
+by hand, and nothing is generated offline.</p>
+<p>A tree is a <code>constexpr</code> value.
+<code>lv::mount&lt;ui&gt;(parent)</code> reads it at compile time,
+builds the widgets and returns the object that owns them. An optimized
+build holds only the LVGL calls for the properties that are set.</p>
+<p>The members of a props struct come in four groups: the id, the
+properties, the styles, the handlers. Each group is in alphabetical
+order, so a list reads <code>.id</code>, <code>.range</code>,
+<code>.value</code>, <code>.style</code>, <code>.on_clicked</code>. C++
+wants designated initializers in the order of the members, so a list is
+written in that order.</p>
+<p>A node calls its setters in the same order, except where LVGL needs
+another. A button matrix's map runs first, and a text area's cursor
+position last; one table in the library says which, and why.</p>
+<p><a href="mounting.html">Where a tree lives</a> says where the mounted
+object can be.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<h3 id="nest-widgets-and-name-the-pieces">Nest widgets, and name the
+pieces</h3>
+<p>A screen lists named pieces: a constant for a widget, or a function
+that returns a piece of tree. Here <code>cups_text</code> is a constant,
+and <code>stepper&lt;cups&gt;</code> a part that takes it.</p>
+<figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::dropdown</span>({
+    .options  = <span class="t">lv::options_of</span>&lt;drink&gt;,
+    .selected = <span class="t">lv::bind</span>(chosen),
+    .width    = <span class="n">140</span> * px,
+  }),
+  stepper&lt;cups&gt;(cups_text),
+  <span class="t">lv::slider</span>({
+    .range = {<span class="n">1</span>, <span class="n">5</span>},
+    .value = <span class="t">lv::bind</span>(bold),
+    .width = <span class="n">200</span> * px,
+  }),                                                    <span class="c">// follows, and writes back</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
+  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
+  <span class="t">lv::label</span>({.hidden = <span class="t">lv::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
+);
+</code></pre>
+</figure>
+<p>Keep each piece small, at most about three levels deep, and let the
+screen list them.</p>
+<h3 id="reach-a-widget-that-has-no-short-name">Reach a widget that has
+no short name</h3>
+<p><code>lv::widget&lt;"buttonmatrix"&gt;({...})</code> reaches any
+widget of LVGL by its name. <code>lv::place&lt;ui&gt;(screen)</code>
+builds a tree that keeps nothing at run time, and leaves its widgets to
+the screen.</p>
+<figure class="code"><figcaption><span>examples/lvgl/widgets/buttonmatrix_map.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&quot;widgets.hpp&quot;</span>
+
+<span class="k">namespace</span> {
+
+<span class="k">using</span> <span class="k">namespace</span> widgets;
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+
+<span class="c">// A 3 by 3 keypad: the &quot;\n&quot; entries end a row, and the last entry is null.</span>
+<span class="c">// The widget keeps a pointer to the map, not a copy.</span>
+<span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* <span class="k">const</span> keypad[] = {
+  <span class="s">&quot;1&quot;</span>, <span class="s">&quot;2&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;\n&quot;</span>, <span class="s">&quot;4&quot;</span>, <span class="s">&quot;5&quot;</span>, <span class="s">&quot;6&quot;</span>, <span class="s">&quot;\n&quot;</span>, <span class="s">&quot;7&quot;</span>, <span class="s">&quot;8&quot;</span>, <span class="s">&quot;9&quot;</span>, nullptr
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::widget</span>&lt;<span class="s">&quot;buttonmatrix&quot;</span>&gt;({
+  .align = <span class="s">&quot;center&quot;</span>,
+  .map   = keypad,
+  .size  = {<span class="n">90</span> * pct, <span class="n">200</span> * px},
+});
+
+}  <span class="c">// namespace</span>
+
+<span class="k">void</span> widgets::buttonmatrix_map(<span class="t">lv::obj</span> screen) { <span class="t">lv::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<h3 id="lay-the-tree-out">Lay the tree out</h3>
+<p><code>python3 tools/format_ui.py &lt;files&gt;</code> runs
+clang-format with the repository's <code>.clang-format</code>, then a
+pass that changes white space only. A property list that ends with a
+comma gets one property per line; one without it stays on one line while
+it fits.</p>
+<h3 id="put-the-properties-in-order">Put the properties in order</h3>
+<p><code>python3 tools/order_properties.py &lt;files&gt;</code> moves
+the properties of existing code into the order of the props. It skips a
+list with a comment between its properties, and says so.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>A property out of order is named:</p>
+<figure class="code"><figcaption><span>tests/fail/props_wrong_order.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="c">// The id comes first: a property before it is out of order, and GCC says so.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::label</span>({.text = <span class="s">&quot;x&quot;</span>, .id = <span class="s">&quot;title&quot;</span>});  <span class="c">// order on purpose</span>
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>tests/fail/props_wrong_order.cpp:3:30: error: designator order for field &#x27;lv::detail::props_of&lt;lv::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;::type::id&#x27; does not match declaration order in &#x27;lv::detail::lazy_props&lt;lv::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;&#x27; {aka &#x27;const lv::detail::props_of&lt;lv::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;::type&#x27;}
+</code></pre>
+</figure>
+<p>A wrong value says what the property takes and what you gave:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a width or x (120 * lv::px, 50 * lv::pct or lv::size_content, not a vertical length). You gave int.
+</code></pre>
+</figure>
+<p>A misspelled name of an LVGL value lists the right ones:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: lv: align has no value &#x27;centre&#x27;. Its values: default, top_left, top_mid, top_right, bottom_left, bottom_mid, bottom_right, left_mid, right_mid, center, out_top_left, out_top_mid, out_top_right, out_bottom_left, out_bottom_mid, out_bottom_right, out_left_top, out_left_mid, out_left_bottom, out_right_top, out_right_mid, out_right_bottom.
+</code></pre>
+</figure>
+<p>A widget that does not exist stops the build too
+(<code>unknown_widget</code>), and so does an id the tree does not have
+(<code>unknown_id</code>).</p>
+<p>A misspelled property is not named. GCC 16.2 says
+<code>no match for call to '(const lv::detail::factory&lt;...&gt;) (&lt;brace-enclosed initializer list&gt;)'</code>
+and points at the line. The <a href="editor-support.html">editor stubs</a>
+mark the name itself.</p>
+<h2 id="what-it-costs">What it costs</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Cost</th>
+<th>What we know</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processor time</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>A tree is a constant. At run time CppReflectUI keeps only what the
+mounted object holds, which the compiler sizes.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/mounted_storage.cpp">mounted_storage.cpp</a>,
+from the test</td>
+</tr>
+<tr>
+<td>ROM</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>not measured yet</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>Compile time</td>
+<td>A widget kind costs a file about 5.6 G instructions the first time
+it appears, and each further node about 0.2 G.</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>,
+measured 2026-11-19</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a
+href="rules.html#no-boilerplate-1"><code>no-boilerplate-1</code></a>:
+Write a screen as one constant tree,
+<code>constexpr auto ui = lv::column[...]</code>, and mount it; never
+create its widgets one by one.</li>
+<li><a href="rules.html#checked-2"><code>checked-2</code></a>: Write an
+LVGL enumerator as its name in quotes, <code>.align = "center"</code>; a
+misspelled name stops the build and lists the right ones.</li>
+<li><a href="rules.html#expressive-6"><code>expressive-6</code></a>: Build
+a screen from named pieces: small constants, each at most about three
+levels deep, that the screen lists.</li>
+<li><a href="rules.html#expressive-7"><code>expressive-7</code></a>: Write
+a tree in the call form and let clang-format lay it out: the children as
+arguments, two spaces, and a trailing comma after a property list when
+it should have one property per line.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>A node sets each property once. A setter that LVGL calls several
+times, such as one for a table's cells, has one value per node.</li>
+<li>A child that LVGL makes with an <code>add_</code> function, such as
+a tab or a chart series, has no node yet.</li>
+<li>A tree has one root; <code>lv::place</code> puts several trees on
+one screen.</li>
+</ul>
+<p>What is planned for the tree is on the <a
+href="https://cppreflectui.github.io/status.html">status page</a>.</p>
+<h2 id="names">Names</h2>
+<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::group</code>,
+<code>lv::column</code>, <code>lv::row</code>, <code>lv::widget</code>,
+<code>lv::props</code>, <code>lv::mount</code> and
+<code>lv::place</code>, as <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
+lists them. Which properties a widget has, and what each takes, is in
+the reference data: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json">lvgl-v9.6.0.json</a>.</p>
+
+    <p class="doc-source"><a href="tree.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/tree.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

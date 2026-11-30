@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Images: CppReflectUI</title>
+<meta name="description" content="The compiler decodes a PNG file and stores its pixels in read-only memory, in the form the display draws fastest. The device needs no decoder and no heap.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="images.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html" aria-current="page">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="images">Images</h1>
+<p>The compiler decodes a PNG file and stores its pixels in read-only
+memory, in the form the display draws fastest. The device needs no
+decoder and no heap.</p>
+<p>A picture decoded by the compiler is in
+<code>#include &lt;lv/image.hpp&gt;</code>, and one decoded on the
+device in <code>#include &lt;lv/encoded_image.hpp&gt;</code> (see <a
+href="which-header.html">Which header</a>).</p>
+<p><img src="media/images.png"
+alt="A sun with rays on a blue sky gradient, and a line of text below" /></p>
+<h2 id="embed-a-file-and-name-its-picture">Embed a file and name its
+picture</h2>
+<figure class="code"><figcaption><span>examples/images/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> unsigned <span class="k">char</span> sky_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;sky.png&quot;</span>
+};
+<span class="k">constexpr</span> unsigned <span class="k">char</span> sun_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;sun.png&quot;</span>
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> sky =
+  <span class="t">lv::image_file</span>&lt;sky_png&gt;;  <span class="c">// every pixel opaque: stored as the display&#x27;s own pixels</span>
+<span class="k">constexpr</span> <span class="k">auto</span> sun =
+  <span class="t">lv::image_file</span>&lt;sun_png&gt;;  <span class="c">// see-through around the sun: stored with an alpha plane</span>
+</code></pre>
+</figure>
+<p><code>lv::image_file</code> is what an image widget takes as its
+<code>.src</code>:</p>
+<figure class="code"><figcaption><span>examples/images/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::box</span>(
+  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sky}),
+  <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sun}),
+  <span class="t">lv::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
+);
+</code></pre>
+</figure>
+<h2 id="how-a-picture-is-stored">How a picture is stored</h2>
+<p>The compiler looks at the picture and at the display's colour depth,
+and chooses:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The picture</th>
+<th>16-bit display</th>
+<th>32-bit display</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every pixel opaque</td>
+<td>RGB565: two bytes for each pixel</td>
+<td>XRGB8888: four bytes</td>
+</tr>
+<tr>
+<td>Some pixels see-through</td>
+<td>RGB565 and a byte of alpha: three bytes</td>
+<td>ARGB8888: four bytes</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>An opaque picture in the display's own format is drawn by copying
+rows.</li>
+<li>Nothing is compressed. LVGL's compressed forms need the whole
+picture on the heap to draw it.</li>
+</ul>
+<h2 id="a-mask-that-a-style-tints">A mask that a style tints</h2>
+<p>A shape that is drawn in one colour, such as steam or a shadow, needs
+no colour in its pixels. <code>lv::mask_file</code> stores one byte for
+each pixel, and the style <code>image_recolor</code> paints it:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">constexpr</span> unsigned <span class="k">char</span> steam_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;steam.png&quot;</span>
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> steam = <span class="t">lv::mask_file</span>&lt;steam_png&gt;;
+</code></pre>
+</figure>
+<ul>
+<li>A mask is in <code>#include &lt;lv/image.hpp&gt;</code> and is the
+<code>.src</code> of an <code>lv::image</code>, like
+<code>lv::image_file</code>.</li>
+<li>The byte of a pixel is its alpha when the file has a see-through
+pixel. Otherwise it is the grey value of the pixel, so a white shape on
+black works as it is.</li>
+<li>The grey value is <code>(77 red + 150 green + 29 blue) / 256</code>,
+the weights of Rec. 601.</li>
+<li>The form is A8 at 8 bits for each pixel, on a display of any colour
+depth. A picture of 200 x 200 pixels is 40 KB in flash.</li>
+<li>A mask is always decoded by the compiler.
+<code>lv::encoded_image</code> has none, because LVGL's decoders make
+coloured pixels.</li>
+<li>The colour comes from a token: <code>.image_recolor</code> with
+<code>.image_recolor_opa</code> of 255.</li>
+</ul>
+<h2 id="what-a-picture-costs">What a picture costs</h2>
+<p>Measured once on one machine, as the work of the compiler:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Picture</th>
+<th>Compile time</th>
+<th>In flash, 16-bit display</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32 x 32, see-through</td>
+<td>about 0.1 s</td>
+<td>3 KB</td>
+</tr>
+<tr>
+<td>128 x 128, see-through</td>
+<td>about 1.4 s</td>
+<td>48 KB</td>
+</tr>
+<tr>
+<td>128 x 128, opaque</td>
+<td>about 1.3 s</td>
+<td>32 KB</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-size-limit">The size limit</h2>
+<p>By default a picture is at most 16384 pixels (128 x 128), because a
+large one makes the build slow. A whole 320 x 240 screen costs seven to
+fourteen seconds. A larger file stops the build:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: lv: this picture is 200 x 100 pixels, and the compiler decodes at most 16384 (a large
+picture makes the build slow). To allow it, raise limits.compile_time_image in the settings.
+</code></pre>
+</figure>
+<p>The limit is a project setting, in the <a href="settings.html">settings
+file</a>:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;limits&quot;: {&quot;compile_time_image&quot;: {&quot;value&quot;: 76800, &quot;unit&quot;: &quot;px&quot;}}}
+</code></pre>
+</figure>
+<h2 id="pictures-of-a-program-in-several-files">Pictures of a program in
+several files</h2>
+<p><code>lv::image_file&lt;sky_png&gt;</code> decodes the picture in the
+file that writes it. A program of many files that shows the same picture
+in each decodes it in each, and holds its pixels once for each. Decode
+each picture once, in a file of its own, and name it everywhere
+else:</p>
+<figure class="code"><figcaption><span>examples/images_split/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::box</span>(
+  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">lv::image_of</span>&lt;<span class="s">&quot;sky&quot;</span>&gt;}),
+  <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">lv::image_of</span>&lt;<span class="s">&quot;sun&quot;</span>&gt;}),
+  <span class="t">lv::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
+);
+</code></pre>
+</figure>
+<p><code>lv::image_of&lt;"sky"&gt;</code> is the picture that one file
+of the program defines under that name. A file that names a picture
+holds only its address, which is a constant whatever the picture holds,
+so it decodes nothing.</p>
+<p>The picture is decoded by one file for each picture,
+<code>image_sun.cpp</code> for this one. It embeds the PNG file and
+defines the object from its picture:</p>
+<figure class="code"><figcaption><span>examples/images_split/image_sun.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/image.hpp&gt;</span>
+
+<span class="k">namespace</span> {
+
+<span class="k">constexpr</span> unsigned <span class="k">char</span> sun_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;sun.png&quot;</span>
+};
+
+}  <span class="c">// namespace</span>
+
+<span class="k">template</span> &lt;&gt;
+<span class="k">const</span> <span class="t">lv::decoded_image</span> <span class="t">lv::image_object</span>&lt;<span class="s">&quot;sun&quot;</span>&gt; = *<span class="t">lv::image_file</span>&lt;sun_png&gt;;
+</code></pre>
+</figure>
+<ul>
+<li>The object is the description of the picture
+(<code>lv::decoded_image</code>); its pixels stay in the file that
+decodes it. A mask is defined the same way, from
+<code>*lv::mask_file&lt;steam_png&gt;</code>.</li>
+<li>Define a picture before you name it in the same file, never after: a
+file that names a picture and defines it later stops with
+"specialization after instantiation".</li>
+<li>No token names a picture, so a name is not checked where it is
+written. A picture that is named and has no defining file stops the
+build, before the link, with the name of the file to add:
+<code>main.cpp:12: the picture 'sky' has no file that defines it. Add image_sky.cpp with ...</code>.
+<code>CPPREFLECTUI_CHECK_IMAGES=OFF</code> turns the check off. A
+library that defines pictures for its users lists their names in the
+property <code>CPPREFLECTUI_IMAGES</code> of its target.</li>
+<li>Both forms live together. Switch to the split form when a second
+file shows a picture that the first decodes.</li>
+<li>The picture of the example is the one of the example above, pixel
+for pixel.</li>
+</ul>
+<h2 id="a-picture-kept-as-its-file">A picture kept as its file</h2>
+<p>A photo, or a picture too large for the compiler, can stay a file.
+<code>lv::encoded_image</code> keeps the bytes of a PNG or JPEG as they
+are, and LVGL's decoder draws them on the device:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">constexpr</span> unsigned <span class="k">char</span> photo_jpg[] = {
+<span class="k">#embed</span> <span class="s">&quot;photo.jpg&quot;</span>
+};
+
+<span class="t">lv::image</span>({.src = <span class="t">lv::encoded_image</span>&lt;photo_jpg&gt;})
+</code></pre>
+</figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>lv::image_file</code></th>
+<th><code>lv::encoded_image</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In flash</td>
+<td>The pixels</td>
+<td>The file, which is much smaller</td>
+</tr>
+<tr>
+<td>On the device</td>
+<td>Nothing</td>
+<td>The decoder's code, and heap while the picture is drawn</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>PNG</td>
+<td>PNG, baseline JPEG</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>Compile time for each picture</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The decoders are off by default. Turn them on before CppReflectUI is
+added: <code>set(CPPREFLECTUI_PNG ON)</code>,
+<code>set(CPPREFLECTUI_JPEG ON)</code>.</li>
+<li>LVGL decodes a PNG into four bytes for each pixel on its heap, and a
+JPEG in small blocks.</li>
+<li>Without LVGL's image cache, a picture is decoded again each time it
+is drawn.</li>
+<li>A progressive JPEG is refused with a message: LVGL's decoder reads
+baseline files only.</li>
+</ul>
+<h2 id="rules-and-limits">Rules and limits</h2>
+<ul>
+<li>The file is a PNG with 8 bits for each channel: grey, RGB or a
+palette, with or without alpha. Interlaced and 16-bit files are refused
+with a message.</li>
+<li>A grey or RGB file that names one colour as see-through is stored
+with alpha.</li>
+<li>Where LVGL is built to want rows of a multiple of some bytes, opaque
+rows are padded to it.</li>
+<li>A picture is at most 65535 pixels each way, with rows of at most
+65535 bytes: LVGL's own limits.</li>
+<li>The picture keeps its size: see-through borders are not cut
+off.</li>
+<li>Photos and whole-screen backgrounds are better kept as JPEG: see
+<code>lv::encoded_image</code> above.</li>
+</ul>
+
+    <p class="doc-source"><a href="images.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/images.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

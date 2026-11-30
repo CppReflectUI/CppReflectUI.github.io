@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Where a tree lives: CppReflectUI</title>
+<meta name="description" content="lv::mount builds the widgets of a tree and returns an lv::mounted that owns them. The object also holds what the tree&#x27;s nodes keep while the widgets exist. The compiler knows its size, so CppReflectUI allocates nothing for it: the object lives where the program puts it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="mounting.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html" aria-current="page">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="where-a-tree-lives">Where a tree lives</h1>
+<p><code>lv::mount</code> builds the widgets of a tree and returns an
+<code>lv::mounted</code> that owns them. The object also holds what the
+tree's nodes keep while the widgets exist. The compiler knows its size,
+so CppReflectUI allocates nothing for it: the object lives where the
+program puts it.</p>
+<p>An <code>lv::mounted</code> is never copied or moved. LVGL's handler
+on the root widget points at it, and so may what the nodes keep. It is
+built in the variable that receives it, and it carries its own
+failure.</p>
+<h2 id="in-a-variable">In a variable</h2>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">auto</span> shown = <span class="t">lv::mount</span>&lt;toast&gt;(display.screen());  <span class="c">// built in this variable; it never moves</span>
+  <span class="k">if</span> (!shown.has_value()) <span class="k">return</span> shown.error() == <span class="t">lv::mount_error::out_of_memory</span> ? <span class="n">2</span> : <span class="n">3</span>;
+  shown-&gt;get&lt;<span class="s">&quot;message&quot;</span>&gt;().set({.text = <span class="s">&quot;Saved at 12:00&quot;</span>});
+</code></pre>
+</figure>
+<p><code>if (!shown)</code>, or <code>shown.has_value()</code>, tells
+whether LVGL had memory for the widgets, and <code>shown.error()</code>
+says why it had not. <code>shown-&gt;get&lt;"id"&gt;()</code> reaches a
+widget by its id, as with <code>std::expected</code>. When the variable
+goes, the widgets go with it.</p>
+<p><code>set({...})</code> changes properties of a widget at run time,
+written in place as in a tree. A style in it is a named style, a look,
+or a style made with <code>lv::style({...})</code>: <code>set</code>
+holds a style by reference so that its argument stays small on the
+stack, and a style written out inline
+(<code>.style = {.radius = ...}</code>) is a compile error that says so.
+A prepared set of properties is a function that calls <code>set</code>,
+not a variable: a variable given to <code>set</code> is a compile error.
+A <code>set</code> calls the setters in the same order as a tree does,
+so what a tree sets in one order, a <code>set</code> sets in that order
+too.</p>
+<p>What a <code>set</code> costs in stack on a Cortex-M4: 3.5 KB for
+plain properties (<code>set({.value = 60})</code>), the same with a
+named style or a look, since the call holds a reference to it, and about
+6.1 KB with a style written inline as <code>lv::style({...})</code>,
+which is built in the call. The budget of 4 KB that a nightly check
+keeps covers the first two. On a small stack, name the style or use a
+look.</p>
+<p>A mount is also refused with
+<code>lv::mount_error::out_of_memory</code> when LVGL's heap has less
+room in one piece than the longest list of styles a widget can have:
+1008 bytes on a 64-bit target, 504 on a 32-bit one. LVGL v9.6.0 and the
+v10 pin grow a widget's list of styles without checking the allocation
+(lvgl/lvgl#11014), so CppReflectUI makes sure, before each style it
+adds, that the list could grow to its longest. A version of LVGL with
+the fix of lvgl/lvgl#11015 reports the failure itself; CppReflectUI then
+uses LVGL's answer and checks nothing beforehand.</p>
+<p>A function may return <code>lv::mount&lt;ui&gt;(parent)</code>, and a
+struct may hold one as a member initialised from it: the result is built
+in place. A named <code>lv::mounted</code> cannot be returned, and a
+<code>std::vector</code> cannot hold one.</p>
+<h2 id="in-a-global">In a global</h2>
+<p>A global made with <code>constinit</code> holds no widgets until
+<code>mount(parent)</code> runs. Before that,
+<code>home_page.has_value()</code> is false and
+<code>home_page.error()</code> is
+<code>lv::mount_error::not_mounted</code>. Its memory is the global
+itself, sized by the compiler: one mention of the tree, and nothing on
+the heap.</p>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::mounted</span>&lt;home&gt; home_page;  <span class="c">// no widgets yet: mounted once the display exists</span>
+<span class="k">constinit</span> <span class="t">lv::mounted</span>&lt;dialog&gt; asked;    <span class="c">// a window that opens and closes</span>
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">if</span> (!home_page.mount(display.screen())) <span class="k">return</span> <span class="n">1</span>;
+  home_page-&gt;get&lt;<span class="s">&quot;title&quot;</span>&gt;().set({.text = <span class="s">&quot;Ready&quot;</span>});
+</code></pre>
+</figure>
+<p><code>mount(parent)</code> returns a
+<code>std::expected&lt;void, lv::mount_error&gt;</code>. When
+<code>lv::application</code> ends, LVGL deletes the widgets, and the
+global lets go of them.</p>
+<h2 id="a-window-that-opens-and-closes">A window that opens and
+closes</h2>
+<p><code>unmount()</code> deletes the widgets and ends what the nodes
+keep. The global is then not mounted, as before its first
+<code>mount(parent)</code>, and can be mounted again in the same memory.
+CppReflectUI allocates nothing for that: after a second mount, LVGL's
+heap is what it was after the first.</p>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">if</span> (!asked.mount(display.screen())) <span class="k">return</span> <span class="n">4</span>;  <span class="c">// the window opens</span>
+  app.advance(<span class="n">50</span> * ms), app.step();
+  asked.unmount();                               <span class="c">// it closes: its widgets go</span>
+  <span class="k">if</span> (!asked.mount(display.screen())) <span class="k">return</span> <span class="n">5</span>;  <span class="c">// and opens again, in the same memory</span>
+</code></pre>
+</figure>
+<p><code>mount(parent)</code> works whenever the global is not mounted:
+never mounted, after <code>unmount()</code>, after a failed mount, and
+after the parent deleted the widgets. Mounting a global that is mounted
+breaks a precondition, and so does <code>unmount()</code> of one that is
+not.</p>
+<p><code>unmount()</code> is for the life of a root: a window that
+closes, a screen that is torn down. Pages that take turns inside a tree
+are switched with <code>lv::shown</code>, below.</p>
+<h2 id="pages-that-follow-a-state">Pages that follow a state</h2>
+<p>Pages inside a tree follow a state: the tree shows the page of the
+state's value. <code>lv::shown</code> is in its own header,
+<code>#include &lt;lv/shown.hpp&gt;</code>.</p>
+<figure class="code"><figcaption><span>examples/pages/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>enum class page { home, settings, about };
+<span class="k">constinit</span> <span class="t">lv::state</span>&lt;page&gt; current{page::home};
+<span class="k">constinit</span> <span class="t">lv::state</span>&lt;<span class="k">bool</span>&gt; offline{false};
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/pages/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The buttons that choose the page.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">lv::column</span>(
+  {.size = {<span class="n">80</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::home; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Home&quot;</span>})),
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::settings; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Settings&quot;</span>})),
+  <span class="t">lv::button</span>({.on_clicked = [] { current = page::about; }}, <span class="t">lv::label</span>({.text = <span class="s">&quot;About&quot;</span>}))
+);
+
+<span class="c">// The page that follows `current`, and a banner above it while the device is offline.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> pages = <span class="t">lv::shown</span>(
+  current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
+  <span class="t">lv::is</span>&lt;page::home&gt;(home, {.on_shown = &amp;greet, .on_front = &amp;count_visit}),
+  <span class="t">lv::is</span>&lt;page::settings&gt;(settings), <span class="t">lv::is</span>&lt;page::about&gt;(about)
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> content = <span class="t">lv::column</span>(
+  {.size = {<span class="n">240</span> * px, <span class="n">240</span> * px}},
+  <span class="t">lv::group</span>({.size = {<span class="n">240</span> * px, <span class="n">30</span> * px}}, <span class="t">lv::when</span>(offline, offline_banner)),
+  <span class="t">lv::group</span>({.size = {<span class="n">240</span> * px, <span class="n">200</span> * px}}, pages)
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::row</span>({.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, menu, content);
+</code></pre>
+</figure>
+<ul>
+<li><code>lv::shown(current, arms...)</code> shows the tree of the
+current value of a state of an enum or a bool. A page that is not shown
+has no widgets.</li>
+<li><code>lv::when(offline, offline_banner)</code> shows a tree while a
+flag is true, and nothing while it is false.</li>
+<li>Every value has one arm, and the compiler checks it. The arms are
+the patterns of <a href="match.html">lv::match</a>, and
+<code>lv::otherwise()</code> takes the values left.</li>
+<li>With <code>{.enter = slide_in, .leave = slide_out}</code> the pages
+slide, through <code>lv::transition</code>. The new page is built before
+the old one leaves.</li>
+<li>A change to a value that comes before the one shown, in the order
+the enum declares them, goes back: <code>.enter_back</code> and
+<code>.leave_back</code> slide the new page in from the left and the old
+one out to the right. Left out, they are <code>.enter</code> and
+<code>.leave</code>. The direction is the order of the enumerators,
+whatever the distance, so <code>current = page::home;</code> from any
+later page slides back.</li>
+<li>A page that moves in its own way takes <code>.enter</code> and
+<code>.leave</code> in its arm,
+<code>lv::is&lt;page::about&gt;(about, {.enter = from_top, .leave = to_top})</code>:
+they beat the ones of <code>lv::shown</code> whatever the direction, and
+the pages beside it keep theirs. <code>.enter_back</code> and
+<code>.leave_back</code> of an arm are for a page that comes in another
+way when the change goes back; left out they are the arm's
+<code>.enter</code> and <code>.leave</code>.</li>
+<li><code>.on_shown</code> runs each time a page is built.
+<code>.on_front</code> runs each time it comes to the front.</li>
+<li>A switch waits for the start of the display's next refresh, and
+CppReflectUI allocates nothing for it. <code>lv::settle()</code>
+switches at once.</li>
+</ul>
+<p>A page of another file is declared where the tree is,
+<code>extern const lv::page home_page;</code>. Its own file defines it:
+<code>constinit const lv::page home_page = lv::page_of&lt;ui&gt;;</code>.</p>
+<p>Nobody writes a size. The pages of other files take one block of
+LVGL's heap at mount: two slots of the largest page. The <a
+href="port-slint-printer.html">printer walkthrough</a> keeps each page in
+a file of its own.</p>
+<h2 id="a-window-that-shows-one-of-several-trees">A window that shows
+one of several trees</h2>
+<p><code>lv::one_of&lt;saving, failed&gt;</code> is one slot for one of
+several trees, as <code>std::variant</code> holds one of several types.
+It is in its own header: a program that uses a slot writes
+<code>#include &lt;lv/one_of.hpp&gt;</code>, so that other files do not
+pay for it. Its size and alignment are those of the largest
+<code>lv::mounted</code> of its trees, and one tree is alive at a
+time.</p>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::one_of</span>&lt;saving, failed&gt; status;  <span class="c">// a window that shows one of two dialogs</span>
+</code></pre>
+</figure>
+<p><code>status.mount&lt;failed&gt;(parent)</code> ends the tree that is
+there first, then builds <code>failed</code> in the same memory.
+CppReflectUI allocates nothing for it, so switching many times ends at
+the heap it started from. A failed mount leaves the slot empty, with its
+error. A tree that is not one of the slot's is a compile error that
+lists them.</p>
+<figure class="code"><figcaption><span>examples/mounting/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">if</span> (!status.mount&lt;saving&gt;(display.screen())) <span class="k">return</span> <span class="n">6</span>;
+  app.advance(<span class="n">50</span> * ms), app.step();
+  <span class="k">if</span> (!status.mount&lt;failed&gt;(display.screen())) <span class="k">return</span> <span class="n">7</span>;  <span class="c">// saving ends first, in the same memory</span>
+  status.visit(
+    [](<span class="t">lv::held</span>&lt;failed&gt; f) { f-&gt;get&lt;<span class="s">&quot;reason&quot;</span>&gt;().set({.text = <span class="s">&quot;The card is full&quot;</span>}); },
+    [](<span class="k">const</span> <span class="k">auto</span>&amp;) {}
+  );  <span class="c">// saving has nothing to update</span>
+</code></pre>
+</figure>
+<p>The slot carries its failure as <code>lv::mounted</code> does:
+<code>if (!status)</code>, <code>status.has_value()</code>, and
+<code>status.error()</code>, which is
+<code>lv::mount_error::not_mounted</code> while it holds no tree.
+<code>status.holds&lt;failed&gt;()</code> tells which tree is mounted.
+<code>unmount()</code> deletes the widgets, and so does the parent or C
+code: the slot is empty afterwards.</p>
+<p><code>visit</code> takes any number of functions, and the parameter
+type of each is its pattern. <code>lv::held&lt;failed&gt;</code> takes
+that tree, <code>auto</code> every tree that no other arm names, and
+<code>lv::not_mounted</code> the empty slot. Without an arm for the
+empty slot, arms that return nothing are skipped there, and arms that
+return <code>R</code> give <code>std::optional&lt;R&gt;</code>; with it,
+the result is <code>R</code>. A tree that no arm takes, or an arm that
+can never be called, is a compile error that lists the slot's trees.</p>
+<p>The result is the common type of what the arms return, as
+<code>std::visit</code> allows: an arm that returns <code>int</code> and
+one that returns <code>double</code> give <code>double</code>.
+<code>status.visit&lt;R&gt;(arms...)</code> names it instead, as
+<code>std::visit&lt;R&gt;</code> does: every arm's result converts to
+<code>R</code>, such as
+<code>std::variant&lt;int, std::string_view&gt;</code>, and
+<code>visit&lt;void&gt;</code> discards them. An arm whose result does
+not convert is a compile error that names its type and
+<code>R</code>.</p>
+<h3 id="a-handle-not-a-reference">A handle, not a reference</h3>
+<p>An arm gets an <code>lv::held&lt;failed&gt;</code>, a small value
+that never owns: the slot, with the tree in its type. Every use checks
+that the slot holds that tree at that moment.
+<code>f-&gt;get&lt;"reason"&gt;()</code> and <code>*f</code> break a
+precondition once the slot was unmounted or holds another tree.
+<code>if (f)</code> and <code>f.has_value()</code> ask without breaking
+one. So an arm may mount another tree into the same slot: its handle
+then no longer holds, and a use after that is caught, not a dead
+reference. <code>status.get&lt;failed&gt;()</code> gives the same handle
+outside a visit.</p>
+<p>A handle may be copied and kept. It holds again when the same tree is
+mounted again: it answers "does the slot hold <code>failed</code> now?",
+not "is this the mount I saw?". A handle must not outlive its slot: a
+slot is a <code>constinit</code> global, or it outlives its handles.
+Writing <code>lv::mounted&lt;failed&gt;&amp;</code> in an arm is a
+compile error that says to write
+<code>lv::held&lt;failed&gt;</code>.</p>
+<p>A slot is for a root, as <code>unmount()</code> is: a window that
+shows one of several dialogs. Pages that take turns inside a tree are
+switched with <code>lv::shown</code>, which is planned and not built
+yet.</p>
+<h2 id="in-memory-that-is-not-a-variable">In memory that is not a
+variable</h2>
+<p><code>lv::mount_in</code> builds an <code>lv::mounted</code> in
+memory that is not a variable of its own, such as a slice of one region
+reserved at start. <code>lv::storage_size&lt;ui&gt;</code> and
+<code>alignof(lv::mounted&lt;ui&gt;)</code> say how much it needs, and
+<code>std::destroy_at</code> ends it.</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">std::span</span>&lt;<span class="t">std::byte</span>&gt; slice = region.subspan(offset, <span class="t">lv::storage_size</span>&lt;dialog&gt;);  <span class="c">// reserved at start</span>
+<span class="k">auto</span>&amp; in_region = <span class="t">lv::mount_in</span>&lt;dialog&gt;(slice, display.screen());
+</code></pre>
+</figure>
+<h2 id="when-the-parent-goes-first">When the parent goes first</h2>
+<p>The parent may delete the widgets first: its own
+<code>lv::mounted</code>, or C code through <code>raw()</code>. The
+<code>lv::mounted</code> notices, through one handler on the root
+widget. It lets go of what the nodes keep and is not mounted any more:
+<code>!root</code>, and <code>root()</code> is empty. Deleting a single
+widget of a mounted tree through the C API is not supported: a widget of
+a tree goes with its tree.</p>
+<h2 id="giving-the-widgets-away">Giving the widgets away</h2>
+<p><code>detach()</code> and <code>lv::place</code> leave the widgets to
+their parent, as the C API does. They work for a tree whose nodes keep
+nothing at run time. For a tree that keeps something, both are compile
+errors that say so: keep its <code>lv::mounted</code> as long as the
+widgets are shown.</p>
+
+    <p class="doc-source"><a href="mounting.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/mounting.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

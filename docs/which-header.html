@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Which header: CppReflectUI</title>
+<meta name="description" content="&lt;lv/lv.hpp&gt; is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. &lt;lv/all.hpp&gt; includes the core and all of them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="which-header.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI <span>namespace lv</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html" aria-current="page">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="which-header">Which header</h1>
+<p><code>&lt;lv/lv.hpp&gt;</code> is the core of CppReflectUI: the
+application, displays, trees and widgets, views, states, styles, design
+tokens, tasks, animations, options and units. A feature that would cost
+every file compile time has a header of its own.
+<code>&lt;lv/all.hpp&gt;</code> includes the core and all of them.</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="k">#include</span> &lt;lv/lv.hpp&gt;    <span class="c">// the core</span>
+<span class="k">#include</span> &lt;lv/list.hpp&gt;  <span class="c">// and lv::list, because this file shows a list</span>
+</code></pre>
+</figure>
+<p>A file that includes <code>&lt;lv/all.hpp&gt;</code> compiles about 4
+G instructions slower than one that includes
+<code>&lt;lv/lv.hpp&gt;</code>, before it makes a widget. The examples
+include exactly what they use; the quick start and the code on these
+pages include <code>&lt;lv/all.hpp&gt;</code>.</p>
+<h2 id="the-headers-and-their-names">The headers and their names</h2>
+<p>The table is written from what each header declares, read by
+reflection (<code>docs/reference/headers.json</code>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Names</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;lv/encoded_image.hpp&gt;</code></td>
+<td><code>lv::encoded_image</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/font.hpp&gt;</code></td>
+<td><code>lv::ascii_plus</code>, <code>lv::face_file</code>,
+<code>lv::font</code>, <code>lv::latin1</code>,
+<code>lv::latin1_plus</code>, <code>lv::typeface</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/gesture.hpp&gt;</code></td>
+<td><code>lv::hold</code>, <code>lv::swiped</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/image.hpp&gt;</code></td>
+<td><code>lv::decoded_image</code>, <code>lv::image_file</code>,
+<code>lv::image_object</code>, <code>lv::image_of</code>,
+<code>lv::mask_file</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/list.hpp&gt;</code></td>
+<td><code>lv::each</code>, <code>lv::list</code>,
+<code>lv::list_error</code>, <code>lv::row_view</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/look.hpp&gt;</code></td>
+<td><code>lv::design</code>, <code>lv::design_of</code>,
+<code>lv::draw</code>, <code>lv::drawn_font</code>,
+<code>lv::font_object</code>, <code>lv::font_of</code>,
+<code>lv::look</code>, <code>lv::look_of</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/mode_look.hpp&gt;</code></td>
+<td><code>lv::mode_designs</code>, <code>lv::mode_designs_of</code>,
+<code>lv::mode_look</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/one_of.hpp&gt;</code></td>
+<td><code>lv::held</code>, <code>lv::not_mounted</code>,
+<code>lv::one_of</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/pointer.hpp&gt;</code></td>
+<td><code>lv::contact</code>, <code>lv::gesture_limits</code>,
+<code>lv::gesture_settings</code>,
+<code>lv::most_pointer_samples</code>, <code>lv::pointer</code>,
+<code>lv::pointer_feed</code>, <code>lv::pointer_feeder</code>,
+<code>lv::pointer_sample</code>, <code>lv::pressed</code>,
+<code>lv::released</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/repeat.hpp&gt;</code></td>
+<td><code>lv::caption</code>, <code>lv::field</code>,
+<code>lv::for_each</code>, <code>lv::for_each_field</code>,
+<code>lv::like</code>, <code>lv::name_of</code>,
+<code>lv::repeat_part</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/resolver.hpp&gt;</code></td>
+<td><code>lv::resolved_tokens</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/runtime.hpp&gt;</code></td>
+<td><code>lv::load_error</code>, <code>lv::load_failure</code>,
+<code>lv::runtime</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/scaled_font.hpp&gt;</code></td>
+<td><code>lv::scaled_font</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/shown.hpp&gt;</code></td>
+<td><code>lv::page</code>, <code>lv::page_of</code>,
+<code>lv::shown</code>, <code>lv::transition</code>,
+<code>lv::when</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/theme.hpp&gt;</code></td>
+<td><code>lv::theme</code></td>
+</tr>
+<tr>
+<td><code>&lt;lv/list.hpp&gt;</code></td>
+<td><code>lv::bind(&amp;row::field)</code>: a field of a row</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are not in <code>&lt;lv/all.hpp&gt;</code>, because they are a
+platform, a design system or a tool, and each is included by itself:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;lv/signal.hpp&gt;</code>,
+<code>&lt;lv/signal_type.hpp&gt;</code>,
+<code>&lt;lv/signal_fonts.hpp&gt;</code>,
+<code>&lt;lv/signal_lamps.hpp&gt;</code>,
+<code>&lt;lv/signal_motion.hpp&gt;</code></td>
+<td>Signal, the design system of the examples: its themes, its fonts
+(drawn in each file, or linked once from
+<code>cppreflectui::signal_type</code>), its lamp colours, its durations
+and easings</td>
+</tr>
+<tr>
+<td><code>&lt;lv/host.hpp&gt;</code></td>
+<td>The operating system's clock</td>
+</tr>
+<tr>
+<td><code>&lt;lv/ui_scheduler.hpp&gt;</code></td>
+<td>Work posted from other threads</td>
+</tr>
+<tr>
+<td><code>&lt;lv/mcp.hpp&gt;</code></td>
+<td>The agent kit's server</td>
+</tr>
+<tr>
+<td><code>&lt;lv/png.hpp&gt;</code></td>
+<td>A screen written as a PNG file</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="when-a-header-is-missing">When a header is missing</h2>
+<p>For a template or a function of an opt-in header, the compiler names
+the header itself:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: lv::list is in &lt;lv/list.hpp&gt;: add #include &lt;lv/list.hpp&gt;
+</code></pre>
+</figure>
+<p><code>lv::list</code>, <code>lv::each</code>,
+<code>lv::for_each</code>, <code>lv::for_each_field</code>,
+<code>lv::look</code>, <code>lv::image_file</code>,
+<code>lv::encoded_image</code>, <code>lv::runtime</code>,
+<code>lv::one_of</code> and <code>lv::pointer</code> say so on the error
+line. For <code>lv::theme({...})</code> GCC says
+<code>no matching function for call to 'theme(&lt;brace-enclosed initializer list&gt;)'</code>,
+and the note below it quotes the line
+<code>lv::theme is in &lt;lv/theme.hpp&gt;</code>.</p>
+<p>A class that is no template (<code>lv::scaled_font</code>,
+<code>lv::typeface</code>, <code>lv::pointer_feed</code>) cannot be
+declared without its header, so for it the compiler says only that the
+name does not exist. These are the messages, and what to add:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The message</th>
+<th>Add</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GCC: <code>'scaled_font' is not a member of 'lv'</code></td>
+<td>the header of <code>lv::scaled_font</code> in the table above, here
+<code>&lt;lv/scaled_font.hpp&gt;</code></td>
+</tr>
+<tr>
+<td>GCC: <code>'typeface' is not a member of 'lv'</code></td>
+<td><code>&lt;lv/font.hpp&gt;</code></td>
+</tr>
+<tr>
+<td>GCC:
+<code>no matching function for call to 'bind(int track::*, ...)'</code></td>
+<td><code>&lt;lv/list.hpp&gt;</code>: a field of a row</td>
+</tr>
+<tr>
+<td>Clang, in the editor:
+<code>no template named 'list' in namespace 'lv'</code></td>
+<td>the header of the name, from the table</td>
+</tr>
+<tr>
+<td>Clang, in the editor:
+<code>no member named 'theme' in namespace 'lv'</code></td>
+<td>the header of the name, from the table</td>
+</tr>
+</tbody>
+</table></div>
+<p>Any of these messages for a name <code>lv::X</code> means: find
+<code>lv::X</code> in the table and include its header.</p>
+<h2 id="the-build-says-which-header">The build says which header</h2>
+<p>A program that takes CppReflectUI through CMake
+(<code>FetchContent</code>, <code>add_subdirectory</code>) gets a check
+of its includes with no line of its own. Before a target links, every
+file of it that names something of CppReflectUI is read, and a missing
+header stops the build with the line:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>src/parts.hpp:4: lv::list needs #include &lt;lv/list.hpp&gt;
+</code></pre>
+</figure>
+<p>It checks the headers of the program that a file includes with quotes
+too, skips comments and strings, and reads a file again only when it, or
+a header it includes, changes.
+<code>-DCPPREFLECTUI_CHECK_INCLUDES=OFF</code> turns it off;
+<code>cppreflectui_check_includes(target)</code> checks one target when
+it is off. It needs Python 3; without it CMake says so and the build
+goes on.</p>
+<h2 id="the-editor-says-which-header">The editor says which header</h2>
+<p>With <a href="editor-support.html">editor support</a>, the editor marks
+the line with the same text as the compiler:
+<code>lv::list is in &lt;lv/list.hpp&gt;: add #include &lt;lv/list.hpp&gt;</code>.
+clangd reads it from the stubs, so it shows at once.</p>
+<p>For a class that is no template (<code>lv::scaled_font</code>,
+<code>lv::typeface</code>, <code>lv::pointer_feed</code>), clangd offers
+a quick fix at the name instead:
+<code>Include &lt;lv/scaled_font.hpp&gt; for symbol lv::scaled_font</code>.
+It finds the header in its index of CppReflectUI, which it builds in the
+background the first time it opens the project.</p>
+<h2 id="by-hand">By hand</h2>
+<p><code>tools/check_includes.py</code> finds every such name in a list
+of files and says which header it needs:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>python3 tools/check_includes.py src/main.cpp src/parts.hpp
+<span class="c"># src/main.cpp:12: lv::list needs #include &lt;lv/list.hpp&gt;</span>
+</code></pre>
+</figure>
+<p>It reads the headers of the program that the files include with
+quotes, and skips comments and strings. It uses only the Python standard
+library.</p>
+<h2 id="for-an-agent">For an agent</h2>
+<p>The plugin of this repository has a skill, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/write-ui/SKILL.md">skills/write-ui</a>, that sends an
+agent to this page when a name is missing. An agent without the plugin
+reads this page in <code>llms.txt</code>: the message
+<code>main.cpp:12: lv::list needs #include &lt;lv/list.hpp&gt;</code> is
+to be followed as it stands.</p>
+
+    <p class="doc-source"><a href="which-header.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/which-header.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
