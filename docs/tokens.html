@@ -126,7 +126,10 @@
 <h1 id="design-tokens">Design tokens</h1>
 <p>Design tokens come from a Design Tokens Format file that the compiler
 reads, and a style takes them as typed constants.</p>
-<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core;
+<code>&lt;lv/look.hpp&gt;</code> for a look;
+<code>&lt;lv/mode_look.hpp&gt;</code> for a look that follows the mode;
+<code>&lt;lv/resolver.hpp&gt;</code> for a resolver document.</p>
 <h2 id="read-a-token-file">Read a token file</h2>
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">char</span> tokens_json[] = {

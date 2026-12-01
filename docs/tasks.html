@@ -152,7 +152,7 @@ one <a href="animation.html">animation</a>.
 <code>tests/example_bounce.cpp</code> steps the clock and pins the
 motion.</p>
 <h2 id="wait-for-an-event">Wait for an event</h2>
-<figure class="code"><div class="bar"><span>C++26</span></div>
+<figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; count_clicks(<span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; button) {
   <span class="k">for</span> (;;) {  <span class="c">// ends by itself when the button is deleted</span>
     <span class="k">co_await</span> button.next().clicked;
@@ -167,7 +167,7 @@ motion.</p>
 are generated from LVGL's list of events.</p>
 <h2 id="wait-for-the-first-of-several">Wait for the first of
 several</h2>
-<figure class="code"><div class="bar"><span>C++26</span></div>
+<figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="t">lv::task</span>&lt;<span class="k">bool</span>&gt; confirm(<span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; ok, <span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; cancel) {
   <span class="k">co_return</span> <span class="k">co_await</span> <span class="t">lv::first</span>(
     ok.next().clicked.then([] { <span class="k">return</span> true; }),

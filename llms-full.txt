@@ -164,7 +164,7 @@ error: static assertion failed: lv: wrong value for this property. It takes a wi
 #include <lv/list.hpp>  // and lv::list, because this file shows a list
 ```
 
-A file that includes `<lv/all.hpp>` compiles about 4 G instructions slower than one that includes `<lv/lv.hpp>`, before it makes a widget. The examples include exactly what they use; the quick start and the code on these pages include `<lv/all.hpp>`.
+A file that includes `<lv/all.hpp>` compiles about <!-- number: include_all.extra_g_instructions -->4.8<!-- /number --> G instructions slower (measured <!-- number: include_all.date -->2026-12-01<!-- /number -->) than one that includes `<lv/lv.hpp>`, before it makes a widget. The examples include exactly what they use; the quick start and the code on these pages include `<lv/all.hpp>`.
 
 ## The headers and their names
 
@@ -1738,6 +1738,8 @@ An agent does the reading, the writing and the comparing. These stay with a pers
 # Agent kit
 
 An MCP server inside the program that shows the UI, so that an agent can build a screen, change it, read its widget tree and see its picture.
+
+Header: `<lv/mcp.hpp>`, the server and its tools; `<lv/runtime.hpp>` for the documents it loads; `<lv/lv.hpp>`, the core.
 
 The headers are `<lv/mcp.hpp>` for the server, `<lv/runtime.hpp>` for screens from JSON documents, `<lv/dump.hpp>` for the widget tree as JSON and `<lv/png.hpp>` for pictures. None is part of `<lv/all.hpp>`: a host program includes them one by one. They are for a development host, not a microcontroller: the server allocates and uses the C library's files.
 
@@ -3615,6 +3617,8 @@ What is planned is on the [status page](https://cppreflectui.github.io/status.ht
 
 `lv::mount` builds the widgets of a tree and returns an `lv::mounted` that owns them. The object also holds what the tree's nodes keep while the widgets exist. The compiler knows its size, so CppReflectUI allocates nothing for it: the object lives where the program puts it.
 
+Header: `<lv/lv.hpp>`, the core; `<lv/shown.hpp>` for pages that follow a state; `<lv/one_of.hpp>` for a slot.
+
 An `lv::mounted` is never copied or moved. LVGL's handler on the root widget points at it, and so may what the nodes keep. It is built in the variable that receives it, and it carries its own failure.
 
 ## In a variable
@@ -4082,6 +4086,8 @@ What is planned for lists is on the [status page](https://cppreflectui.github.io
 
 `lv::for_each` writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the `lv::for_each`. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.
 
+Header: `<lv/repeat.hpp>`; `<lv/list.hpp>` for the rows of a list.
+
 `lv::for_each` and `lv::for_each_field` are in their own header: `#include <lv/repeat.hpp>` (see [Which header](which-header.md)).
 
 Use it for a set that is fixed when the program is written: the tiles of a home screen, the lines of a detail view, the tubes of a gauge. For rows that change while the program runs, use [lists](lists.md).
@@ -4193,6 +4199,8 @@ For a record that holds a text, write `[]<const auto& T> { ... }`. A C array and
 # Option lists
 
 A dropdown and a roller show a list of options. LVGL takes the list as one text with a line break between the options. CppReflectUI takes the options as a list, and the compiler joins them.
+
+Header: `<lv/lv.hpp>`, the core.
 
 ## A list of texts
 
@@ -4383,6 +4391,7 @@ inline lv::task<> bounce(lv::view<"obj"> box_view) {
 
 ## Wait for an event
 
+<!-- snippet: tests/docs_examples.cpp count_clicks -->
 ```cpp
 lv::task<> count_clicks(lv::view<"button"> button) {
   for (;;) {  // ends by itself when the button is deleted
@@ -4397,6 +4406,7 @@ lv::task<> count_clicks(lv::view<"button"> button) {
 
 ## Wait for the first of several
 
+<!-- snippet: tests/docs_examples.cpp confirm -->
 ```cpp
 lv::task<bool> confirm(lv::view<"button"> ok, lv::view<"button"> cancel) {
   co_return co_await lv::first(
@@ -4469,10 +4479,12 @@ The [task](tasks.md) that calls them is the whole scene: a ball that bounces low
 
 ## What can move
 
+<!-- snippet: tests/docs_examples.cpp open -->
 ```cpp
 lv::task<> open(lv::view<"arc"> arc) {
   co_await lv::animate(arc, {.value = {0, 100}}, 300 * ms);
   bool finished = co_await lv::animate(arc, {.width = {80 * px, 120 * px}}, 200 * ms);
+  if (!finished) co_return;  // the arc was deleted
 }
 ```
 
@@ -4484,6 +4496,7 @@ Both ends have the property's type. `.width = {0, 100}` is a compile error, and 
 
 The plain call moves the local style values of the main part too: every style property that takes one number, each with its own type. `lv::animatable<"label">` lists them after the widget's own.
 
+<!-- snippet: tests/docs_examples.cpp appear -->
 ```cpp
 lv::task<> appear(lv::view<"label"> label) {
   co_await lv::animate(label, {.opa = {0 * pct, 100 * pct}}, 220 * ms, lv::ease::out_quad);
@@ -4493,6 +4506,7 @@ lv::task<> appear(lv::view<"label"> label) {
 
 `lv::in<"part", "state">(view)` names the part and the state whose local style value the animation moves, as `lv::on` names them for a style. One name is a part or a state (`lv::in<"indicator">`, `lv::in<"pressed">`); two are the part and then the state. Behind `lv::in` the struct is `lv::animatable_style<>`: every style property that takes one number is a member, `width` and `height` included.
 
+<!-- snippet: tests/docs_examples.cpp press -->
 ```cpp
 lv::task<> press(lv::view<"arc"> arc) {
   co_await lv::animate(lv::in<"indicator">(arc), {.arc_width = {2 * px, 8 * px}}, 120 * ms);
@@ -4529,7 +4543,7 @@ Cancelling the task, or losing in `lv::first`, deletes the animation.
 
 Design tokens come from a Design Tokens Format file that the compiler reads, and a style takes them as typed constants.
 
-Header: `<lv/lv.hpp>`, the core.
+Header: `<lv/lv.hpp>`, the core; `<lv/look.hpp>` for a look; `<lv/mode_look.hpp>` for a look that follows the mode; `<lv/resolver.hpp>` for a resolver document.
 
 ## Read a token file
 
@@ -4679,6 +4693,8 @@ A style for one part in one state, `lv::on("knob", "pressed", {...})`, is one mo
 # Themes
 
 A theme gives every widget of a kind its look, so a screen needs no styles of its own. Signal comes with CppReflectUI, and you make your own from a token file.
+
+Header: `<lv/theme.hpp>`; `<lv/look.hpp>`, `<lv/mode_look.hpp>` and `<lv/pointer.hpp>` where the examples use them; `<lv/signal.hpp>`, `<lv/signal_type.hpp>`, `<lv/signal_fonts.hpp>`, `<lv/signal_lamps.hpp>`, `<lv/signal_motion.hpp>` and `<lv/signal_gesture.hpp>` for Signal.
 
 `lv::theme` is in its own header: `#include <lv/theme.hpp>`; Signal's themes are in `<lv/signal.hpp>` (see [Which header](which-header.md)).
 
@@ -5059,6 +5075,8 @@ The option is off by default.
 
 A look is a named group of the project's design tokens, used as a style: `.style = lv::look<"tile">`. The code says what an element is, and the token file says how it looks.
 
+Header: `<lv/look.hpp>`; `<lv/mode_look.hpp>` for a look that follows the mode; `<lv/font.hpp>`, `<lv/list.hpp>` and `<lv/repeat.hpp>` where the examples use them.
+
 `lv::look` is in its own header: `#include <lv/look.hpp>` (see [Which header](which-header.md)).
 
 The compiler finds the group in the token file, matches each entry to the style property of the same name, and builds a constant style in flash. A look costs no run time and no heap from CppReflectUI: LVGL keeps a pointer to the constant, as it does for every style of CppReflectUI.
@@ -5415,6 +5433,7 @@ Text style reaches a label by LVGL's own inheritance, from the look of its paren
 
 A part that several designs share takes the design as a template parameter and passes it on:
 
+<!-- snippet: tests/docs_examples.cpp chip -->
 ```cpp
 template <class Design = lv::override>
 constexpr auto chip = lv::box({.style = lv::look<"chip", Design>});
@@ -5604,6 +5623,8 @@ The words moved. In this example the token file is the same in both columns: the
 # Fonts
 
 The compiler reads a TrueType file and makes the font. The device gets glyph pictures in read-only memory: no heap, no code that draws outlines, and no converter to run.
+
+Header: `<lv/font.hpp>`; `<lv/look.hpp>` for `lv::font_of`; `<lv/scaled_font.hpp>` for a size known at run time.
 
 A font made by the compiler is in `#include <lv/font.hpp>`, and a font drawn on the device in `#include <lv/scaled_font.hpp>` (see [Which header](which-header.md)).
 
@@ -5834,6 +5855,8 @@ constexpr auto title = type(tok.text.title);
 
 An icon is a character of an icon font. CppReflectUI knows the names of Phosphor's icons, checks each one where it is written, and draws a font of only the icons you name.
 
+Header: `<lv/icons.hpp>`; `<lv/font.hpp>` for the font that draws them; `<lv/icons_font.hpp>` for the file of that font.
+
 An icon is in `#include <lv/icons.hpp>`, and the file of its font in `#include <lv/icons_font.hpp>`, which only the file that draws the font includes. The font is made by `#include <lv/font.hpp>` (see [Which header](which-header.md)).
 
 ![A Back button with an arrow, a number with a minus and a plus, and a gear](media/icons.png)
@@ -5926,6 +5949,8 @@ error: constexpr message: lv: there is no icon 'arow-left' in Phosphor. Did you 
 # Images
 
 The compiler decodes a PNG file and stores its pixels in read-only memory, in the form the display draws fastest. The device needs no decoder and no heap.
+
+Header: `<lv/image.hpp>`; `<lv/encoded_image.hpp>` for files that the device decodes.
 
 A picture decoded by the compiler is in `#include <lv/image.hpp>`, and one decoded on the device in `#include <lv/encoded_image.hpp>` (see [Which header](which-header.md)).
 
@@ -6343,6 +6368,8 @@ What is planned is on the [status page](https://cppreflectui.github.io/status.ht
 
 A mouse or a touch panel is an `lv::pointer`, an object of the program tied to a display, as the display is tied to the application. It is in its own header: `#include <lv/pointer.hpp>`.
 
+Header: `<lv/pointer.hpp>`.
+
 ## Fed by the platform
 
 The platform tells the pointer what happened, in order: `press(at)`, `move(to)` and `release()`, or `feed(at, lv::pressed)` and `feed(at, lv::released)`. A position is an `lv::point` in pixels of the display. A platform object can feed it instead: `lv::pointer mouse{display, window}` gives the window a handle, `lv::pointer_feed`, that it calls with each event of its mouse.
@@ -6413,6 +6440,8 @@ LVGL's own SDL driver is not used, and no platform calls LVGL's input functions.
 # Swipes and holds
 
 A finger that moves across a page is a swipe; a finger that stays on a widget is a hold. A swipe gives its direction as a value, to a handler or to a task that waits for it. A hold gives its progress in a state.
+
+Header: `<lv/gesture.hpp>`; `<lv/pointer.hpp>` for the limits.
 
 Both are in `#include <lv/gesture.hpp>`, and the pointer is in `#include <lv/pointer.hpp>` (see [Which header](which-header.md) and [Input](input.md)). Neither is part of `<lv/lv.hpp>`.
 
@@ -6508,6 +6537,8 @@ error: use of deleted function 'void lv::hold(const V&, lv::duration, lv::state<
 # Project settings
 
 A program names one settings file, `cppreflectui.json`, and every file of the program reads it. It says what the program may use, how strict CppReflectUI is, and what the compiler may do. A part of CppReflectUI that the file forbids is a compile error that names the key.
+
+Header: `<lv/lv.hpp>`, the core.
 
 ## The file
 

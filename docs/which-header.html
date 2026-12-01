@@ -134,8 +134,8 @@ every file compile time has a header of its own.
 <span class="k">#include</span> &lt;lv/list.hpp&gt;  <span class="c">// and lv::list, because this file shows a list</span>
 </code></pre>
 </figure>
-<p>A file that includes <code>&lt;lv/all.hpp&gt;</code> compiles about 4
-G instructions slower than one that includes
+<p>A file that includes <code>&lt;lv/all.hpp&gt;</code> compiles about
+4.8 G instructions slower (measured 2026-12-01) than one that includes
 <code>&lt;lv/lv.hpp&gt;</code>, before it makes a widget. The examples
 include exactly what they use; the quick start and the code on these
 pages include <code>&lt;lv/all.hpp&gt;</code>.</p>

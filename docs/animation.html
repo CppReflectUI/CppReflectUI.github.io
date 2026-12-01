@@ -150,10 +150,11 @@ ball that bounces lower each time and squashes, with a shadow under it.
 <code>tests/example_bounce.cpp</code> steps its clock and pins the
 motion, and its pictures at fixed times.</p>
 <h2 id="what-can-move">What can move</h2>
-<figure class="code"><div class="bar"><span>C++26</span></div>
+<figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; open(<span class="t">lv::view</span>&lt;<span class="s">&quot;arc&quot;</span>&gt; arc) {
   <span class="k">co_await</span> <span class="t">lv::animate</span>(arc, {.value = {<span class="n">0</span>, <span class="n">100</span>}}, <span class="n">300</span> * ms);
   <span class="k">bool</span> finished = <span class="k">co_await</span> <span class="t">lv::animate</span>(arc, {.width = {<span class="n">80</span> * px, <span class="n">120</span> * px}}, <span class="n">200</span> * ms);
+  <span class="k">if</span> (!finished) <span class="k">co_return</span>;  <span class="c">// the arc was deleted</span>
 }
 </code></pre>
 </figure>
@@ -169,7 +170,7 @@ translation, scale</h2>
 every style property that takes one number, each with its own type.
 <code>lv::animatable&lt;"label"&gt;</code> lists them after the widget's
 own.</p>
-<figure class="code"><div class="bar"><span>C++26</span></div>
+<figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; appear(<span class="t">lv::view</span>&lt;<span class="s">&quot;label&quot;</span>&gt; label) {
   <span class="k">co_await</span> <span class="t">lv::animate</span>(label, {.opa = {<span class="n">0</span> * pct, <span class="n">100</span> * pct}}, <span class="n">220</span> * ms, <span class="t">lv::ease::out_quad</span>);
   <span class="k">co_await</span> <span class="t">lv::animate</span>(label, {.translate_y = {<span class="n">0</span> * px, -<span class="n">24</span> * px}}, <span class="n">220</span> * ms);
@@ -185,7 +186,7 @@ state. Behind <code>lv::in</code> the struct is
 <code>lv::animatable_style&lt;&gt;</code>: every style property that
 takes one number is a member, <code>width</code> and <code>height</code>
 included.</p>
-<figure class="code"><div class="bar"><span>C++26</span></div>
+<figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; press(<span class="t">lv::view</span>&lt;<span class="s">&quot;arc&quot;</span>&gt; arc) {
   <span class="k">co_await</span> <span class="t">lv::animate</span>(<span class="t">lv::in</span>&lt;<span class="s">&quot;indicator&quot;</span>&gt;(arc), {.arc_width = {<span class="n">2</span> * px, <span class="n">8</span> * px}}, <span class="n">120</span> * ms);
   <span class="k">co_await</span> <span class="t">lv::animate</span>(<span class="t">lv::in</span>&lt;<span class="s">&quot;knob&quot;</span>, <span class="s">&quot;pressed&quot;</span>&gt;(arc), {.opa = {<span class="n">20</span> * pct, <span class="n">100</span> * pct}}, <span class="n">120</span> * ms);

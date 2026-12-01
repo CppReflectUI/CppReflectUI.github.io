@@ -129,6 +129,9 @@
 tree's nodes keep while the widgets exist. The compiler knows its size,
 so CppReflectUI allocates nothing for it: the object lives where the
 program puts it.</p>
+<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core;
+<code>&lt;lv/shown.hpp&gt;</code> for pages that follow a state;
+<code>&lt;lv/one_of.hpp&gt;</code> for a slot.</p>
 <p>An <code>lv::mounted</code> is never copied or moved. LVGL's handler
 on the root widget points at it, and so may what the nodes keep. It is
 built in the variable that receives it, and it carries its own
