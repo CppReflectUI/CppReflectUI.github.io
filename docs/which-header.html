@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Which header: CppReflectUI</title>
 <meta name="description" content="&lt;lv/lv.hpp&gt; is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. &lt;lv/all.hpp&gt; includes the core and all of them.">
@@ -41,22 +42,22 @@
 <div class="wrap doc">
   <nav class="doc-nav" aria-label="Documentation">
 <p><a href="../docs/index.html">Documentation</a></p>
-<h2>Start</h2>
+<p class="group">Start</p>
 <ul>
 <li><a href="../docs/quick-start.html">Quick start</a></li>
 <li><a href="../docs/which-header.html" aria-current="page">Which header</a></li>
 <li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
 </ul>
-<h2>With agents</h2>
+<p class="group">With agents</p>
 <ul>
 <li><a href="../docs/agents.html">Building UIs with agents</a></li>
 <li><a href="../docs/agent-kit.html">Agent kit</a></li>
 </ul>
-<h2>Tutorial</h2>
+<p class="group">Tutorial</p>
 <ul>
 <li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
 </ul>
-<h2>Core ideas</h2>
+<p class="group">Core ideas</p>
 <ul>
 <li><a href="../docs/tree.html">The tree and its widgets</a></li>
 <li><a href="../docs/state.html">State and bindings</a></li>
@@ -64,7 +65,7 @@
 <li><a href="../docs/values.html">Values and units</a></li>
 <li><a href="../docs/mounting.html">Where a tree lives</a></li>
 </ul>
-<h2>A screen that changes</h2>
+<p class="group">A screen that changes</p>
 <ul>
 <li><a href="../docs/lists.html">Lists</a></li>
 <li><a href="../docs/repetition.html">Repetition</a></li>
@@ -73,7 +74,7 @@
 <li><a href="../docs/tasks.html">Tasks</a></li>
 <li><a href="../docs/animation.html">Animation</a></li>
 </ul>
-<h2>How it looks</h2>
+<p class="group">How it looks</p>
 <ul>
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
@@ -82,11 +83,11 @@
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
 </ul>
-<h2>Design tools</h2>
+<p class="group">Design tools</p>
 <ul>
 <li><a href="../docs/design-tools.html">Design tools</a></li>
 </ul>
-<h2>The program</h2>
+<p class="group">The program</p>
 <ul>
 <li><a href="../docs/application.html">Application and loop</a></li>
 <li><a href="../docs/input.html">A pointer</a></li>
@@ -94,15 +95,15 @@
 <li><a href="../docs/settings.html">Project settings</a></li>
 <li><a href="../docs/targets.html">Targets</a></li>
 </ul>
-<h2>Growing</h2>
+<p class="group">Growing</p>
 <ul>
 <li><a href="../docs/concepts.html">Concepts for parts</a></li>
 </ul>
-<h2>Tools</h2>
+<p class="group">Tools</p>
 <ul>
 <li><a href="../docs/editor-support.html">Editor support</a></li>
 </ul>
-<h2>Coming from another framework</h2>
+<p class="group">Coming from another framework</p>
 <ul>
 <li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
 <li><a href="../docs/from-slint.html">Coming from Slint</a></li>
@@ -110,13 +111,13 @@
 <li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
 <li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
 </ul>
-<h2>Choosing CppReflectUI</h2>
+<p class="group">Choosing CppReflectUI</p>
 <ul>
 <li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
 <li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
 <li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
 </ul>
-<h2>Contributing and funding</h2>
+<p class="group">Contributing and funding</p>
 <ul>
 <li><a href="../docs/contributing.html">Contributing and funding</a></li>
 </ul>
@@ -141,11 +142,11 @@ pages include <code>&lt;lv/all.hpp&gt;</code>.</p>
 <h2 id="the-headers-and-their-names">The headers and their names</h2>
 <p>The table is written from what each header declares, read by
 reflection (<code>docs/reference/headers.json</code>).</p>
-<div class="table"><table>
+<div class="table" tabindex="0"><table>
 <thead>
 <tr>
-<th>Header</th>
-<th>Names</th>
+<th scope="col">Header</th>
+<th scope="col">Names</th>
 </tr>
 </thead>
 <tbody>
@@ -244,11 +245,11 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 <p>These are not in <code>&lt;lv/all.hpp&gt;</code>, because they are a
 platform, a design system, a tool or a large file, and each is included
 by itself:</p>
-<div class="table"><table>
+<div class="table" tabindex="0"><table>
 <thead>
 <tr>
-<th>Header</th>
-<th>What it is</th>
+<th scope="col">Header</th>
+<th scope="col">What it is</th>
 </tr>
 </thead>
 <tbody>
@@ -312,11 +313,11 @@ and the note below it quotes the line
 <code>lv::typeface</code>, <code>lv::pointer_feed</code>) cannot be
 declared without its header, so for it the compiler says only that the
 name does not exist. These are the messages, and what to add:</p>
-<div class="table"><table>
+<div class="table" tabindex="0"><table>
 <thead>
 <tr>
-<th>The message</th>
-<th>Add</th>
+<th scope="col">The message</th>
+<th scope="col">Add</th>
 </tr>
 </thead>
 <tbody>
