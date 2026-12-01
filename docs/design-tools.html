@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Design tools: CppReflectUI</title>
+<meta name="description" content="How to make or change a design system in a design tool and build it: the shape of a token file that survives a round trip, what Penpot does to a file (tried), what Figma and Claude Design are documented to do, and what to do after the trip.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/design-tools.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Design tools: CppReflectUI">
+<meta property="og:description" content="How to make or change a design system in a design tool and build it: the shape of a token file that survives a round trip, what Penpot does to a file (tried), what Figma and Claude Design are documented to do, and what to do after the trip.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/design-tools.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Design tools: CppReflectUI", "description": "How to make or change a design system in a design tool and build it: the shape of a token file that survives a round trip, what Penpot does to a file (tried), what Figma and Claude Design are documented to do, and what to do after the trip.", "url": "https://cppreflectui.github.io/docs/design-tools.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="design-tools.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>With agents</h2>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>Design tools</h2>
+<ul>
+<li><a href="../docs/design-tools.html" aria-current="page">Design tools</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<h2>Choosing CppReflectUI</h2>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<h2>Contributing and funding</h2>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="design-tools">Design tools</h1>
+<p>How to make or change a design system in a design tool and build it:
+the shape of a token file that survives a round trip, what Penpot does
+to a file (tried), what Figma and Claude Design are documented to do,
+and what to do after the trip.</p>
+<p>CppReflectUI reads Design Tokens Format files, which design tools
+open (<a href="tokens.html">Design tokens</a>). A file that a tool writes
+back is not always the file that went in. This page says what changes,
+and every claim about Penpot is a test in
+<code>tools/test_design_tools.py</code>.</p>
+<h2 id="what-was-tried">What was tried</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>State</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Penpot (design.penpot.app)</td>
+<td>Tried on 2026-11-30: import, edit one colour, export</td>
+<td><code>tests/design_tools/penpot/</code>,
+<code>tools/test_design_tools.py</code></td>
+</tr>
+<tr>
+<td>Figma</td>
+<td>Not tried. Read from its help article on 2026-11-30</td>
+<td><a
+href="https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables">Modes
+for variables</a></td>
+</tr>
+<tr>
+<td>Claude Design</td>
+<td>The sync of Signal, with the person's yes to write back</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/sync-signal/SKILL.md">skills/sync-signal</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The findings, with marks and dates, are in the <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/dtcg.md">research
+note</a>. Other tools that read the format (Style Dictionary, Terrazzo,
+Tokens Studio) are listed there from their documentation, and none was
+tried.</p>
+<h2 id="the-file-shape-that-survives">The file shape that survives</h2>
+<p>Write a file that a tool can read and write back without loss:</p>
+<ul>
+<li><strong>The type on each token</strong>, not once on a group.
+Signal's files write <code>"$type": "color"</code> once on a group, and
+Penpot turns that into a token with no value.</li>
+<li><strong>Colours as objects</strong>:
+<code>{"hex": "#ffffff", "colorSpace": "srgb", "components": [1, 1, 1]}</code>.</li>
+<li><strong>Dimensions as objects in pixels</strong>:
+<code>{"value": 16, "unit": "px"}</code>.</li>
+<li><strong>Nothing the tool has no field for.</strong> A percentage, an
+LVGL value by name and the looks of your project do not belong in this
+file.</li>
+</ul>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{
+  &quot;color&quot;: {
+    &quot;ground&quot;: {&quot;$type&quot;: &quot;color&quot;, &quot;$value&quot;: {&quot;hex&quot;: &quot;#ffffff&quot;, &quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [1, 1, 1]}}
+  },
+  &quot;space&quot;: {
+    &quot;4&quot;: {&quot;$type&quot;: &quot;dimension&quot;, &quot;$value&quot;: {&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;}}
+  }
+}
+</code></pre>
+</figure>
+<h2 id="two-files-the-tools-and-the-projects">Two files: the tool's and
+the project's</h2>
+<p>Keep what the tool holds and what it cannot hold in two files:</p>
+<ul>
+<li><strong>The design-tool file</strong> holds colours and sizes, in
+the shape above. The tool opens it, and a designer changes it.</li>
+<li><strong>The project's file</strong> holds the looks, the aliases
+that name the other file's tokens (<code>"{color.surface}"</code>), and
+the entries that only CppReflectUI reads, in
+<code>$extensions</code>.</li>
+</ul>
+<p><code>lv::tokens_over</code> reads the project's file over the tool's
+(<a href="tokens.html#name-the-tokens-of-another-file">Design tokens</a>),
+and a resolver document names both files once (<a
+href="tokens.html#read-a-resolver-document">Design tokens</a>). A change
+in the tool then reaches every look that names a token, and a round trip
+cannot drop what the tool does not know.</p>
+<p>This is how the coffee machine of the <a
+href="tutorial.html">tutorial</a> uses Signal's files.</p>
+<h2 id="penpot">Penpot</h2>
+<p>Tried on 2026-11-30, with Signal's <code>day.json</code>.</p>
+<ol type="1">
+<li><strong>Import.</strong> Tokens tab, Tools, Import takes a JSON
+file, a folder or a zip. It "will override all your current tokens, sets
+and themes". The first-level keys of a single file are the names of
+sets, so wrap the file as <code>{"day": {...}}</code>. The set is named
+after the file.</li>
+<li><strong>Edit</strong> a token.</li>
+<li><strong>Export.</strong> Tools, Export writes a single file or
+several, with a preview.</li>
+</ol>
+<p>What survived and what did not:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>What happens</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colour and dimension objects</td>
+<td>Come back unchanged</td>
+<td><code>test_the_colour_and_dimension_objects_of_2025_10_survive</code></td>
+</tr>
+<tr>
+<td>The <code>$type</code> of a group</td>
+<td>Is read as a token named <code>$type</code>, and written back as
+<code>{"$value": null, ...}</code>, which the standard does not
+allow</td>
+<td><code>test_the_type_of_a_group_comes_back_as_a_token_with_no_value</code></td>
+</tr>
+<tr>
+<td>Every token</td>
+<td>Gets its own <code>$type</code> and an empty
+<code>$description</code></td>
+<td><code>test_every_token_gets_its_own_type_and_an_empty_description</code></td>
+</tr>
+<tr>
+<td>A colour you type in as <code>#ff00aa</code></td>
+<td>Is written back as the string <code>"#ff00aa"</code>, not as the
+object</td>
+<td><code>test_a_colour_typed_in_as_hex_is_written_as_that_string</code></td>
+</tr>
+<tr>
+<td>The file</td>
+<td>Gains the members <code>$themes</code> and <code>$metadata</code>,
+and the tokens change their order</td>
+<td><code>test_the_file_carries_penpots_own_members</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Penpot is not claimed to read a resolver document. Give it the
+design-tool file alone.</p>
+<h2 id="figma">Figma</h2>
+<p>Not tried. Its help article says:</p>
+<ul>
+<li>Variables import and export of JSON is listed for the Professional,
+Education, Organization, Government and Enterprise plans, and not for
+Starter.</li>
+<li>Import by dragging JSON files onto a collection, one file for each
+mode, or right-click a mode and Import mode. Export by right-click on a
+mode and Export mode.</li>
+<li>It reads the Design Tokens Format 2025.10: colour in sRGB or HSL,
+dimension in <code>px</code> only, duration in <code>s</code> only, a
+font family as one string, aliases.</li>
+<li><code>$extensions</code> are kept only under
+<code>com.figma.*</code>. The shape of an export is not stated.</li>
+</ul>
+<p>So one file for each mode (Signal's <code>day.json</code> and
+<code>dark.json</code>) fits Figma's collection of modes. Try it with
+your plan before you rely on it.</p>
+<h2 id="claude-design">Claude Design</h2>
+<p>Signal is made in Claude Design, and the repository holds a copy. The
+skill <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/sync-signal/SKILL.md">sync-signal</a> compares
+the two field by field, reports the differences in both directions
+before it changes anything, and writes a change back only with the
+person's yes.</p>
+<h2 id="after-a-round-trip">After a round trip</h2>
+<p>Bring the file back into the standard, then check it:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>python3 tools/dtcg_fix.py design/day.json          <span class="c"># a hex string or &quot;8px&quot; becomes its object form</span>
+python3 tools/check_tokens.py                      <span class="c"># every token file against the 2025.10 schemas</span>
+</code></pre>
+</figure>
+<p><code>tools/dtcg_fix.py</code> turns the hex string Penpot wrote into
+the object form, and the test
+<code>test_dtcg_fix_turns_the_hex_string_into_the_object_form_the_reader_takes</code>
+pins it. It does not remove a <code>$type</code> that Penpot wrote with
+a null value, or the members <code>$themes</code> and
+<code>$metadata</code>: remove those, or export again from a file that
+has the type on each token. The test
+<code>test_the_whole_cycle_with_the_fix_leaves_the_standard_but_for_the_null_types</code>
+shows what is left.</p>
+<p>The reader refuses a colour that is still a string, with a message
+that names the token (<a href="tokens.html">Design tokens</a>).</p>
+<h2 id="what-a-design-tool-lacks">What a design tool lacks</h2>
+<ul>
+<li><strong>Percentages and LVGL values.</strong> The standard has no
+percentage dimension, and no type for an LVGL value by name. They go in
+<code>$extensions</code> of the project's file. Figma keeps only
+<code>com.figma.*</code>, and Penpot was not tried with
+<code>$extensions</code>.</li>
+<li><strong>Looks.</strong> A look is a group of tokens named for the
+element that uses it. It lives in the project's file.</li>
+<li><strong>A resolver.</strong> Do not expect a tool to read the
+resolver document: Penpot is not claimed to.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="tokens.html">Design tokens</a>: reading a token file and
+naming another file's tokens.</li>
+<li><a href="themes.html">Themes</a>: Signal and your own design
+system.</li>
+</ul>
+
+    <p class="doc-source"><a href="design-tools.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/design-tools.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

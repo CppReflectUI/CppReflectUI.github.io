@@ -73,6 +73,10 @@ Every page below is Markdown. Most code blocks come from files that the project'
 - [Icons](https://cppreflectui.github.io/docs/icons.md): An icon is a character of an icon font. CppReflectUI knows the names of Phosphor's icons, checks each one where it is written, and draws a font of only the icons you name.
 - [Images](https://cppreflectui.github.io/docs/images.md): The compiler decodes a PNG file and stores its pixels in read-only memory, in the form the display draws fastest. The device needs no decoder and no heap.
 
+## Design tools
+
+- [Design tools](https://cppreflectui.github.io/docs/design-tools.md): How to make or change a design system in a design tool and build it: the shape of a token file that survives a round trip, what Penpot does to a file (tried), what Figma and Claude Design are documented to do, and what to do after the trip.
+
 ## The program
 
 - [Application and loop](https://cppreflectui.github.io/docs/application.md): A program starts LVGL with two objects, lv::application and lv::display, and calls no C function of LVGL.
