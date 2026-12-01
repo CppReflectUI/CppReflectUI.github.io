@@ -23,10 +23,12 @@ CppReflectUI is an open-source C++26 UI framework for LVGL: reflection, design t
 
 - [Quick start](https://cppreflectui.github.io/docs/quick-start.md): A speedometer for a 320 x 240 screen, in one short file. It shows the three ideas of CppReflectUI: a screen is a tree, a value is typed, and widgets follow a value.
 - [Build a coffee machine in seven steps](https://cppreflectui.github.io/docs/tutorial.md): This tutorial builds the touch panel of a coffee machine, 480 x 320, in seven programs. Each step adds one idea, and the page shows only what changed. The design is the mock-up in `design/coffee`: every step has its layout from the first one, and grows richer.
+- [Building UIs with agents](https://cppreflectui.github.io/docs/agents.md): How an AI agent writes, ports and checks a CppReflectUI screen: what to give it, the loop it works in, and what the person still decides.
 - [Writing good CppReflectUI code](https://cppreflectui.github.io/docs/rules.md): The rules that make CppReflectUI code short, fast to run, fast to compile, checked by the compiler, clear and easy to grow.
 - [Coming from Qt Quick](https://cppreflectui.github.io/docs/from-qt.md): You write QML or use Qt Quick for MCUs, and want the same kind of screen in C++. This page maps what you know to what CppReflectUI has today.
 - [Coming from Slint](https://cppreflectui.github.io/docs/from-slint.md): You write .slint files and want the same kind of screen in C++. This page maps what you know to what CppReflectUI has today.
 - [Coming from TouchGFX](https://cppreflectui.github.io/docs/from-touchgfx.md): You use TouchGFX Designer and its generated code, and want to write the screens as C++. This page maps what you know to what CppReflectUI has today. It describes concepts, not every detail of TouchGFX.
+- [Contributing and funding](https://cppreflectui.github.io/docs/contributing.md): How to help CppReflectUI grow: fund an item of the roadmap, sponsor the work, ask the author for support, or contribute code and pages.
 
 Every page below is Markdown. Most code blocks come from files that the project's tests compile and run; a few short ones are sketches written on the page. Read the quick start first, then Writing good CppReflectUI code (rules.md); llms-full.txt holds all pages in one file.
 
@@ -35,6 +37,11 @@ Every page below is Markdown. Most code blocks come from files that the project'
 - [Quick start](https://cppreflectui.github.io/docs/quick-start.md): A speedometer for a 320 x 240 screen, in one short file. It shows the three ideas of CppReflectUI: a screen is a tree, a value is typed, and widgets follow a value.
 - [Which header](https://cppreflectui.github.io/docs/which-header.md): <lv/lv.hpp> is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. <lv/all.hpp> includes the core and all of them.
 - [Writing good CppReflectUI code](https://cppreflectui.github.io/docs/rules.md): The rules that make CppReflectUI code short, fast to run, fast to compile, checked by the compiler, clear and easy to grow.
+
+## With agents
+
+- [Building UIs with agents](https://cppreflectui.github.io/docs/agents.md): How an AI agent writes, ports and checks a CppReflectUI screen: what to give it, the loop it works in, and what the person still decides.
+- [Agent kit](https://cppreflectui.github.io/docs/agent-kit.md): An MCP server inside the program that shows the UI, so that an agent can build a screen, change it, read its widget tree and see its picture.
 
 ## Tutorial
 
@@ -89,6 +96,16 @@ Every page below is Markdown. Most code blocks come from files that the project'
 - [Coming from TouchGFX](https://cppreflectui.github.io/docs/from-touchgfx.md): You use TouchGFX Designer and its generated code, and want to write the screens as C++. This page maps what you know to what CppReflectUI has today. It describes concepts, not every detail of TouchGFX.
 - [Port walkthrough: the Slint printer panel](https://cppreflectui.github.io/docs/port-slint-printer.md): A touch panel for a printer, ported from a Slint demo to CppReflectUI with the same screens and the same behaviour. This page shows the result, how the port is organised, what differs from the original, and which choices were made.
 - [Port LVGL's own examples](https://cppreflectui.github.io/docs/port-lvgl-examples.md): LVGL ships its examples in C, and CppReflectUI rewrites them. A test compares each port with the C original pixel for pixel, so a port cannot drift from what LVGL draws.
+
+## Choosing CppReflectUI
+
+- [CppReflectUI and Qt](https://cppreflectui.github.io/docs/compare-qt.md): Choosing between CppReflectUI and Qt Quick or Qt for MCUs for a device screen: what each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose Qt.
+- [CppReflectUI and Slint](https://cppreflectui.github.io/docs/compare-slint.md): Choosing between CppReflectUI and Slint for a device screen: what each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose Slint.
+- [CppReflectUI and TouchGFX, emWin and Embedded Wizard](https://cppreflectui.github.io/docs/compare-touchgfx.md): Choosing between CppReflectUI and the three UI tools that microcontroller teams meet most: TouchGFX, SEGGER emWin and Embedded Wizard. What each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose one of them.
+
+## Contributing and funding
+
+- [Contributing and funding](https://cppreflectui.github.io/docs/contributing.md): How to help CppReflectUI grow: fund an item of the roadmap, sponsor the work, ask the author for support, or contribute code and pages.
 
 ## The site
 

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Building UIs with agents: CppReflectUI</title>
+<meta name="description" content="How an AI agent writes, ports and checks a CppReflectUI screen: what to give it, the loop it works in, and what the person still decides.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/agents.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Building UIs with agents: CppReflectUI">
+<meta property="og:description" content="How an AI agent writes, ports and checks a CppReflectUI screen: what to give it, the loop it works in, and what the person still decides.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/agents.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Building UIs with agents: CppReflectUI", "description": "How an AI agent writes, ports and checks a CppReflectUI screen: what to give it, the loop it works in, and what the person still decides.", "url": "https://cppreflectui.github.io/docs/agents.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="agents.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>With agents</h2>
+<ul>
+<li><a href="../docs/agents.html" aria-current="page">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<h2>Choosing CppReflectUI</h2>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<h2>Contributing and funding</h2>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="building-uis-with-agents">Building UIs with agents</h1>
+<p>How an AI agent writes, ports and checks a CppReflectUI screen: what
+to give it, the loop it works in, and what the person still decides.</p>
+<p>CppReflectUI was built with agents, and is made for them: the pages
+are Markdown, a mistake is a compile error that names its fix, and the
+program can show an agent what it drew. Claude Code gets a plugin with
+skills; any other agent reads the same pages and compiler messages.</p>
+<h2 id="set-up">Set up</h2>
+<h3 id="claude-code">Claude Code</h3>
+<p>The repository is a Claude Code plugin. Add it once:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>/plugin marketplace add CppReflectUI/CppReflectUI
+/plugin install cppreflectui@cppreflectui
+</code></pre>
+</figure>
+<p>Its skills point to the pages of this documentation and hold no copy
+of them:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/write-ui/SKILL.md">write-ui</a></td>
+<td>Sends the agent to the page of each feature and to the rules, and
+says what to do with a missing header or another build error</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/settings/SKILL.md">settings</a></td>
+<td>Asks what the program runs on and what the project forbids, and
+writes the settings file <code>cppreflectui.json</code> with its CMake
+line</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/sync-signal/SKILL.md">sync-signal</a></td>
+<td>Compares Signal, the built-in design system, with its copy in Claude
+Design, and writes a change back only with the person's yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/research/SKILL.md">research</a></td>
+<td>Points to what is already known about LVGL, C++26, other frameworks
+and device UIs, with sources, before a web search</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="any-agent">Any agent</h3>
+<p>Nothing below needs Claude Code.</p>
+<ul>
+<li><strong>The documentation as Markdown.</strong> <a
+href="https://cppreflectui.github.io/llms.txt">llms.txt</a> lists every
+page with one line about it; <a
+href="https://cppreflectui.github.io/llms-full.txt">llms-full.txt</a>
+holds them all in one file; each page is also published as
+<code>.md</code> beside its <code>.html</code>. Give an agent the
+address of <code>llms.txt</code> first.</li>
+<li><strong>Code that a test built.</strong> A guide's code is a part of
+a file that the tests compile (<a href="rules.html">Writing good
+CppReflectUI code</a> says which rules it follows), so an agent copies a
+form that works today.</li>
+<li><strong>Compile errors that say the fix.</strong> A wrong property,
+unit, id, token or header stops the build with a message that names what
+is valid, and each message is pinned by a compile-fail test. When the
+build says
+<code>main.cpp:12: lv::list needs #include &lt;lv/list.hpp&gt;</code>,
+the fix is that line (<a href="which-header.html">Which header</a>).</li>
+<li><strong>An editor that knows the API.</strong> clangd reads stub
+headers of the public API, so an agent that works through an editor gets
+completion and marks on a wrong name (<a href="editor-support.html">Editor
+support</a>).</li>
+<li><strong>A program that shows its screen.</strong>
+<code>lv::write_png</code> writes what a display shows as a PNG file,
+and an MCP server inside the program lets an agent load a screen, patch
+it, read its tree and take a screenshot (<a href="agent-kit.html">Agent
+kit</a>).</li>
+</ul>
+<h2 id="the-loop">The loop</h2>
+<p>An agent that writes a screen works in a short loop, and each turn
+ends in something it can check:</p>
+<ol type="1">
+<li><strong>Write</strong> the tree, in the form of the page it
+read.</li>
+<li><strong>Compile.</strong> A mistake comes back as a message with the
+fix; the agent applies it as it stands.</li>
+<li><strong>Run</strong> the program on the host, with no display: the
+screen is drawn into memory.</li>
+<li><strong>Look.</strong> The program writes its screen with
+<code>lv::write_png</code>, or the agent asks the MCP server for a
+screenshot and the widget tree, with every widget's place in
+pixels.</li>
+<li><strong>Compare</strong> the picture with the mock-up, or with the
+original of a port, and go back to 1.</li>
+</ol>
+<p>When the picture is right, it becomes a reference: a test compares it
+on every pull request, as <code>quick_start_picture</code> does for the
+<a href="quick-start.html">quick start</a>.</p>
+<h2 id="from-a-mock-up-the-coffee-machine">From a mock-up: the coffee
+machine</h2>
+<p>The <a href="tutorial.html">tutorial</a> builds the touch panel of a
+coffee machine, 480 x 320, in seven programs. Agents built it from a
+mock-up, and the person who owns the project made the decisions. This is
+what happened, from 2026-11-26 to 2026-11-29.</p>
+<p><img src="media/coffee-7.png"
+alt="The screen Choose a drink, drawn by step 7 of the tutorial: four tiles with a photo, a name and a price, Espresso chosen, and a Next button" /></p>
+<p><strong>The mock-up came first.</strong> <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/design/coffee/mockup.html">design/coffee/mockup.html</a> shows
+every screen at 1 : 1 in Signal, with the review that led to it and its
+motion. Its README writes the layout as formulas of tokens: a header of
+<code>target</code>, a footer of <code>target + space-4</code>.</p>
+<p><strong>An agent compared the mock-up with the library.</strong> For
+each need of the mock-up it read the code on <code>main</code> and said
+whether it worked. Eight needs had no feature:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Need of the mock-up</th>
+<th>What was built</th>
+<th>Pull request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steam that fades and rises, a press that shrinks</td>
+<td><code>lv::animate</code> of style values,
+<code>lv::in&lt;"part", "state"&gt;</code></td>
+<td>#254</td>
+</tr>
+<tr>
+<td>A steam mask tinted by a token</td>
+<td><code>lv::mask_file</code>, an alpha-only picture</td>
+<td>#256</td>
+</tr>
+<tr>
+<td>Back, tick, gear, plus and minus</td>
+<td>Phosphor's icons by name, <code>lv::icon&lt;"gear"&gt;</code></td>
+<td>#262</td>
+</tr>
+<tr>
+<td>The durations and curves of the motion</td>
+<td>Signal's motion tokens</td>
+<td>#251</td>
+</tr>
+<tr>
+<td>Day and Dark on the service page</td>
+<td><code>display.follow(mode, {day, dark})</code></td>
+<td>#265</td>
+</tr>
+<tr>
+<td>Swipes between the steps, a hold to cancel</td>
+<td><code>lv::swiped</code>, <code>lv::hold</code>, the pointer's limits
+as tokens</td>
+<td>#266</td>
+</tr>
+<tr>
+<td>Pages that slide the way they go</td>
+<td>back transitions of <code>lv::shown</code></td>
+<td>#269</td>
+</tr>
+<tr>
+<td>A page that follows the finger</td>
+<td>not built: on the <a
+href="https://cppreflectui.github.io/status.html#roadmap">roadmap</a>
+for 0.3</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>A ninth came up while the screens were built: looks whose colours
+follow the mode, <code>.look = lv::mode_look&lt;"tile"&gt;</code>
+(#276).</p>
+<p><strong>The person decided:</strong></p>
+<ul>
+<li>to use the mock-up as a test of the library: a missing feature is
+built in full, not worked around in the example;</li>
+<li>the shape of each new API, in a short interview before its agent
+started;</li>
+<li>the soft, layered steam over a player of video frames, and photos of
+the drinks generated for the repository;</li>
+<li>that all seven steps follow the mock-up's layout from the first one,
+and grow richer step by step;</li>
+<li>the order: the features first, then the screens; and that the page
+that follows the finger waits for the next release.</li>
+</ul>
+<p><strong>The agents then built</strong> each feature in a pull request
+of its own, with a compile-fail test for every new message, a page in
+this documentation and the status page updated, and then the seven steps
+(#258 to #312). Each pull request showed the pictures that CI drew
+beside the mock-up's screens. The picture of every step is now a
+reference that a test compares.</p>
+<h2 id="migrating-with-an-agent">Migrating with an agent</h2>
+<p>There is no migration skill yet: a skill for each toolkit is an <a
+href="https://cppreflectui.github.io/status.html#roadmap-migration-skills">item
+of the roadmap</a>. What exists today is a page for each toolkit and a
+port of a whole application, which an agent can follow step by step. The
+<a href="port-slint-printer.html">port of Slint's printer panel</a> is the
+worked example.</p>
+<ol type="1">
+<li><strong>The concept map.</strong> Give the agent <a
+href="from-slint.html">Coming from Slint</a>, <a href="from-qt.html">Qt
+Quick</a> or <a href="from-touchgfx.html">TouchGFX</a>. Each maps the
+toolkit's concepts to CppReflectUI and lists what is not there yet. Ask
+it to list the source's components, properties, models, states,
+animations, texts, fonts, images and themes, and to check each against
+the map.</li>
+<li><strong>The decisions.</strong> The page lists the decisions a port
+must make before its code: translations, lists and themes. These are the
+person's. The agent lists them with what it found.</li>
+<li><strong>Screens, assets and fonts.</strong> The agent copies the
+pictures and fonts the licence allows, with their notices, as the
+printer port does in its <code>NOTICE.md</code>.</li>
+<li><strong>The token file.</strong> The source's colours, sizes, radii,
+durations and curves become a Design Tokens Format file, and each font a
+typography token (<a href="tokens.html">Design tokens</a>). A style then
+takes tokens only.</li>
+<li><strong>Screen by screen.</strong> One file for each page: a
+constant tree and the function that mounts it. The agent builds each
+page as soon as it is written, and reads the compiler's messages as it
+goes.</li>
+<li><strong>Pictures.</strong> Each page writes its PNG; the agent puts
+it beside a screenshot of the original at the same size. Once they
+agree, a test compares every page, as
+<code>tests/ports_printer.cpp</code> does.</li>
+<li><strong>What differs.</strong> The agent writes down each thing that
+was left out or changed and why, as the printer port's README does under
+"What differs from the original".</li>
+</ol>
+<h2 id="where-the-person-stays">Where the person stays</h2>
+<p>An agent does the reading, the writing and the comparing. These stay
+with a person: the decisions a port or a feature needs, the shape of a
+new API, what a design should look like, a write back to a design tool,
+and the merge.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agent-kit.html">Agent kit</a>: the MCP server, run-time
+documents and the tree dump.</li>
+<li><a href="rules.html">Writing good CppReflectUI code</a>: the rules an
+agent's code follows.</li>
+<li><a href="quick-start.html">Quick start</a>: the smallest program to
+begin from.</li>
+</ul>
+
+    <p class="doc-source"><a href="agents.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/agents.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

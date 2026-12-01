@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Contributing and funding: CppReflectUI</title>
+<meta name="description" content="How to help CppReflectUI grow: fund an item of the roadmap, sponsor the work, ask the author for support, or contribute code and pages.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/contributing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Contributing and funding: CppReflectUI">
+<meta property="og:description" content="How to help CppReflectUI grow: fund an item of the roadmap, sponsor the work, ask the author for support, or contribute code and pages.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/contributing.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Contributing and funding: CppReflectUI", "description": "How to help CppReflectUI grow: fund an item of the roadmap, sponsor the work, ask the author for support, or contribute code and pages.", "url": "https://cppreflectui.github.io/docs/contributing.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="contributing.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>With agents</h2>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<h2>Choosing CppReflectUI</h2>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<h2>Contributing and funding</h2>
+<ul>
+<li><a href="../docs/contributing.html" aria-current="page">Contributing and funding</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="contributing-and-funding">Contributing and funding</h1>
+<p>How to help CppReflectUI grow: fund an item of the roadmap, sponsor
+the work, ask the author for support, or contribute code and pages.</p>
+<p>CppReflectUI is MIT and stays so. Work that someone funds is built in
+the open, and every user gets it.</p>
+<h2 id="four-ways-to-help">Four ways to help</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>For</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fund an item of the roadmap</td>
+<td>A company that needs a feature, a port or a target</td>
+<td>An issue of the <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml">partnership
+template</a>, then a one-time payment</td>
+</tr>
+<tr>
+<td>Sponsor the work every month</td>
+<td>People and companies who use CppReflectUI</td>
+<td>GitHub Sponsors, in four tiers</td>
+</tr>
+<tr>
+<td>Commercial support from the author</td>
+<td>A team that ports a UI or starts a product</td>
+<td>An issue of the same template</td>
+</tr>
+<tr>
+<td>Contribute</td>
+<td>Everyone</td>
+<td>A bug report, an example, a port, a page or a fix: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fund-an-item-of-the-roadmap">Fund an item of the roadmap</h2>
+<p>Each item of the roadmap below has a size and a link, "Fund or build
+this", that opens an issue of the partnership template with the item
+filled in. Say what you need it for, and when. Something that is not on
+the roadmap is welcome too.</p>
+<p>A size is the work of one person, and an estimate, not a price: S is
+up to a week, M two to four weeks, L five weeks or more. The issue
+settles the scope and the price.</p>
+<p>The payment is a one-time GitHub sponsorship. An organisation may pay
+by a GitHub invoice instead, which GitHub offers from $5,000 (<a
+href="https://docs.github.com/en/sponsors">GitHub Sponsors</a>). The
+work is then done in the open, in pull requests that anyone can
+read.</p>
+<h2 id="sponsor-the-work-every-month">Sponsor the work every month</h2>
+<p>GitHub Sponsors has four monthly tiers:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>A month</th>
+<th>What it brings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supporter</td>
+<td>$5</td>
+<td>Thanks, and the work goes on</td>
+</tr>
+<tr>
+<td>Backer</td>
+<td>$25</td>
+<td>Your name in the README</td>
+</tr>
+<tr>
+<td>Company</td>
+<td>$250</td>
+<td>Your logo on the site and in the README</td>
+</tr>
+<tr>
+<td>Partner</td>
+<td>$1,000</td>
+<td>Your logo, and a call every quarter about the roadmap</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no one-time tier: one-time money funds an item of the
+roadmap, as above. Until the Sponsors profile is live, the Sponsor
+button of the repository opens the partnership template.</p>
+<h2 id="commercial-support-from-the-author">Commercial support from the
+author</h2>
+<p>The author of CppReflectUI helps teams with a port from another
+toolkit, a review of their screens and code, or training. Ask in an
+issue of the <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml">partnership
+template</a> and say what you would like. The issue is public: write
+only what you may share, and say if you would rather go on in
+private.</p>
+<h2 id="contribute">Contribute</h2>
+<p><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> says how to build,
+which checks a change must pass, how to sign off a commit, and how to
+say that an AI agent helped.</p>
+<p>A good start is an issue labelled <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22">good
+first issue</a>. A bug report with the smallest code that shows it is a
+contribution too: <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=bug.yml">report
+a bug</a>.</p>
+<h2 id="the-roadmap">The roadmap</h2>
+<p><strong>0.3.</strong> The next release: the children that a widget
+makes itself, a page that follows the finger, and two more ports.</p>
+<ul>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-add-calls">Children
+that a widget makes itself</a> (M): Tabs, menu pages, chart series and
+list items as nodes of a tree: lv::tab, lv::menu_page, lv::series,
+lv::list_item. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=child-nodes&amp;title=Fund+or+build%3A+Children+that+a+widget+makes+itself">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-input-vectors">A
+page that follows the finger</a> (M): A sideways drag moves the page and
+its neighbour with the finger; on release the page settles with the
+transitions it already has. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=finger-page&amp;title=Fund+or+build%3A+A+page+that+follows+the+finger">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-media-player.md">Media
+player port</a> (M): Qt Quick's Media Player demo, audio only: player,
+playlist, metadata, tracks and settings. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=port-media-player&amp;title=Fund+or+build%3A+Media+player+port">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-thermostat.md">Thermostat
+port</a> (M): Qt Quick's Thermostat demo at 800 x 480: rooms, a dial, a
+schedule, statistics and settings. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=port-thermostat&amp;title=Fund+or+build%3A+Thermostat+port">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/dtcg_fix.py">Clean
+a Penpot export</a> (S): tools/dtcg_fix.py also removes the null group
+$type members and the root $themes and $metadata that Penpot writes, so
+an export is a valid Design Tokens Format file again. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=dtcg-fix-penpot&amp;title=Fund+or+build%3A+Clean+a+Penpot+export">Fund
+or build this</a>.</li>
+</ul>
+<p><strong>Later.</strong> Not scheduled. The order follows what users
+and funders need, and may change.</p>
+<ul>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-components">Components</a>
+(L): Reusable parts with their own state, parameters and slots, used
+several times in a tree. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=components&amp;title=Fund+or+build%3A+Components">Fund
+or build this</a>.</li>
+<li><a href="https://cppreflectui.github.io/status.html#gap-lists">Long
+lists</a> (M): A list that keeps only the rows that fit and refills them
+as they scroll in, and views that sort or filter a list without copying
+a row. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=long-lists&amp;title=Fund+or+build%3A+Long+lists">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-translations">Translations</a>
+(M): Text per language, plural forms and a switch of language at run
+time. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=translations&amp;title=Fund+or+build%3A+Translations">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-runtime-theming">A
+style that follows any state</a> (M): A style property bound to any
+state. Today a theme and a look follow the mode of a display. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=style-follows-state&amp;title=Fund+or+build%3A+A+style+that+follows+any+state">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-gradients">More
+gradients</a> (S): Diagonal gradients and gradients with several stops.
+<a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=gradients&amp;title=Fund+or+build%3A+More+gradients">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-bind-layout">Position
+and size that follow a state</a> (S): x, y, width and height bound to a
+state, and a text that formats several values. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=bind-layout&amp;title=Fund+or+build%3A+Position+and+size+that+follow+a+state">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-font-symbols">LVGL's
+symbols with a drawn font</a> (S): A drop-down list's arrow and LVGL's
+other symbols beside a font that the compiler draws. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=font-symbols&amp;title=Fund+or+build%3A+LVGL%27s+symbols+with+a+drawn+font">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-real-board">A real
+board and a size budget</a> (M): The slice on a microcontroller board
+with a display, and flash and RAM numbers that a test keeps from
+growing. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=real-board&amp;title=Fund+or+build%3A+A+real+board+and+a+size+budget">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-memory-region">A
+fixed memory region for a screen</a> (M): A screen that takes its memory
+from a region the program names, with its size known when it compiles.
+<a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=memory-region&amp;title=Fund+or+build%3A+A+fixed+memory+region+for+a+screen">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md">Several
+windows, and a close request a task awaits</a> (M): One wait over every
+source of the application's loop, so that each window waits on its own
+events, and a close request that a task can co_await. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=windows&amp;title=Fund+or+build%3A+Several+windows%2C+and+a+close+request+a+task+awaits">Fund
+or build this</a>.</li>
+<li>The library as a C++ module (M): import lv; next to the headers. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=module&amp;title=Fund+or+build%3A+The+library+as+a+C%2B%2B+module">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/README.md">More
+of LVGL's examples</a> (M): LVGL's remaining widget, layout, style,
+event, animation and scroll examples, each compared pixel for pixel with
+the C original, then the larger demos. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=lvgl-examples&amp;title=Fund+or+build%3A+More+of+LVGL%27s+examples">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-migration-skills">Migration
+skills</a> (L): A skill for each toolkit, with scripts that list a
+project's screens, assets, fonts and colours and write the first token
+file. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=migration-skills&amp;title=Fund+or+build%3A+Migration+skills">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-design-tools">Design
+tools through agents</a> (M): Tokens from Figma, Penpot and Claude
+Design, written by an agent and checked by the compiler. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=design-tools&amp;title=Fund+or+build%3A+Design+tools+through+agents">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-live-preview">Live
+preview</a> (L): A server that rebuilds on save and shows the screen in
+a browser, with a tree inspector. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=live-preview&amp;title=Fund+or+build%3A+Live+preview">Fund
+or build this</a>.</li>
+<li>Linter, profiler, debugger (L): Tools that a person or an agent
+drives through the agent kit. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=dev-tools&amp;title=Fund+or+build%3A+Linter%2C+profiler%2C+debugger">Fund
+or build this</a>.</li>
+<li>More documentation (M): A reference page for each widget, written
+from the reference data, a catalogue of the compiler's messages, and a
+decision guide for each toolkit. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=more-docs&amp;title=Fund+or+build%3A+More+documentation">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/tree/main/design/signal">Design
+showcase</a> (L): Signal for a family of eight devices: the mood boards
+and the system are done; the device screens and their firmware follow.
+<a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=design-showcase&amp;title=Fund+or+build%3A+Design+showcase">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/web-target.md">The
+browser, through WebAssembly</a> (L): A supported WebAssembly target,
+once a GCC release builds for it: today a nightly job uses GCC trunk
+with a third-party back end. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=browser&amp;title=Fund+or+build%3A+The+browser%2C+through+WebAssembly">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/targets-and-safety.md">Android
+Automotive OS and Android</a> (L): A manufacturer's own screens as
+native code, built with a GCC 16 cross compiler for Android and drawn
+into the window of a native activity. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=android&amp;title=Fund+or+build%3A+Android+Automotive+OS+and+Android">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lvgl-safe.md">A
+route for products with a safety goal</a> (L): CppReflectUI has no
+safety certificate. The route studied is a UI beside a small certified
+renderer that draws the telltales, or a generator of C for LVGL Safe. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=safety-route&amp;title=Fund+or+build%3A+A+route+for+products+with+a+safety+goal">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/back-ends.md">Other
+back ends</a> (L): The same trees, states, tokens and checks over a UI
+library other than LVGL. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=other-back-ends&amp;title=Fund+or+build%3A+Other+back+ends">Fund
+or build this</a>.</li>
+</ul>
+<p>The <a href="https://cppreflectui.github.io/status.html">status
+page</a> shows what works today, with the header and the test behind
+each feature.</p>
+
+    <p class="doc-source"><a href="contributing.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/contributing.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

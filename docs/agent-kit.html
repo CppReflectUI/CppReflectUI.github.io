@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agent kit: CppReflectUI</title>
+<meta name="description" content="An MCP server inside the program that shows the UI, so that an agent can build a screen, change it, read its widget tree and see its picture.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/agent-kit.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Agent kit: CppReflectUI">
+<meta property="og:description" content="An MCP server inside the program that shows the UI, so that an agent can build a screen, change it, read its widget tree and see its picture.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/agent-kit.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Agent kit: CppReflectUI", "description": "An MCP server inside the program that shows the UI, so that an agent can build a screen, change it, read its widget tree and see its picture.", "url": "https://cppreflectui.github.io/docs/agent-kit.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="agent-kit.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>With agents</h2>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html" aria-current="page">Agent kit</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<h2>Choosing CppReflectUI</h2>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<h2>Contributing and funding</h2>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="agent-kit">Agent kit</h1>
+<p>An MCP server inside the program that shows the UI, so that an agent
+can build a screen, change it, read its widget tree and see its
+picture.</p>
+<p>The headers are <code>&lt;lv/mcp.hpp&gt;</code> for the server,
+<code>&lt;lv/runtime.hpp&gt;</code> for screens from JSON documents,
+<code>&lt;lv/dump.hpp&gt;</code> for the widget tree as JSON and
+<code>&lt;lv/png.hpp&gt;</code> for pictures. None is part of
+<code>&lt;lv/all.hpp&gt;</code>: a host program includes them one by
+one. They are for a development host, not a microcontroller: the server
+allocates and uses the C library's files.</p>
+<h2 id="the-loop-load-patch-dump-screenshot">The loop: load, patch,
+dump, screenshot</h2>
+<p>Four tools close the loop between what an agent intends and what LVGL
+draws:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load_document</code></td>
+<td>Builds a screen from a JSON document under the widget the server was
+given, in place of the document loaded before. A refused document
+changes nothing</td>
+</tr>
+<tr>
+<td><code>apply_patch</code></td>
+<td>Changes properties of the loaded screen by id</td>
+</tr>
+<tr>
+<td><code>dump_tree</code></td>
+<td>The widget tree as JSON: type, id, place in pixels, readable
+properties, children</td>
+</tr>
+<tr>
+<td><code>screenshot</code></td>
+<td>The screen as a PNG: returned as an image, or written to a new file
+when the host allows it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The agent compares the tree and the picture with what it wanted, then
+sends the next patch.</p>
+<h2 id="the-server-lives-in-your-program">The server lives in your
+program</h2>
+<p>There is no separate tool to install and no simulator to keep in
+step: the program that shows the UI answers the agent. This is the
+server of the example host,
+<code>examples/agent/mcp_host.cpp</code>:</p>
+<figure class="code"><figcaption><span>examples/agent/mcp_host.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>    <span class="t">lv::mcp::server</span>&lt;<span class="s">&quot;obj&quot;</span>, <span class="s">&quot;label&quot;</span>, <span class="s">&quot;button&quot;</span>, <span class="s">&quot;arc&quot;</span>, <span class="s">&quot;bar&quot;</span>, <span class="s">&quot;slider&quot;</span>, <span class="s">&quot;switch&quot;</span>, <span class="s">&quot;checkbox&quot;</span>&gt; agent{
+      display.screen(),
+      {.name = <span class="s">&quot;CppReflectUI example host&quot;</span>, .screenshot_directory = argc &gt; <span class="n">2</span> ? argv[<span class="n">2</span>] : <span class="s">&quot;&quot;</span>}
+    };
+    agent.serve(in, stdout);
+</code></pre>
+</figure>
+<p>The widgets in <code>&lt;&gt;</code> are the ones a document may use.
+Their property tables are generated by reflection from the same structs
+as a compile-time tree, so a document and C++ code accept the same
+names. <code>handle()</code> takes one message and returns the answer;
+<code>serve()</code> is <code>handle()</code> for every line of a
+stream.</p>
+<p>The example draws into memory and has no window; screenshots are
+drawn on request. The test build makes it, and you can try it by
+hand:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>echo &#x27;{<span class="s">&quot;jsonrpc&quot;</span>:<span class="s">&quot;2.0&quot;</span>,<span class="s">&quot;id&quot;</span>:1,<span class="s">&quot;method&quot;</span>:<span class="s">&quot;tools/list&quot;</span>}&#x27; | build/host-v96/tests/mcp_host
+</code></pre>
+</figure>
+<p>To give the program to an agent, register it as an MCP server with
+the stdio transport. In Claude Code the form is
+<code>claude mcp add [options] &lt;name&gt; -- &lt;command&gt; [args...]</code>:
+everything after <code>--</code> is passed to the server as it is. For
+the example host, built by the tests:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>claude mcp add cppreflectui-host -- /path/to/build/host-v96/tests/mcp_host
+</code></pre>
+</figure>
+<p>Use the absolute path of your program. <code>claude mcp list</code>
+shows the servers, and <code>claude mcp remove cppreflectui-host</code>
+removes one. The host reads requests on stdin, so a screenshot comes
+back as an image; to let the agent write files, pass the session file
+and the directory as arguments, as the example does (<a
+href="https://code.claude.com/docs/en/mcp">Claude Code's MCP page</a>).
+Another agent registers the same program in its own configuration: the
+transport is stdio and the command is the program.</p>
+<h2 id="a-session-run-as-a-test">A session, run as a test</h2>
+<p><code>examples/agent/session.jsonl</code> is a session that an agent
+could send. The test <code>examples_mcp_host</code> feeds it to the
+example host on every build and checks the answers in order: the
+document is <code>loaded</code>, the patch <code>applied</code>, the
+tree shows the arc with the value 60, and the screenshot is written as a
+new file.</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:3,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;load_document&quot;,&quot;arguments&quot;:{&quot;document&quot;:{&quot;type&quot;:&quot;column&quot;,&quot;props&quot;:{&quot;size&quot;:[&quot;100%&quot;,&quot;100%&quot;]},&quot;children&quot;:[{&quot;type&quot;:&quot;label&quot;,&quot;id&quot;:&quot;title&quot;,&quot;props&quot;:{&quot;text&quot;:&quot;Speed&quot;}},{&quot;type&quot;:&quot;arc&quot;,&quot;id&quot;:&quot;speedo&quot;,&quot;props&quot;:{&quot;range&quot;:[0,240],&quot;value&quot;:120}},{&quot;type&quot;:&quot;button&quot;,&quot;id&quot;:&quot;reset&quot;,&quot;children&quot;:[{&quot;type&quot;:&quot;label&quot;,&quot;props&quot;:{&quot;text&quot;:&quot;Reset&quot;}}]}]}}}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:4,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;apply_patch&quot;,&quot;arguments&quot;:{&quot;patch&quot;:{&quot;speedo&quot;:{&quot;value&quot;:60},&quot;title&quot;:{&quot;text&quot;:&quot;Trip&quot;}}}}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:5,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;dump_tree&quot;,&quot;arguments&quot;:{}}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:6,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;screenshot&quot;,&quot;arguments&quot;:{&quot;name&quot;:&quot;mcp_host_screen.png&quot;}}}
+</code></pre>
+</figure>
+<p>A refused call is not a protocol error. It is a tool result with
+<code>"isError": true</code> and a text such as
+<code>unknown_widget: chart</code>, which the agent can read and act
+on.</p>
+<h2 id="screens-from-json">Screens from JSON</h2>
+<p>The tools sit on <code>lv::runtime</code>, which a program can use
+directly, for a screen sent by a tool, a server or a test. A document is
+a tree of nodes; each node has a <code>type</code>, an optional
+<code>id</code>, <code>props</code> and <code>children</code>.
+<code>using ui = lv::runtime&lt;"obj", "label", "arc"&gt;;</code> names
+the widgets a document may use, <code>ui::load(document, parent)</code>
+builds the screen and returns a <code>std::expected</code>, and
+<code>apply</code> on the result changes properties by id.</p>
+<p>Values are written the way a person would write them:</p>
+<ul>
+<li>numbers, <code>true</code> or <code>false</code>, and strings for
+text;</li>
+<li><code>"120px"</code>, <code>"50%"</code> or <code>"content"</code>
+for lengths;</li>
+<li><code>"90deg"</code>, and <code>"22.5deg"</code> where LVGL takes
+tenths of a degree; <code>"300ms"</code>; <code>"#rrggbb"</code>;</li>
+<li>an enumerator by name, in full (<code>"LV_ALIGN_CENTER"</code>) or
+by its last part (<code>"center"</code>);</li>
+<li>a list for a property that takes several values.</li>
+</ul>
+<p>A document that is refused leaves nothing on the screen. The error is
+one of nine kinds (<code>malformed</code>, <code>unknown_widget</code>,
+<code>unknown_property</code>, <code>bad_value</code>,
+<code>out_of_memory</code>, <code>unknown_id</code>,
+<code>duplicate_id</code>, <code>too_many_ids</code>,
+<code>id_too_long</code>), and names the piece of the document it is
+about.</p>
+<h2 id="the-tree-without-looking-at-pixels">The tree, without looking at
+pixels</h2>
+<p><code>ui::dump(widget, sink)</code> writes the widget tree as JSON:
+for each widget its type, its id if a document gave it one, its place on
+the screen in pixels, and its properties. A property is listed when
+reflection finds the getter of its setter. Numbers are in LVGL's own
+units, an enumerator is written by its full name, and a colour as
+<code>"#rrggbb"</code>; styles are not listed. The text goes to the sink
+piece by piece: nothing is allocated and nothing is thrown.</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;type&quot;:&quot;obj&quot;,&quot;x&quot;:0,&quot;y&quot;:0,&quot;width&quot;:320,&quot;height&quot;:240,&quot;props&quot;:{...},&quot;children&quot;:[
+  {&quot;type&quot;:&quot;arc&quot;,&quot;id&quot;:&quot;speedo&quot;,&quot;x&quot;:105,&quot;y&quot;:65,&quot;width&quot;:110,&quot;height&quot;:110,
+   &quot;props&quot;:{&quot;value&quot;:120,&quot;rotation&quot;:90,...}}]}
+</code></pre>
+</figure>
+<h2 id="what-an-agent-can-and-cannot-do">What an agent can and cannot
+do</h2>
+<p>The host decides how large the surface is. An agent can build a
+screen from the widgets the host listed, change properties by id, read
+the widget tree, get a PNG of the screen as an image, write a new PNG
+file into one directory if the host named one, and read why a call was
+refused (the kind of error and the piece of the document, cut to 200
+characters).</p>
+<p>It cannot:</p>
+<ul>
+<li>use a widget the host did not list: the answer is
+<code>unknown_widget</code>;</li>
+<li>set a property that does not exist, or give a value of the wrong
+kind;</li>
+<li>attach code: handlers, bindings and pointers cannot come from a
+document;</li>
+<li>leave a broken screen behind: nothing of a refused document
+stays;</li>
+<li>call another tool: there are four, and another name gets
+<code>Unknown tool</code>;</li>
+<li>make the handler fail with a bad message: anything that is not a
+request gets a JSON-RPC error on one line. Fuzz targets feed the handler
+and the stream whatever a client could send
+(<code>fuzz/mcp_message.cpp</code>,
+<code>fuzz/mcp_stream.cpp</code>).</li>
+</ul>
+<h2 id="the-rules-of-the-screenshot-tool">The rules of the screenshot
+tool</h2>
+<p>It is the only tool that can touch the file system, so it has the
+strictest rules.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No files by default</td>
+<td>A server writes no files unless the host names a directory in
+<code>.screenshot_directory</code>. Without one, a call with a name
+answers <code>this server does not write files</code>; a call without a
+name still returns the picture</td>
+</tr>
+<tr>
+<td>A name, never a path</td>
+<td>The client gives the name of a file: letters, digits,
+<code>.</code>, <code>_</code> and <code>-</code>, ending in
+<code>.png</code>, not starting with a dot, at most 128 characters. The
+host's directory is put in front of it</td>
+</tr>
+<tr>
+<td>New files only</td>
+<td>The file is made new. A file or a symbolic link of that name is
+never written to</td>
+</tr>
+<tr>
+<td>A limited number</td>
+<td>A server makes at most 100 files, then refuses. A file is no larger
+than a PNG of the screen, so the count bounds the space</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tests/agent_kit.cpp</code> sends 20 names that must be refused,
+among them an absolute path, <code>../</code>, a subdirectory, a hidden
+file, a space, a backslash, an escaped slash, a drive letter,
+<code>~</code>, <code>$HOME</code> and <code>*</code>, and checks that
+each is refused and that no file appears.</p>
+<h2 id="protocol-and-limits">Protocol and limits</h2>
+<ul>
+<li>JSON-RPC 2.0, one message per line, over stdin and stdout. Batches
+are refused.</li>
+<li>Revision 2026-07-28: no handshake. Every request names the revision
+and the client's capabilities in <code>params._meta</code>;
+<code>server/discover</code> tells what the server can do.</li>
+<li>Revisions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05: a
+client that starts with <code>initialize</code>. <code>ping</code> is
+answered.</li>
+<li>A notification is never answered. A method the revision does not
+have gets <code>Method not found</code>.</li>
+<li><code>serve()</code> blocks: nothing else of the program runs while
+it waits for a line. A line is at most one mebibyte; a longer one is
+dropped and answered with an Invalid Request error.</li>
+<li>stdout belongs to the protocol: keep LVGL's log off it.</li>
+<li>Screenshots need <code>LV_USE_SNAPSHOT</code> in the LVGL
+build.</li>
+<li>Keys are compared as written: a client that escapes them
+(<code>"tools\/call"</code>) is not understood.</li>
+<li>Documents: text values are at most 127 characters and are not
+unescaped, and at most 32 nodes can have an id. A table has at most 64
+rows and columns, a chart 1024 points.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agents.html">Building UIs with agents</a>: the plugin, the
+loop and a case study.</li>
+<li><a href="settings.html">Settings</a>: <code>allow.allocation</code>
+and <code>allow.files</code>, which the server needs.</li>
+</ul>
+
+    <p class="doc-source"><a href="agent-kit.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/agent-kit.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

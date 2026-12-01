@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CppReflectUI and Slint: CppReflectUI</title>
+<meta name="description" content="Choosing between CppReflectUI and Slint for a device screen: what each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose Slint.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/compare-slint.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="CppReflectUI and Slint: CppReflectUI">
+<meta property="og:description" content="Choosing between CppReflectUI and Slint for a device screen: what each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose Slint.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/compare-slint.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "CppReflectUI and Slint: CppReflectUI", "description": "Choosing between CppReflectUI and Slint for a device screen: what each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose Slint.", "url": "https://cppreflectui.github.io/docs/compare-slint.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="compare-slint.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<h2>Start</h2>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<h2>With agents</h2>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<h2>Tutorial</h2>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<h2>Core ideas</h2>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<h2>A screen that changes</h2>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<h2>How it looks</h2>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<h2>The program</h2>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<h2>Tools</h2>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<h2>Coming from another framework</h2>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<h2>Choosing CppReflectUI</h2>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html" aria-current="page">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<h2>Contributing and funding</h2>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="cppreflectui-and-slint">CppReflectUI and Slint</h1>
+<p>Choosing between CppReflectUI and Slint for a device screen: what
+each costs, how you write it, where it runs, what CppReflectUI lacks,
+and when to choose Slint.</p>
+<p>Slint is a declarative UI toolkit with its own markup language and
+several host languages. CppReflectUI is a C++26 library over LVGL. Both
+aim at devices, from a microcontroller up.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Slint</th>
+<th>CppReflectUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Licence</td>
+<td>Three: the Royalty-free licence for proprietary desktop, mobile and
+web applications; GPLv3 for open source, embedded included; a commercial
+licence for proprietary embedded work</td>
+<td>MIT, and LVGL under it is MIT</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>The royalty-free licence is free but "does not permit the use of the
+Software within Embedded Systems" and asks for an attribution. The
+pricing page's FAQ mentions "a one-time royalty fee from $1.00 per
+device" for embedded. Subscription prices were not in the text read</td>
+<td>No fee per device or per developer</td>
+</tr>
+<tr>
+<td>Language</td>
+<td><code>.slint</code> files for the UI, and Rust, C++, JavaScript
+(beta) or Python (beta) for the logic</td>
+<td>C++26 for both</td>
+</tr>
+<tr>
+<td>Tooling</td>
+<td>A Visual Studio Code extension with live preview, SlintPad in the
+browser, a Figma plugin</td>
+<td>Any editor; clangd completes through stubs of the API; an agent can
+read the pages and the compiler's messages; no visual designer or live
+preview yet</td>
+</tr>
+<tr>
+<td>Targets</td>
+<td>Desktop, web through WebAssembly, Android, iOS, embedded Linux, and
+microcontrollers: STM32H7, i.MX RT1170, Renesas RA, ESP32-S3 and C3,
+RP2040, Traveo-II</td>
+<td>Linux on the host, an Arm Cortex-M4 in QEMU, and the browser
+(experimental)</td>
+</tr>
+<tr>
+<td>Renderers</td>
+<td>Software, femtovg (OpenGL ES 2.0), Skia</td>
+<td>LVGL's</td>
+</tr>
+<tr>
+<td>Compiler</td>
+<td>The host language's</td>
+<td>GCC 16.2 or newer only</td>
+</tr>
+<tr>
+<td>Maturity</td>
+<td>Version 1.19.1 on 24 November 2026</td>
+<td>Version 0.x, a public preview</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Slint cells come from <a
+href="https://github.com/slint-ui/slint">its README</a>, <a
+href="https://github.com/slint-ui/slint/blob/master/FAQ.md">FAQ</a>, <a
+href="https://github.com/slint-ui/slint/blob/master/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md">Royalty-free
+licence</a>, <a href="https://slint.dev/pricing.html">pricing page</a>,
+<a href="https://slint.dev/supported-boards.html">supported boards</a>
+and <a href="https://github.com/slint-ui/slint/releases">releases</a>,
+read on 2026-11-30. The commercial licence text was not read: check it,
+and the price, before you decide.</p>
+<h2 id="how-a-screen-is-written">How a screen is written</h2>
+<p>A Slint screen is a component in a <code>.slint</code> file, compiled
+by Slint's own compiler, and the host language fills its properties and
+callbacks. A CppReflectUI screen is a <code>constexpr</code> C++ value
+in the same file as its logic, checked by the C++ compiler. <a
+href="from-slint.html">Coming from Slint</a> maps each concept, and the <a
+href="port-slint-printer.html">printer port</a> rebuilds Slint's own
+printer demo, page by page, with a test that compares every page with a
+picture.</p>
+<h2 id="what-cppreflectui-lacks">What CppReflectUI lacks</h2>
+<ul>
+<li><strong>A live preview and a design import.</strong> Slint has a
+live preview and a Figma plugin. CppReflectUI has <a
+href="https://cppreflectui.github.io/status.html#roadmap">both on the
+roadmap</a>, as a live preview and design tools through agents.</li>
+<li><strong>More host languages.</strong> Slint offers Rust, C++,
+JavaScript and Python. CppReflectUI is C++26.</li>
+<li><strong>Other renderers and platforms.</strong> Slint runs on mobile
+and desktop with its own renderers. CppReflectUI draws with LVGL, runs
+on a desktop only as a development host, and has no phone target.</li>
+<li><strong>A broad compiler choice.</strong> GCC 16.2 or newer, for
+C++26 reflection.</li>
+<li><strong>Components, translations and a recycling list.</strong>
+Slint's <code>component</code>, <code>@children</code> and
+<code>@tr</code> have no full counterpart yet: see <a
+href="from-slint.html">Coming from Slint</a>.</li>
+<li><strong>A real board and a stable API.</strong> The slice runs in an
+emulator, and this is version 0.x.</li>
+<li><strong>A vendor with paid support.</strong> Slint sells commercial
+licences; CppReflectUI has <a href="contributing.html">a funding and
+support path</a>.</li>
+</ul>
+<h2 id="when-to-choose-slint">When to choose Slint</h2>
+<ul>
+<li>You want a separate UI language and a live preview, with designers
+working beside developers.</li>
+<li>Your logic is in Rust, JavaScript or Python.</li>
+<li>You target desktop, mobile or the web as well as devices.</li>
+<li>You need a stable release now, and accept the commercial licence for
+embedded use.</li>
+</ul>
+<h2 id="when-to-choose-cppreflectui">When to choose CppReflectUI</h2>
+<ul>
+<li>You build the screen of a device on LVGL, and write C++.</li>
+<li>You want MIT for the whole stack, with no per-device royalty and no
+attribution obligation.</li>
+<li>You want one language for screen and logic, with the compiler
+refusing a wrong property, unit, id or token.</li>
+<li>You want the design system to be a standard token file that the code
+reads directly.</li>
+<li>An agent writes or ports the screens (<a href="agents.html">Building
+UIs with agents</a>).</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>The Slint facts are quoted from the pages above and recorded with
+their links in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/example-ports.md">the
+research notes</a>, read on 2026-11-30.</p>
+
+    <p class="doc-source"><a href="compare-slint.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/compare-slint.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
