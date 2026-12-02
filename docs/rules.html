@@ -764,11 +764,11 @@ where it is. A copy costs heap in every row.</p>
 </code></pre>
 </figure>
 <p>Checked: no tool checks this rule yet.</p>
-<p>Measured on 2026-11-17, see <a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md">lists.md</a>.
+<p>Measured on 2026-12-02, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/lists.cpp">lists.cpp</a>.
 A row of two labels took 960 bytes of LVGL's heap through
-<code>crui::each</code>, and 1094 bytes as a tree of its own with copied
-texts.</p>
+<code>crui::each</code>, and 1,093 bytes as a tree of its own with
+copied texts.</p>
 <p>Guide: <a href="lists.html">Lists</a>.</p>
 <h3 id="fast-run-4">fast-run-4</h3>
 <p><strong>Start work that belongs to a part of the screen with
@@ -865,11 +865,11 @@ program knows that the window is hidden or the panel is off.</p>
 <p>No snippet yet: the window platform hides its display
 (<code>examples/window/behaviour.cpp</code>).</p>
 <p>Checked: no tool checks this rule yet.</p>
-<p>Measured on 2026-11-19, see <a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md">visibility.md</a>.
-24 animated arcs drawn into a frame nobody saw took 438 M instructions a
+<p>Measured on 2026-12-01, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/metrics/probes.json">probes.json</a>.
+24 animated arcs drawn into a frame nobody saw took 445 M instructions a
 second. With nothing marked for redraw, as on a hidden display, they
-took 15 M. The nightly probe <code>visibility_invalidation_off</code>
+took 14 M. The nightly probe <code>visibility_invalidation_off</code>
 measures it again.</p>
 <p>Guide: <a href="application.html">Application and loop</a>.</p>
 <h3 id="fast-run-9">fast-run-9</h3>
@@ -943,10 +943,10 @@ for as long as it runs.</p>
 (<code>examples/bounce/scene.hpp</code>) is one small widget, and each
 fall and rise is an animation that ends.</p>
 <p>Checked: no tool checks this rule yet.</p>
-<p>Measured on 2026-11-19, see <a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md">visibility.md</a>.
+<p>Measured on 2026-12-01, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/metrics/probes.json">probes.json</a>.
 24 arcs of 70 by 70 pixels, animated without end on a 480 by 320
-display, took 438 M instructions a second. The nightly probe
+display, took 445 M instructions a second. The nightly probe
 <code>visibility_visible</code> measures it again.</p>
 <p>Guide: <a href="animation.html">Animation</a>.</p>
 <h2 id="fast-to-compile">Fast to compile</h2>
@@ -972,11 +972,11 @@ CPPREFLECTUI_CHECK_INCLUDES is off. The test
 <pre tabindex="0"><code>parts.hpp:8: crui::list needs #include &lt;crui/list.hpp&gt;
 </code></pre>
 </figure>
-<p>Measured on 2026-11-20, see <a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/header-structure.md">header-structure.md</a>.
-A file that includes only the core: 9.01 G instructions, against 13.00 G
-for all headers before the split. On top of the core, look.hpp adds 3.28
-G, font.hpp 1.97 G and list.hpp 0.17 G. The nightly probe
+<p>Measured on 2026-12-02, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>.
+A file that includes only the core: 9.6 G instructions, and 5.0 G more
+with all headers. On top of the core, look.hpp adds 3.3 G, font.hpp 2.5
+G, and list.hpp less than 0.2 G. The nightly probe
 <code>include_lv</code> measures it again.</p>
 <p>Wins over the ease of one header for everything, which is worth it in
 a first program only.</p>
@@ -997,12 +997,11 @@ much compile work as a whole screen.</p>
 </code></pre>
 </figure>
 <p>Checked: no tool checks this rule yet.</p>
-<p>Measured on 2026-11-19, see <a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>.
-A file with one mounted label: 54 G instructions. A drawn font adds
-about 45 G to a file. Five fonts were 234 G of the 341 G of the
-printer's Print page. The nightly probe <code>one_label</code> measures
-it again.</p>
+<p>Measured on 2026-12-02, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>.
+A file with one mounted label: 39 G instructions. A drawn font adds
+about 51 G to a file. The printer's Print page is 326 G. The nightly
+probe <code>one_label</code> measures it again.</p>
 <p>Guide: Keeping builds fast (not written yet).</p>
 <h3 id="fast-build-6">fast-build-6</h3>
 <p><strong>Draw each font in a file of its own, and name it everywhere
@@ -1091,11 +1090,11 @@ adds on top of it is small.</p>
 </code></pre>
 </figure>
 <p>Checked: no tool checks this rule yet.</p>
-<p>Measured on 2026-11-19, see <a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md">compile-diagnosis.md</a>.
-Ten labels: 55.8 G instructions. Each bound to a state: 56.0 G. Each
-with an id: 55.8 G. Each with three more properties: 59.1 G. The nightly
-probe <code>large_tree</code> measures it again.</p>
+<p>Measured on 2026-12-02, see <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>.
+Ten labels: 41.5 G instructions. Each bound to a state: 41.3 G. Each
+with an id: 41.1 G. The nightly probe <code>large_tree</code> measures
+it again.</p>
 <p>Guide: Keeping builds fast (not written yet).</p>
 <h2 id="checked-at-compile-time">Checked at compile time</h2>
 <p>Write the code so that a mistake stops the build, with a message that

@@ -445,10 +445,10 @@ measured 2026-11-17</td>
 <td>RAM</td>
 <td>The list is a global of N rows and takes no heap. A row takes the
 heap of its widgets: 960 bytes for two labels on a 64-bit host. A view
-of a list of 20 keeps 200 bytes.</td>
+of a list of 20 keeps 208 bytes.</td>
 <td><a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md">lists.md</a>,
-measured 2026-11-17</td>
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/lists.cpp">tests/lists.cpp</a>,
+measured 2026-12-02</td>
 </tr>
 <tr>
 <td>ROM</td>
@@ -466,12 +466,12 @@ measured 2026-11-17</td>
 </tr>
 <tr>
 <td>Compile time</td>
-<td><code>&lt;crui/list.hpp&gt;</code> adds 0.17 G instructions to a
-file, against 9.01 G for the core alone. A row template costs what the
-same widgets cost written out.</td>
+<td><code>&lt;crui/list.hpp&gt;</code> adds less than 0.2 G instructions
+to a file (the spread of the runs), against 9.6 G for the core alone. A
+row template costs what the same widgets cost written out.</td>
 <td><a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/header-structure.md">header-structure.md</a>,
-measured 2026-11-20</td>
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>,
+measured 2026-12-02</td>
 </tr>
 </tbody>
 </table></div>

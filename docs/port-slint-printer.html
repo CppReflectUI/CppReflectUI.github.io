@@ -679,76 +679,82 @@ animates its position.</td>
 </tbody>
 </table></div>
 <h2 id="what-a-page-costs-to-compile">What a page costs to compile</h2>
-<p>Measured on 2026-11-17 with GCC 16.2 and nothing else compiling, at
-the project's normal limit for constant evaluation. The time is the
-processor time of the compiler, and the memory is its peak.</p>
+<p>Measured on 2026-12-02 with GCC 16 and <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>,
+at the project's normal limit for constant evaluation. The cost is the
+instructions of the compiler, and the memory is its peak.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">File</th>
-<th scope="col">Time</th>
+<th scope="col">G instructions</th>
 <th scope="col">Memory</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>copy.cpp</code></td>
-<td>19 s</td>
-<td>2.6 GB</td>
+<td>236</td>
+<td>1.6 GB</td>
 </tr>
 <tr>
 <td><code>scan.cpp</code></td>
-<td>19 s</td>
-<td>2.6 GB</td>
+<td>235</td>
+<td>1.4 GB</td>
 </tr>
 <tr>
 <td><code>print_page.cpp</code></td>
-<td>25 s</td>
-<td>3.4 GB</td>
+<td>326</td>
+<td>1.4 GB</td>
 </tr>
 <tr>
 <td><code>usb_page.cpp</code></td>
-<td>18 s</td>
-<td>2.6 GB</td>
+<td>238</td>
+<td>2.5 GB</td>
 </tr>
 <tr>
 <td><code>home_page.cpp</code></td>
-<td>28 s</td>
-<td>2.8 GB</td>
-</tr>
-<tr>
-<td><code>settings_page.cpp</code></td>
-<td>19 s</td>
+<td>378</td>
 <td>2.3 GB</td>
 </tr>
 <tr>
+<td><code>settings_page.cpp</code></td>
+<td>233</td>
+<td>2.2 GB</td>
+</tr>
+<tr>
 <td><code>ink_page.cpp</code></td>
-<td>15 s</td>
-<td>1.7 GB</td>
+<td>183</td>
+<td>1.6 GB</td>
 </tr>
 <tr>
 <td><code>shell.cpp</code></td>
-<td>11 s</td>
-<td>0.7 GB</td>
+<td>77</td>
+<td>0.5 GB</td>
 </tr>
 <tr>
 <td><code>queue.cpp</code></td>
-<td>3 s</td>
-<td>0.4 GB</td>
+<td>15</td>
+<td>0.3 GB</td>
 </tr>
 </tbody>
 </table></div>
-<p>The files add up to about 157 s of processor time. Plan for this:
-keep each page in its own file, build with several jobs, and give the
-build machine memory for the largest page. Several jobs at once multiply
-the memory.</p>
+<p>The files add up to about 1920 G instructions. Plan for this: keep
+each page in its own file, build with several jobs, and give the build
+machine memory for the largest page (2.5 GB). Several jobs at once
+multiply the memory.</p>
 <h2 id="what-it-costs">What it costs</h2>
 <p>The first column is the port at commit <code>747c741</code>, before
 it used <code>crui::list</code> and <code>crui::each</code>. The second
-is the port at commit <code>d0df2dd</code>, as it was then. Both were
-measured on 2026-11-17 on one machine in one sitting, with LVGL v9.6.0
-and GCC 16.2, with the same test and the same four jobs in the queue.
-Nothing else was compiling during the compile measurements.</p>
+is the port at commit <code>d0df2dd</code>, as it was then. The first
+column was measured on 2026-11-17 on one machine in one sitting, with
+LVGL v9.6.0 and GCC 16.2, with the same test and the same four jobs in
+the queue, and is kept as it was. The rows of heap, widgets and compile
+cost of the second column were measured again on 2026-12-02 with the
+test <code>printer_cost</code> and <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>;
+the row of constant evaluation seconds is still the one of
+2026-11-17.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -767,17 +773,17 @@ window</td>
 <tr>
 <td>Heap in use after the home page is shown</td>
 <td>48544 bytes</td>
-<td>43080 bytes</td>
+<td>42,648 bytes</td>
 </tr>
 <tr>
 <td>Heap in use after the Print page is open too</td>
 <td>89128 bytes</td>
-<td>83720 bytes</td>
+<td>83,784 bytes</td>
 </tr>
 <tr>
 <td>Widgets with the Print page open</td>
 <td>258</td>
-<td>251</td>
+<td>252</td>
 </tr>
 <tr>
 <td>A second of printing: widgets deleted, widgets made</td>
@@ -798,18 +804,18 @@ window</td>
 <td>Switch home to settings, deleting first: peak heap above an empty
 host</td>
 <td>14616 bytes</td>
-<td>14912 bytes</td>
+<td>15,312 bytes</td>
 </tr>
 <tr>
 <td>The same by assigning the new page: peak heap above an empty
 host</td>
 <td>46288 bytes</td>
-<td>44688 bytes</td>
+<td>44,784 bytes</td>
 </tr>
 <tr>
 <td>Compile of the port's sources: instructions</td>
 <td>2340 billion (10 files)</td>
-<td>2178 billion (9 files)</td>
+<td>1920 billion (9 files)</td>
 </tr>
 <tr>
 <td>Compile of the port's sources: constant evaluation</td>
@@ -819,7 +825,7 @@ host</td>
 <tr>
 <td>Compile, the largest file: peak memory</td>
 <td>2.7 GB (<code>queue_view.cpp</code>)</td>
-<td>3.4 GB (<code>print_page.cpp</code>)</td>
+<td>2.5 GB (<code>usb_page.cpp</code>)</td>
 </tr>
 </tbody>
 </table></div>

@@ -164,7 +164,7 @@ error: static assertion failed: crui: wrong value for this property. It takes a 
 #include <crui/list.hpp>  // and crui::list, because this file shows a list
 ```
 
-A file that includes `<crui/all.hpp>` compiles about <!-- number: include_all.extra_g_instructions -->4.8<!-- /number --> G instructions slower (measured <!-- number: include_all.date -->2026-12-01<!-- /number -->) than one that includes `<crui/crui.hpp>`, before it makes a widget. The examples include exactly what they use; the quick start and the code on these pages include `<crui/all.hpp>`.
+A file that includes `<crui/all.hpp>` compiles about <!-- number: measured.derived.all_extra_g|1 -->5.0<!-- /number --> G instructions slower (measured <!-- number: measured.date -->2026-12-02<!-- /number -->) than one that includes `<crui/crui.hpp>`, before it makes a widget. The examples include exactly what they use; the quick start and the code on these pages include `<crui/all.hpp>`.
 
 ## The headers and their names
 
@@ -706,7 +706,7 @@ constexpr auto track_row = crui::button(
 
 Checked: no tool checks this rule yet.
 
-Measured on 2026-11-17, see [lists.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md). A row of two labels took 960 bytes of LVGL's heap through `crui::each`, and 1094 bytes as a tree of its own with copied texts.
+Measured on 2026-12-02, see [lists.cpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/lists.cpp). A row of two labels took <!-- number: measured_run.lists.row_each_bytes -->960<!-- /number --> bytes of LVGL's heap through `crui::each`, and <!-- number: measured_run.lists.row_mounted_bytes -->1,093<!-- /number --> bytes as a tree of its own with copied texts.
 
 Guide: [Lists](lists.md).
 
@@ -796,7 +796,7 @@ No snippet yet: the window platform hides its display (`examples/window/behaviou
 
 Checked: no tool checks this rule yet.
 
-Measured on 2026-11-19, see [visibility.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md). 24 animated arcs drawn into a frame nobody saw took 438 M instructions a second. With nothing marked for redraw, as on a hidden display, they took 15 M. The nightly probe `visibility_invalidation_off` measures it again.
+Measured on 2026-12-01, see [probes.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/metrics/probes.json). 24 animated arcs drawn into a frame nobody saw took <!-- number: nightly_probes.visibility_visible_m|0 -->445<!-- /number --> M instructions a second. With nothing marked for redraw, as on a hidden display, they took <!-- number: nightly_probes.visibility_invalidation_off_m|0 -->14<!-- /number --> M. The nightly probe `visibility_invalidation_off` measures it again.
 
 Guide: [Application and loop](application.md).
 
@@ -880,7 +880,7 @@ No snippet yet: the ball of the bounce scene (`examples/bounce/scene.hpp`) is on
 
 Checked: no tool checks this rule yet.
 
-Measured on 2026-11-19, see [visibility.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md). 24 arcs of 70 by 70 pixels, animated without end on a 480 by 320 display, took 438 M instructions a second. The nightly probe `visibility_visible` measures it again.
+Measured on 2026-12-01, see [probes.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/metrics/probes.json). 24 arcs of 70 by 70 pixels, animated without end on a 480 by 320 display, took <!-- number: nightly_probes.visibility_visible_m|0 -->445<!-- /number --> M instructions a second. The nightly probe `visibility_visible` measures it again.
 
 Guide: [Animation](animation.md).
 
@@ -906,7 +906,7 @@ Checked by the build (`cmake/check_includes.cmake`), in every target that links 
 parts.hpp:8: crui::list needs #include <crui/list.hpp>
 ```
 
-Measured on 2026-11-20, see [header-structure.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/header-structure.md). A file that includes only the core: 9.01 G instructions, against 13.00 G for all headers before the split. On top of the core, look.hpp adds 3.28 G, font.hpp 1.97 G and list.hpp 0.17 G. The nightly probe `include_lv` measures it again.
+Measured on 2026-12-02, see [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py). A file that includes only the core: <!-- number: measured.derived.core_g|1 -->9.6<!-- /number --> G instructions, and <!-- number: measured.derived.all_extra_g|1 -->5.0<!-- /number --> G more with all headers. On top of the core, look.hpp adds <!-- number: measured.derived.hdr_look_g|1 -->3.3<!-- /number --> G, font.hpp <!-- number: measured.derived.hdr_font_g|1 -->2.5<!-- /number --> G, and list.hpp less than 0.2 G. The nightly probe `include_lv` measures it again.
 
 Wins over the ease of one header for everything, which is worth it in a first program only.
 
@@ -931,7 +931,7 @@ int main() {
 
 Checked: no tool checks this rule yet.
 
-Measured on 2026-11-19, see [compile-diagnosis.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md). A file with one mounted label: 54 G instructions. A drawn font adds about 45 G to a file. Five fonts were 234 G of the 341 G of the printer's Print page. The nightly probe `one_label` measures it again.
+Measured on 2026-12-02, see [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py). A file with one mounted label: <!-- number: measured.labels_1.g|0 -->39<!-- /number --> G instructions. A drawn font adds about <!-- number: measured.derived.font_draw_g|0 -->51<!-- /number --> G to a file. The printer's Print page is <!-- number: measured.printer_print_page.g|0 -->326<!-- /number --> G. The nightly probe `one_label` measures it again.
 
 Guide: Keeping builds fast (not written yet).
 
@@ -1030,7 +1030,7 @@ constexpr auto ui = crui::column(
 
 Checked: no tool checks this rule yet.
 
-Measured on 2026-11-19, see [compile-diagnosis.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md). Ten labels: 55.8 G instructions. Each bound to a state: 56.0 G. Each with an id: 55.8 G. Each with three more properties: 59.1 G. The nightly probe `large_tree` measures it again.
+Measured on 2026-12-02, see [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py). Ten labels: <!-- number: measured.derived.ten_labels_g|1 -->41.5<!-- /number --> G instructions. Each bound to a state: <!-- number: measured.derived.ten_bound_g|1 -->41.3<!-- /number --> G. Each with an id: <!-- number: measured.derived.ten_ids_g|1 -->41.1<!-- /number --> G. The nightly probe `large_tree` measures it again.
 
 Guide: Keeping builds fast (not written yet).
 
@@ -3024,7 +3024,7 @@ A misspelled property is not named. GCC 16.2 says `no match for call to '(const 
 | RAM | A tree is a constant. At run time CppReflectUI keeps only what the mounted object holds, which the compiler sizes. | [mounted_storage.cpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/mounted_storage.cpp), from the test |
 | ROM | not measured yet | not measured yet |
 | Stack | not measured yet | not measured yet |
-| Compile time | A widget kind costs a file about 5.6 G instructions the first time it appears, and each further node about 0.2 G. | [compile-diagnosis.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md), measured 2026-11-19 |
+| Compile time | A widget kind costs a file about <!-- number: measured.derived.kind_first_g|1 -->4.8<!-- /number --> G instructions the first time it appears, and each further node about <!-- number: measured.derived.node_g|1 -->0.2<!-- /number --> G. | [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py), measured <!-- number: measured.date -->2026-12-02<!-- /number --> |
 
 ## Rules
 
@@ -3298,7 +3298,7 @@ These mistakes stop the build too, each with a test of its own in `tests/fail/`:
 | RAM | A state is its value and the head of its list of followers, in the global itself. A bound widget adds a node on LVGL's heap, freed with the widget; a computed and an effect keep their nodes inside themselves. | [props.hpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/props.hpp) and [computed.hpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/computed.hpp), from the code |
 | ROM | not measured yet | not measured yet |
 | Stack | not measured yet | not measured yet |
-| Compile time | A binding costs almost nothing once a file has the widget: ten labels took 55.8 G instructions, and 56.0 G with each bound to a state. | [compile-diagnosis.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md), measured 2026-11-19 |
+| Compile time | A binding costs almost nothing once a file has the widget: ten labels took <!-- number: measured.derived.ten_labels_g|1 -->41.5<!-- /number --> G instructions, and <!-- number: measured.derived.ten_bound_g|1 -->41.3<!-- /number --> G with each bound to a state. | [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py), measured <!-- number: measured.date -->2026-12-02<!-- /number --> |
 
 ## Rules
 
@@ -3426,7 +3426,7 @@ These stop the build too, each with a test of its own in `tests/fail/`:
 | RAM | A view is one pointer. A `crui::weak` adds a handler on its widget, which LVGL keeps on its heap. | [owned.hpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/owned.hpp), from the code |
 | ROM | not measured yet | not measured yet |
 | Stack | One `set` stays within a budget of 4 KB of stack on a Cortex-M4, checked every night. | [stack_budget.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/stack_budget.py), the budget |
-| Compile time | An id costs nothing measurable: ten labels took 55.8 G instructions, with and without an id each. | [compile-diagnosis.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/compile-diagnosis.md), measured 2026-11-19 |
+| Compile time | An id costs nothing measurable: ten labels took <!-- number: measured.derived.ten_labels_g|1 -->41.5<!-- /number --> G instructions, and <!-- number: measured.derived.ten_ids_g|1 -->41.1<!-- /number --> G with an id each. | [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py), measured <!-- number: measured.date -->2026-12-02<!-- /number --> |
 
 ## Rules
 
@@ -4064,10 +4064,10 @@ These mistakes stop the build too, each with a test of its own in `tests/fail/`:
 | Cost | What we know | Where it comes from |
 |---|---|---|
 | Processor time | A change builds, moves or deletes the widgets of one row. When a job was added to the printer's queue of six, the port's own loop built all six cards again and `crui::each` built none. | [lists.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md), measured 2026-11-17 |
-| RAM | The list is a global of N rows and takes no heap. A row takes the heap of its widgets: 960 bytes for two labels on a 64-bit host. A view of a list of 20 keeps 200 bytes. | [lists.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md), measured 2026-11-17 |
+| RAM | The list is a global of N rows and takes no heap. A row takes the heap of its widgets: <!-- number: measured_run.lists.row_each_bytes -->960<!-- /number --> bytes for two labels on a 64-bit host. A view of a list of 20 keeps <!-- number: measured_run.lists.view_of_20_bytes -->208<!-- /number --> bytes. | [tests/lists.cpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/lists.cpp), measured <!-- number: measured_run.date -->2026-12-02<!-- /number --> |
 | ROM | One list with `crui::each` and five kinds of change: 4260 bytes of code at `-Os` on a 64-bit host. A second list in the same file: 1384 bytes more. | [lists.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md), measured 2026-11-17 |
 | Stack | not measured yet | not measured yet |
-| Compile time | `<crui/list.hpp>` adds 0.17 G instructions to a file, against 9.01 G for the core alone. A row template costs what the same widgets cost written out. | [header-structure.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/header-structure.md), measured 2026-11-20 |
+| Compile time | `<crui/list.hpp>` adds less than 0.2 G instructions to a file (the spread of the runs), against <!-- number: measured.derived.core_g|1 -->9.6<!-- /number --> G for the core alone. A row template costs what the same widgets cost written out. | [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py), measured <!-- number: measured.date -->2026-12-02<!-- /number --> |
 
 ## Rules
 
@@ -4822,23 +4822,23 @@ crui::label({.text = "21.5", .style = {.text_font = crui::font_of<"text.numeral-
 
 - The names are those of `crui/signal_type.hpp`: `dark_with_type`, `day_with_type`, `body_font`, `label_font`, `type_tokens`. The fonts are the same glyphs, and the pictures are the same pixels. Include one of the two headers in a program, not both: the second stops the build and says so.
 - The library draws the eight text styles of Signal, each in a file of its own (`lib/signal_type`). `title`, `label`, `body` and `caption` have the characters from the space to the tilde; the four `numeral-*` sizes have the sixteen of `numerals`. The linker takes only the fonts that the program names.
-- A file that includes the header draws nothing: 78 G instructions instead of 250 G for the same screen. The library pays once, 108 G to 118 G for each font, side by side.
+- A file that includes the header draws nothing: <!-- number: measured.signal_linked_test.g|0 -->91<!-- /number --> G instructions instead of <!-- number: measured.signal_type_test.g|0 -->265<!-- /number --> G for the same screen. The library pays once, <!-- number: measured.derived.lib_font_min_g|0 -->74<!-- /number --> G to <!-- number: measured.derived.lib_font_max_g|0 -->130<!-- /number --> G for each font, side by side.
 - `crui::signal::type` and `crui::signal::numerals` exist only in `crui/signal_type.hpp`, since they hold the font files.
 - A font of the library is named with the design of Signal, `crui::font_of<"text.title", crui::signal::type_design>`. The build stops, before the link, when a file names one and the program links no library that draws it: `the font 'text.title' of the design crui::signal::type_design has no file that draws it. Link the library that draws it`.
 
 ### What the typefaces cost
 
-Measured once on one machine, with `-Os` for the flash. The 208 px rows were measured again once the compiler drew fonts glyph by glyph. The compile time comes on top of `crui/signal.hpp`.
+Compile time measured on <!-- number: measured.date -->2026-12-02<!-- /number --> with [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py): the instructions of the file of the library that draws the font, which already includes Signal's design. The size in flash is from an earlier measurement, with `-Os`.
 
-| Font | Characters | Compile time | In flash |
+| Font | Characters | Compile time, G instructions | In flash |
 |---|---|---|---|
-| `body` and `label`, 16 px: what the header makes | 95 each | about 7 s | 13 KB |
-| `type` at `title`, 24 px | 95 | about 4 s | 11 KB |
-| `numerals` at `numeral-m`, 40 px | 16 | under 1 s | 4 KB |
-| `numerals` at `numeral-l`, 72 px | 16 | about 2 s | 11 KB |
-| `numerals` at `numeral-xl`, 104 px | 16 | about 3 s | 20 KB |
-| `numerals` at `numeral-2xl`, 208 px | 16 | about 6 s | 75 KB |
-| `type` at `numeral-l`, 72 px | 95 | about 11 s | 62 KB |
+| `body` and `label`, 16 px: what the header makes | 95 each | <!-- number: measured.lib_text_body.g|0 -->120<!-- /number --> | 13 KB |
+| `type` at `title`, 24 px | 95 | <!-- number: measured.lib_text_title.g|0 -->121<!-- /number --> | 11 KB |
+| `numerals` at `numeral-m`, 40 px | 16 | <!-- number: measured.lib_text_numeral_m.g|0 -->74<!-- /number --> | 4 KB |
+| `numerals` at `numeral-l`, 72 px | 16 | <!-- number: measured.lib_text_numeral_l.g|0 -->79<!-- /number --> | 11 KB |
+| `numerals` at `numeral-xl`, 104 px | 16 | <!-- number: measured.lib_text_numeral_xl.g|0 -->87<!-- /number --> | 20 KB |
+| `numerals` at `numeral-2xl`, 208 px | 16 | <!-- number: measured.lib_text_numeral_2xl.g|0 -->130<!-- /number --> | 75 KB |
+| `type` at `numeral-l`, 72 px | 95 | not measured again | 62 KB |
 | `type` at `numeral-xl`, 104 px | 95 | about 21 s | 123 KB |
 | `type` at `numeral-2xl`, 208 px | 95 | about 34 s | 480 KB |
 
@@ -4860,7 +4860,7 @@ constexpr auto indicator = crui::signal::lamps.dark.green;  // lamps.day.green, 
 
 - A lamp colour is never a value, a state or a control. Normal has no colour in Signal.
 - The colours are in `include/crui/signal/lamps.json`, written from the design file by `tools/signal_tokens.py`: every colour named `lamp-...` goes there, and not into the files of the themes.
-- The header costs about 0.3 G instructions of compile time in the file that includes it. `crui/signal.hpp` and `crui/signal_type.hpp` do not include it, so a program without tell-tales pays nothing.
+- The header costs about <!-- number: measured.derived.lamps_g|1 -->0.5<!-- /number --> G instructions of compile time in the file that includes it. `crui/signal.hpp` and `crui/signal_type.hpp` do not include it, so a program without tell-tales pays nothing.
 
 ### Motion
 
@@ -5700,9 +5700,9 @@ constexpr auto price = price_type(tok.text.body);  // the default characters, an
 ```
 
 - It goes where the characters go: the fourth value of a typeface entry, or `crui::font<ttf>(size, crui::ascii_plus<"€·">)`. The split form takes the same typeface.
-- Each extra character costs what one of the 95 costs: about 0.75 G instructions of the compiler and about 120 bytes of flash at 16 px (measured with Barlow Medium). Two extra characters make a font 2.4 percent slower to build and 240 bytes larger.
+- Each extra character costs what one of the 95 costs: about <!-- number: measured.derived.font_per_char_g|1 -->1.0<!-- /number --> G instructions of the compiler and about 120 bytes of flash at 16 px (measured with Barlow Medium). Two extra characters make a font <!-- number: measured.derived.font_two_extra_percent|1 -->3.5<!-- /number --> percent slower to build and 240 bytes larger.
 - The first character outside the range turns the character map into a list: 2 bytes for each character of the font, about 200 bytes once, and LVGL finds a glyph by a search in the list and not by its place. Characters up to U+FFFF, 255 in all.
-- `crui::latin1` is the default set and the accents of Latin-1 (U+00A0 to U+00FF), 191 characters, and `crui::latin1_plus<"€">` adds more: a text in French, German, Spanish, Italian or Portuguese. **It is the dear one**: 96 more glyphs than the default set cost about 86 G instructions of the compiler (a build of 11 seconds and 0.9 GB for one font at 16 px, against 64 G) and about 12 KB of flash for each font and size. Name the few accents that a text needs with `crui::ascii_plus<"éè">` when it needs a few.
+- `crui::latin1` is the default set and the accents of Latin-1 (U+00A0 to U+00FF), 191 characters, and `crui::latin1_plus<"€">` adds more: a text in French, German, Spanish, Italian or Portuguese. **It is the dear one**: 96 more glyphs than the default set cost about <!-- number: measured.derived.font_latin1_extra_g|0 -->86<!-- /number --> G instructions of the compiler (a build of <!-- number: measured.font_16_latin1.g|0 -->149<!-- /number --> G and <!-- number: measured.font_16_latin1.peak_gb|1 -->2.0<!-- /number --> GB for one font at 16 px, against <!-- number: measured.derived.font_16_g|0 -->63<!-- /number --> G and <!-- number: measured.font_16.peak_gb|1 -->0.9<!-- /number --> GB) and about 12 KB of flash for each font and size. Name the few accents that a text needs with `crui::ascii_plus<"éè">` when it needs a few.
 - Latin-1 stops at U+00FF. Polish (ą ć ę ł ń ś ź ż), Czech, Turkish and the euro sign are outside it: name them with `crui::ascii_plus` or `crui::latin1_plus<"ąćęłńśźż€">`.
 - A character the file lacks stops the build and names it. Text that is not UTF-8 stops it, and so do more than 255 characters.
 
@@ -5834,18 +5834,18 @@ constexpr auto ui = crui::column(
 
 ## What a font costs
 
-Barlow Medium with its 95 characters, measured once on one machine:
+Barlow Medium with its 95 characters, measured on <!-- number: measured.date -->2026-12-02<!-- /number --> with [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py): the instructions that a file pays on top of the core, and a size in flash from an earlier measurement.
 
-| Size | Compile time | In flash |
+| Size | Compile time, G instructions | In flash |
 |---|---|---|
-| 14 px | about 3.5 s | about 5 KB |
-| 24 px | about 4.5 s | about 10 KB |
-| 48 px | about 7.5 s | about 32 KB |
+| 14 px | <!-- number: measured.derived.font_14_marginal_g|0 -->53<!-- /number --> | about 5 KB |
+| 24 px | <!-- number: measured.derived.font_24_marginal_g|0 -->58<!-- /number --> | about 10 KB |
+| 48 px | <!-- number: measured.derived.font_48_marginal_g|0 -->76<!-- /number --> | about 32 KB |
 
 - The font file itself does not reach the program.
 - Kerning pairs add three bytes each. Barlow Medium at 32 px has 748 among these characters.
-- The characters cost more compile time than the size does. A font of sixteen characters at 16 px takes about half a second.
-- A large font costs memory in the compiler. Barlow Condensed with 95 characters at 208 px takes about 34 s and 5.4 GB.
+- The characters cost more compile time than the size does. A font of sixteen characters at 16 px takes <!-- number: measured.font_16_sixteen.g|0 -->19<!-- /number --> G instructions, against <!-- number: measured.font_16.g|0 -->63<!-- /number --> G for the 95.
+- A large font costs memory in the compiler. Barlow Condensed with 95 characters at 208 px takes <!-- number: measured.font_208.g|0 -->401<!-- /number --> G instructions and <!-- number: measured.font_208.peak_gb|1 -->2.3<!-- /number --> GB.
 - Make each font in one file, so that only that file pays the compile time: see "Fonts of a project in several files".
 - Each font drawn in place keeps about 0.7 GB of the compiler's memory until the file's next function definition: GCC cleans up its constant evaluation only after a function. `crui::font_of` bounds this too, with one font in each file. A one-file program that draws many fonts in place can put a function definition after each font instead. Ten fonts in one file peaked at 4.45 GB, and at 0.98 GB with these lines (measured on 2026-11-28 with `-c`; `-fsyntax-only` frees nothing, so it shows the larger number):
 
@@ -5952,7 +5952,7 @@ error: constexpr message: crui: there is no icon 'arow-left' in Phosphor. Did yo
 
 ## What it costs
 
-- A file that names icons pays for the table once, about 0.3 G instructions, and about 0.02 G for each icon: eight icons add 0.5 G to a file that costs 9 G with nothing in it. The font file is a header of its own, because embedding it costs 1 G in each file that reads it.
+- A file that names icons pays for the table once, about <!-- number: measured.derived.icons_table_g|1 -->0.2<!-- /number --> G instructions, and about <!-- number: measured.derived.icons_each_g|2 -->0.01<!-- /number --> G for each icon: eight icons add <!-- number: measured.derived.icons_eight_g|1 -->0.3<!-- /number --> G to a file that costs <!-- number: measured.derived.core_g|1 -->9.6<!-- /number --> G with nothing in it. The font file is a header of its own, because embedding it costs 1 G in each file that reads it.
 - A font of a few icons draws in well under a second (24 px, four glyphs).
 - On the device, nothing but the glyph pictures: the font file does not reach the program.
 
@@ -6034,13 +6034,13 @@ constexpr auto steam = crui::mask_file<steam_png>;
 
 ## What a picture costs
 
-Measured once on one machine, as the work of the compiler:
+Measured on <!-- number: measured.date -->2026-12-02<!-- /number --> with [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py), as the work of the compiler on top of the core; the size in flash is the pixels:
 
-| Picture | Compile time | In flash, 16-bit display |
+| Picture | Compile time, G instructions | In flash, 16-bit display |
 |---|---|---|
-| 32 x 32, see-through | about 0.1 s | 3 KB |
-| 128 x 128, see-through | about 1.4 s | 48 KB |
-| 128 x 128, opaque | about 1.3 s | 32 KB |
+| 32 x 32, see-through | <!-- number: measured.derived.image_32_alpha_marginal_g|1 -->1.0<!-- /number --> | 3 KB |
+| 128 x 128, see-through | <!-- number: measured.derived.image_128_alpha_marginal_g|1 -->14.3<!-- /number --> | 48 KB |
+| 128 x 128, opaque | <!-- number: measured.derived.image_128_opaque_marginal_g|1 -->11.5<!-- /number --> | 32 KB |
 
 ## The size limit
 
@@ -6356,7 +6356,7 @@ These stop the build too, each with a test of its own in `tests/fail/`:
 
 | Cost | What we know | Where it comes from |
 |---|---|---|
-| Processor time | 24 animated arcs drawn into a frame nobody saw took 438 M instructions a second. With the display hidden, nothing is marked for drawing, and they took 15 M. | [visibility.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/visibility.md), measured 2026-11-19 |
+| Processor time | 24 animated arcs drawn into a frame nobody saw took <!-- number: nightly_probes.visibility_visible_m|0 -->445<!-- /number --> M instructions a second. With the display hidden, nothing is marked for drawing, and they took <!-- number: nightly_probes.visibility_invalidation_off_m|0 -->14<!-- /number --> M. | [the nightly probes](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/metrics/probes.json) `visibility_visible` and `visibility_invalidation_off`, run <!-- number: nightly_probes.date -->2026-12-01<!-- /number --> |
 | RAM | The frame or the band is the program's own memory, of the size its type gives. | [display.hpp](https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/display.hpp), from the code |
 | ROM | not measured yet | not measured yet |
 | Stack | not measured yet | not measured yet |
@@ -7783,46 +7783,46 @@ crui::task<> rise(crui::obj a, crui::obj b, crui::obj c, crui::obj d) {
 
 ## What a page costs to compile
 
-Measured on 2026-11-17 with GCC 16.2 and nothing else compiling, at the project's normal limit for constant evaluation.
-The time is the processor time of the compiler, and the memory is its peak.
+Measured on <!-- number: measured.date -->2026-12-02<!-- /number --> with GCC 16 and [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py), at the project's normal limit for constant evaluation.
+The cost is the instructions of the compiler, and the memory is its peak.
 
-| File | Time | Memory |
+| File | G instructions | Memory |
 |---|---|---|
-| `copy.cpp` | 19 s | 2.6 GB |
-| `scan.cpp` | 19 s | 2.6 GB |
-| `print_page.cpp` | 25 s | 3.4 GB |
-| `usb_page.cpp` | 18 s | 2.6 GB |
-| `home_page.cpp` | 28 s | 2.8 GB |
-| `settings_page.cpp` | 19 s | 2.3 GB |
-| `ink_page.cpp` | 15 s | 1.7 GB |
-| `shell.cpp` | 11 s | 0.7 GB |
-| `queue.cpp` | 3 s | 0.4 GB |
+| `copy.cpp` | <!-- number: measured.printer_copy.g|0 -->236<!-- /number --> | <!-- number: measured.printer_copy.peak_gb|1 -->1.6<!-- /number --> GB |
+| `scan.cpp` | <!-- number: measured.printer_scan.g|0 -->235<!-- /number --> | <!-- number: measured.printer_scan.peak_gb|1 -->1.4<!-- /number --> GB |
+| `print_page.cpp` | <!-- number: measured.printer_print_page.g|0 -->326<!-- /number --> | <!-- number: measured.printer_print_page.peak_gb|1 -->1.4<!-- /number --> GB |
+| `usb_page.cpp` | <!-- number: measured.printer_usb_page.g|0 -->238<!-- /number --> | <!-- number: measured.printer_usb_page.peak_gb|1 -->2.5<!-- /number --> GB |
+| `home_page.cpp` | <!-- number: measured.printer_home_page.g|0 -->378<!-- /number --> | <!-- number: measured.printer_home_page.peak_gb|1 -->2.3<!-- /number --> GB |
+| `settings_page.cpp` | <!-- number: measured.printer_settings_page.g|0 -->233<!-- /number --> | <!-- number: measured.printer_settings_page.peak_gb|1 -->2.2<!-- /number --> GB |
+| `ink_page.cpp` | <!-- number: measured.printer_ink_page.g|0 -->183<!-- /number --> | <!-- number: measured.printer_ink_page.peak_gb|1 -->1.6<!-- /number --> GB |
+| `shell.cpp` | <!-- number: measured.printer_shell.g|0 -->77<!-- /number --> | <!-- number: measured.printer_shell.peak_gb|1 -->0.5<!-- /number --> GB |
+| `queue.cpp` | <!-- number: measured.printer_queue.g|0 -->15<!-- /number --> | <!-- number: measured.printer_queue.peak_gb|1 -->0.3<!-- /number --> GB |
 
-The files add up to about 157 s of processor time.
-Plan for this: keep each page in its own file, build with several jobs, and give the build machine memory for the largest page.
+The files add up to about <!-- number: measured.derived.printer_sum_g|0 -->1920<!-- /number --> G instructions.
+Plan for this: keep each page in its own file, build with several jobs, and give the build machine memory for the largest page (<!-- number: measured.derived.printer_largest_gb|1 -->2.5<!-- /number --> GB).
 Several jobs at once multiply the memory.
 
 ## What it costs
 
 The first column is the port at commit `747c741`, before it used `crui::list` and `crui::each`.
 The second is the port at commit `d0df2dd`, as it was then.
-Both were measured on 2026-11-17 on one machine in one sitting, with LVGL v9.6.0 and GCC 16.2, with the same test and the same four jobs in the queue.
-Nothing else was compiling during the compile measurements.
+The first column was measured on 2026-11-17 on one machine in one sitting, with LVGL v9.6.0 and GCC 16.2, with the same test and the same four jobs in the queue, and is kept as it was.
+The rows of heap, widgets and compile cost of the second column were measured again on <!-- number: measured_run.date -->2026-12-02<!-- /number --> with the test `printer_cost` and [docs_measure.py](https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py); the row of constant evaluation seconds is still the one of 2026-11-17.
 
 | What | Before | After |
 |---|---|---|
 | Lines of C++ in the port, without the screenshot tool and the window | 1326 | 1244 |
-| Heap in use after the home page is shown | 48544 bytes | 43080 bytes |
-| Heap in use after the Print page is open too | 89128 bytes | 83720 bytes |
-| Widgets with the Print page open | 258 | 251 |
+| Heap in use after the home page is shown | 48544 bytes | <!-- number: measured_run.printer_cost.heap_home -->42,648<!-- /number --> bytes |
+| Heap in use after the Print page is open too | 89128 bytes | <!-- number: measured_run.printer_cost.heap_print -->83,784<!-- /number --> bytes |
+| Widgets with the Print page open | 258 | <!-- number: measured_run.printer_cost.widgets_print -->252<!-- /number --> |
 | A second of printing: widgets deleted, widgets made | 196, 196 | 0, 0 |
-| A job is added: widgets deleted, widgets made | 196, 245 | 0, 52 |
-| A job is cancelled: widgets deleted, widgets made | 245, 196 | 52, 0 |
-| Switch home to settings, deleting first: peak heap above an empty host | 14616 bytes | 14912 bytes |
-| The same by assigning the new page: peak heap above an empty host | 46288 bytes | 44688 bytes |
-| Compile of the port's sources: instructions | 2340 billion (10 files) | 2178 billion (9 files) |
+| A job is added: widgets deleted, widgets made | 196, 245 | 0, <!-- number: measured_run.printer_cost.job_added_made -->52<!-- /number --> |
+| A job is cancelled: widgets deleted, widgets made | 245, 196 | <!-- number: measured_run.printer_cost.job_cancelled_deleted -->52<!-- /number -->, 0 |
+| Switch home to settings, deleting first: peak heap above an empty host | 14616 bytes | <!-- number: measured_run.printer_cost.shown_peak_above_empty -->15,312<!-- /number --> bytes |
+| The same by assigning the new page: peak heap above an empty host | 46288 bytes | <!-- number: measured_run.printer_cost.both_pages_above_empty -->44,784<!-- /number --> bytes |
+| Compile of the port's sources: instructions | 2340 billion (10 files) | <!-- number: measured.derived.printer_sum_g|0 -->1920<!-- /number --> billion (9 files) |
 | Compile of the port's sources: constant evaluation | 136.7 s | 124.5 s |
-| Compile, the largest file: peak memory | 2.7 GB (`queue_view.cpp`) | 3.4 GB (`print_page.cpp`) |
+| Compile, the largest file: peak memory | 2.7 GB (`queue_view.cpp`) | <!-- number: measured.derived.printer_largest_gb|1 -->2.5<!-- /number --> GB (`usb_page.cpp`) |
 
 Reproduce the heap and widget rows with the test `printer_cost`.
 For the before column, copy `tests/printer_cost.cpp` into a checkout of `747c741`, and add it to `tests/CMakeLists.txt`.

@@ -222,29 +222,32 @@ coloured pixels.</li>
 <code>.image_recolor_opa</code> of 255.</li>
 </ul>
 <h2 id="what-a-picture-costs">What a picture costs</h2>
-<p>Measured once on one machine, as the work of the compiler:</p>
+<p>Measured on 2026-12-02 with <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>,
+as the work of the compiler on top of the core; the size in flash is the
+pixels:</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Picture</th>
-<th scope="col">Compile time</th>
+<th scope="col">Compile time, G instructions</th>
 <th scope="col">In flash, 16-bit display</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>32 x 32, see-through</td>
-<td>about 0.1 s</td>
+<td>1.0</td>
 <td>3 KB</td>
 </tr>
 <tr>
 <td>128 x 128, see-through</td>
-<td>about 1.4 s</td>
+<td>14.3</td>
 <td>48 KB</td>
 </tr>
 <tr>
 <td>128 x 128, opaque</td>
-<td>about 1.3 s</td>
+<td>11.5</td>
 <td>32 KB</td>
 </tr>
 </tbody>

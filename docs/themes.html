@@ -291,9 +291,9 @@ its own (<code>lib/signal_type</code>). <code>title</code>,
 characters from the space to the tilde; the four <code>numeral-*</code>
 sizes have the sixteen of <code>numerals</code>. The linker takes only
 the fonts that the program names.</li>
-<li>A file that includes the header draws nothing: 78 G instructions
-instead of 250 G for the same screen. The library pays once, 108 G to
-118 G for each font, side by side.</li>
+<li>A file that includes the header draws nothing: 91 G instructions
+instead of 265 G for the same screen. The library pays once, 74 G to 130
+G for each font, side by side.</li>
 <li><code>crui::signal::type</code> and
 <code>crui::signal::numerals</code> exist only in
 <code>crui/signal_type.hpp</code>, since they hold the font files.</li>
@@ -304,16 +304,17 @@ links no library that draws it:
 <code>the font 'text.title' of the design crui::signal::type_design has no file that draws it. Link the library that draws it</code>.</li>
 </ul>
 <h3 id="what-the-typefaces-cost">What the typefaces cost</h3>
-<p>Measured once on one machine, with <code>-Os</code> for the flash.
-The 208 px rows were measured again once the compiler drew fonts glyph
-by glyph. The compile time comes on top of
-<code>crui/signal.hpp</code>.</p>
+<p>Compile time measured on 2026-12-02 with <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>:
+the instructions of the file of the library that draws the font, which
+already includes Signal's design. The size in flash is from an earlier
+measurement, with <code>-Os</code>.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Font</th>
 <th scope="col">Characters</th>
-<th scope="col">Compile time</th>
+<th scope="col">Compile time, G instructions</th>
 <th scope="col">In flash</th>
 </tr>
 </thead>
@@ -322,43 +323,43 @@ by glyph. The compile time comes on top of
 <td><code>body</code> and <code>label</code>, 16 px: what the header
 makes</td>
 <td>95 each</td>
-<td>about 7 s</td>
+<td>120</td>
 <td>13 KB</td>
 </tr>
 <tr>
 <td><code>type</code> at <code>title</code>, 24 px</td>
 <td>95</td>
-<td>about 4 s</td>
+<td>121</td>
 <td>11 KB</td>
 </tr>
 <tr>
 <td><code>numerals</code> at <code>numeral-m</code>, 40 px</td>
 <td>16</td>
-<td>under 1 s</td>
+<td>74</td>
 <td>4 KB</td>
 </tr>
 <tr>
 <td><code>numerals</code> at <code>numeral-l</code>, 72 px</td>
 <td>16</td>
-<td>about 2 s</td>
+<td>79</td>
 <td>11 KB</td>
 </tr>
 <tr>
 <td><code>numerals</code> at <code>numeral-xl</code>, 104 px</td>
 <td>16</td>
-<td>about 3 s</td>
+<td>87</td>
 <td>20 KB</td>
 </tr>
 <tr>
 <td><code>numerals</code> at <code>numeral-2xl</code>, 208 px</td>
 <td>16</td>
-<td>about 6 s</td>
+<td>130</td>
 <td>75 KB</td>
 </tr>
 <tr>
 <td><code>type</code> at <code>numeral-l</code>, 72 px</td>
 <td>95</td>
-<td>about 11 s</td>
+<td>not measured again</td>
 <td>62 KB</td>
 </tr>
 <tr>
@@ -408,7 +409,7 @@ colour in Signal.</li>
 written from the design file by <code>tools/signal_tokens.py</code>:
 every colour named <code>lamp-...</code> goes there, and not into the
 files of the themes.</li>
-<li>The header costs about 0.3 G instructions of compile time in the
+<li>The header costs about 0.5 G instructions of compile time in the
 file that includes it. <code>crui/signal.hpp</code> and
 <code>crui/signal_type.hpp</code> do not include it, so a program
 without tell-tales pays nothing.</li>

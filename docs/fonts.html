@@ -200,9 +200,9 @@ default characters and the ones you add:</p>
 entry, or
 <code>crui::font&lt;ttf&gt;(size, crui::ascii_plus&lt;"€·"&gt;)</code>.
 The split form takes the same typeface.</li>
-<li>Each extra character costs what one of the 95 costs: about 0.75 G
+<li>Each extra character costs what one of the 95 costs: about 1.0 G
 instructions of the compiler and about 120 bytes of flash at 16 px
-(measured with Barlow Medium). Two extra characters make a font 2.4
+(measured with Barlow Medium). Two extra characters make a font 3.5
 percent slower to build and 240 bytes larger.</li>
 <li>The first character outside the range turns the character map into a
 list: 2 bytes for each character of the font, about 200 bytes once, and
@@ -213,9 +213,9 @@ Latin-1 (U+00A0 to U+00FF), 191 characters, and
 <code>crui::latin1_plus&lt;"€"&gt;</code> adds more: a text in French,
 German, Spanish, Italian or Portuguese. <strong>It is the dear
 one</strong>: 96 more glyphs than the default set cost about 86 G
-instructions of the compiler (a build of 11 seconds and 0.9 GB for one
-font at 16 px, against 64 G) and about 12 KB of flash for each font and
-size. Name the few accents that a text needs with
+instructions of the compiler (a build of 149 G and 2.0 GB for one font
+at 16 px, against 63 G and 0.9 GB) and about 12 KB of flash for each
+font and size. Name the few accents that a text needs with
 <code>crui::ascii_plus&lt;"éè"&gt;</code> when it needs a few.</li>
 <li>Latin-1 stops at U+00FF. Polish (ą ć ę ł ń ś ź ż), Czech, Turkish
 and the euro sign are outside it: name them with
@@ -388,30 +388,32 @@ code, and heap for the glyphs it has drawn.</li>
 <li>A theme cannot hold such a font, because a theme is a constant.</li>
 </ul>
 <h2 id="what-a-font-costs">What a font costs</h2>
-<p>Barlow Medium with its 95 characters, measured once on one
-machine:</p>
+<p>Barlow Medium with its 95 characters, measured on 2026-12-02 with <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>:
+the instructions that a file pays on top of the core, and a size in
+flash from an earlier measurement.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Size</th>
-<th scope="col">Compile time</th>
+<th scope="col">Compile time, G instructions</th>
 <th scope="col">In flash</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>14 px</td>
-<td>about 3.5 s</td>
+<td>53</td>
 <td>about 5 KB</td>
 </tr>
 <tr>
 <td>24 px</td>
-<td>about 4.5 s</td>
+<td>58</td>
 <td>about 10 KB</td>
 </tr>
 <tr>
 <td>48 px</td>
-<td>about 7.5 s</td>
+<td>76</td>
 <td>about 32 KB</td>
 </tr>
 </tbody>
@@ -421,9 +423,10 @@ machine:</p>
 <li>Kerning pairs add three bytes each. Barlow Medium at 32 px has 748
 among these characters.</li>
 <li>The characters cost more compile time than the size does. A font of
-sixteen characters at 16 px takes about half a second.</li>
+sixteen characters at 16 px takes 19 G instructions, against 63 G for
+the 95.</li>
 <li>A large font costs memory in the compiler. Barlow Condensed with 95
-characters at 208 px takes about 34 s and 5.4 GB.</li>
+characters at 208 px takes 401 G instructions and 2.3 GB.</li>
 <li>Make each font in one file, so that only that file pays the compile
 time: see "Fonts of a project in several files".</li>
 <li>Each font drawn in place keeps about 0.7 GB of the compiler's memory
