@@ -126,23 +126,23 @@
 <h1 id="tasks">Tasks</h1>
 <p>A task is a coroutine on LVGL's loop: UI steps written top to bottom,
 which wait for events, time and animations.</p>
-<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
 <h2 id="a-task">A task</h2>
 <p>The ball of <code>examples/bounce</code> falls, bounces lower each
 time, rests, and is picked up again. One task says so in order:</p>
 <figure class="code"><figcaption><span>examples/bounce/scene.hpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code>inline <span class="t">lv::task</span>&lt;&gt; bounce(<span class="t">lv::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; box_view) {
+<pre tabindex="0"><code>inline <span class="t">crui::task</span>&lt;&gt; bounce(<span class="t">crui::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; box_view) {
   <span class="k">for</span> (<span class="k">bool</span> to_right = true;; to_right = !to_right) {
-    <span class="t">lv::spawn</span>(slide(box_view, to_right ? left : right, to_right ? right : left), box_view);
+    <span class="t">crui::spawn</span>(slide(box_view, to_right ? left : right, to_right ? right : left), box_view);
     <span class="k">co_await</span> fall(box_view, drop_height);
     <span class="k">for</span> (<span class="k">int</span> height = next_height(drop_height); height &gt; last_height;
          height     = next_height(height)) {
       <span class="k">co_await</span> rise(box_view, height);
       <span class="k">co_await</span> fall(box_view, height);
     }
-    <span class="k">co_await</span> <span class="t">lv::sleep</span>(rest);
+    <span class="k">co_await</span> <span class="t">crui::sleep</span>(rest);
     <span class="k">co_await</span> rise(box_view, drop_height);  <span class="c">// picked up again</span>
-    <span class="k">co_await</span> <span class="t">lv::sleep</span>(held);
+    <span class="k">co_await</span> <span class="t">crui::sleep</span>(held);
   }
 }
 </code></pre>
@@ -153,10 +153,10 @@ one <a href="animation.html">animation</a>.
 motion.</p>
 <h2 id="wait-for-an-event">Wait for an event</h2>
 <figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="t">lv::task</span>&lt;&gt; count_clicks(<span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; button) {
+<pre tabindex="0"><code><span class="t">crui::task</span>&lt;&gt; count_clicks(<span class="t">crui::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; button) {
   <span class="k">for</span> (;;) {  <span class="c">// ends by itself when the button is deleted</span>
     <span class="k">co_await</span> button.next().clicked;
-    <span class="k">co_await</span> <span class="t">lv::sleep</span>(<span class="n">100</span> * ms);
+    <span class="k">co_await</span> <span class="t">crui::sleep</span>(<span class="n">100</span> * ms);
     ++clicks;
   }
 }
@@ -168,21 +168,21 @@ are generated from LVGL's list of events.</p>
 <h2 id="wait-for-the-first-of-several">Wait for the first of
 several</h2>
 <figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="t">lv::task</span>&lt;<span class="k">bool</span>&gt; confirm(<span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; ok, <span class="t">lv::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; cancel) {
-  <span class="k">co_return</span> <span class="k">co_await</span> <span class="t">lv::first</span>(
+<pre tabindex="0"><code><span class="t">crui::task</span>&lt;<span class="k">bool</span>&gt; confirm(<span class="t">crui::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; ok, <span class="t">crui::view</span>&lt;<span class="s">&quot;button&quot;</span>&gt; cancel) {
+  <span class="k">co_return</span> <span class="k">co_await</span> <span class="t">crui::first</span>(
     ok.next().clicked.then([] { <span class="k">return</span> true; }),
     cancel.next().clicked.then([] { <span class="k">return</span> false; }),
-    <span class="t">lv::sleep</span>(<span class="n">5</span> * sec).then([] { <span class="k">return</span> false; })
+    <span class="t">crui::sleep</span>(<span class="n">5</span> * sec).then([] { <span class="k">return</span> false; })
   );
 }
 </code></pre>
 </figure>
-<p><code>lv::first</code> waits for whichever comes first and cancels
+<p><code>crui::first</code> waits for whichever comes first and cancels
 the rest. It returns what the winner's handler returns.</p>
 <h2 id="start-a-task-and-end-it">Start a task, and end it</h2>
 <figure class="code"><div class="bar"><span>C++26</span></div>
-<pre tabindex="0"><code><span class="t">lv::spawn</span>(count_clicks(button));
-<span class="t">lv::spawn</span>(blink(lamp), panel);  <span class="c">// belongs to the panel: it ends when the panel is deleted</span>
+<pre tabindex="0"><code><span class="t">crui::spawn</span>(count_clicks(button));
+<span class="t">crui::spawn</span>(blink(lamp), panel);  <span class="c">// belongs to the panel: it ends when the panel is deleted</span>
 </code></pre>
 </figure>
 <ul>
@@ -200,10 +200,10 @@ from LVGL's allocator.</li>
 </ul>
 <h2 id="work-from-another-thread">Work from another thread</h2>
 <p>Another thread never calls LVGL. It posts work to the UI thread
-through <code>lv::ui_scheduler</code>, in its own header
-<code>&lt;lv/ui_scheduler.hpp&gt;</code>, on a hosted system only:</p>
+through <code>crui::ui_scheduler</code>, in its own header
+<code>&lt;crui/ui_scheduler.hpp&gt;</code>, on a hosted system only:</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
-<pre tabindex="0"><code><span class="t">lv::ui_scheduler</span> ui;  <span class="c">// on the UI thread</span>
+<pre tabindex="0"><code><span class="t">crui::ui_scheduler</span> ui;  <span class="c">// on the UI thread</span>
 
 ui.post([reading] { temperature = reading; });  <span class="c">// from any thread</span>
 <span class="k">co_await</span> ui.schedule();                         <span class="c">// in a task: go on in a later turn of the loop</span>

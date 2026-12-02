@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>The tree and its widgets: CppReflectUI</title>
-<meta name="description" content="A screen is one constant: a tree of widgets that the compiler checks and lv::mount builds.">
+<meta name="description" content="A screen is one constant: a tree of widgets that the compiler checks and crui::mount builds.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/tree.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="The tree and its widgets: CppReflectUI">
-<meta property="og:description" content="A screen is one constant: a tree of widgets that the compiler checks and lv::mount builds.">
+<meta property="og:description" content="A screen is one constant: a tree of widgets that the compiler checks and crui::mount builds.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/tree.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "The tree and its widgets: CppReflectUI", "description": "A screen is one constant: a tree of widgets that the compiler checks and lv::mount builds.", "url": "https://cppreflectui.github.io/docs/tree.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "The tree and its widgets: CppReflectUI", "description": "A screen is one constant: a tree of widgets that the compiler checks and crui::mount builds.", "url": "https://cppreflectui.github.io/docs/tree.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="tree.md">
@@ -125,24 +125,24 @@
   <main id="main" class="doc-body">
 <h1 id="the-tree-and-its-widgets">The tree and its widgets</h1>
 <p>A screen is one constant: a tree of widgets that the compiler checks
-and <code>lv::mount</code> builds.</p>
-<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+and <code>crui::mount</code> builds.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
 <h2 id="the-smallest-example">The smallest example</h2>
 <p>This is the screen of the <a href="quick-start.html">quick
 start</a>:</p>
 <figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
-  <span class="t">lv::label</span>({.text = <span class="s">&quot;Speed&quot;</span>}),
-  <span class="t">lv::arc</span>(
+  <span class="t">crui::label</span>({.text = <span class="s">&quot;Speed&quot;</span>}),
+  <span class="t">crui::arc</span>(
     {
       .range = {<span class="n">0</span>, <span class="n">240</span>},
       .size  = {<span class="n">120</span> * px, <span class="n">120</span> * px},
-      .value = <span class="t">lv::bind</span>(speed),
+      .value = <span class="t">crui::bind</span>(speed),
     },
-    <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="t">lv::bind</span>(speed)})
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="t">crui::bind</span>(speed)})
   ),
-  <span class="t">lv::button</span>({.on_clicked = &amp;reset}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Reset&quot;</span>}))
+  <span class="t">crui::button</span>({.on_clicked = &amp;reset}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Reset&quot;</span>}))
 );
 </code></pre>
 </figure>
@@ -151,13 +151,13 @@ as further arguments. The label inside the arc follows
 <code>speed</code>, and the button's handler <code>reset</code> sets
 it.</p>
 <h2 id="how-it-works">How it works</h2>
-<p><code>lv::props&lt;"arc"&gt;</code> is a struct that C++26 reflection
-builds from LVGL's own C API. It has one member for each
+<p><code>crui::props&lt;"arc"&gt;</code> is a struct that C++26
+reflection builds from LVGL's own C API. It has one member for each
 <code>lv_arc_set_*</code> and <code>lv_obj_set_*</code> function, and
 one for each event, such as <code>on_clicked</code>. Nothing is written
 by hand, and nothing is generated offline.</p>
 <p>A tree is a <code>constexpr</code> value.
-<code>lv::mount&lt;ui&gt;(parent)</code> reads it at compile time,
+<code>crui::mount&lt;ui&gt;(parent)</code> reads it at compile time,
 builds the widgets and returns the object that owns them. An optimized
 build holds only the LVGL calls for the properties that are set.</p>
 <p>The members of a props struct come in four groups: the id, the
@@ -178,22 +178,22 @@ pieces</h3>
 that returns a piece of tree. Here <code>cups_text</code> is a constant,
 and <code>stepper&lt;cups&gt;</code> a part that takes it.</p>
 <figure class="code"><figcaption><span>examples/state/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
-  <span class="t">lv::dropdown</span>({
-    .options  = <span class="t">lv::options_of</span>&lt;drink&gt;,
-    .selected = <span class="t">lv::bind</span>(chosen),
+  <span class="t">crui::dropdown</span>({
+    .options  = <span class="t">crui::options_of</span>&lt;drink&gt;,
+    .selected = <span class="t">crui::bind</span>(chosen),
     .width    = <span class="n">140</span> * px,
   }),
   stepper&lt;cups&gt;(cups_text),
-  <span class="t">lv::slider</span>({
+  <span class="t">crui::slider</span>({
     .range = {<span class="n">1</span>, <span class="n">5</span>},
-    .value = <span class="t">lv::bind</span>(bold),
+    .value = <span class="t">crui::bind</span>(bold),
     .width = <span class="n">200</span> * px,
-  }),                                                    <span class="c">// follows, and writes back</span>
-  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
-  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
-  <span class="t">lv::label</span>({.hidden = <span class="t">lv::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
+  }),                                                        <span class="c">// follows, and writes back</span>
+  <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
+  <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
+  <span class="t">crui::label</span>({.hidden = <span class="t">crui::bind</span>(enough), .text = <span class="s">&quot;Not enough beans&quot;</span>})
 );
 </code></pre>
 </figure>
@@ -201,8 +201,8 @@ and <code>stepper&lt;cups&gt;</code> a part that takes it.</p>
 screen list them.</p>
 <h3 id="reach-a-widget-that-has-no-short-name">Reach a widget that has
 no short name</h3>
-<p><code>lv::widget&lt;"buttonmatrix"&gt;({...})</code> reaches any
-widget of LVGL by its name. <code>lv::place&lt;ui&gt;(screen)</code>
+<p><code>crui::widget&lt;"buttonmatrix"&gt;({...})</code> reaches any
+widget of LVGL by its name. <code>crui::place&lt;ui&gt;(screen)</code>
 builds a tree that keeps nothing at run time, and leaves its widgets to
 the screen.</p>
 <figure class="code"><figcaption><span>examples/lvgl/widgets/buttonmatrix_map.cpp</span><span>C++26</span></figcaption>
@@ -211,7 +211,7 @@ the screen.</p>
 <span class="k">namespace</span> {
 
 <span class="k">using</span> <span class="k">namespace</span> widgets;
-<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
 
 <span class="c">// A 3 by 3 keypad: the &quot;\n&quot; entries end a row, and the last entry is null.</span>
 <span class="c">// The widget keeps a pointer to the map, not a copy.</span>
@@ -219,7 +219,7 @@ the screen.</p>
   <span class="s">&quot;1&quot;</span>, <span class="s">&quot;2&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;\n&quot;</span>, <span class="s">&quot;4&quot;</span>, <span class="s">&quot;5&quot;</span>, <span class="s">&quot;6&quot;</span>, <span class="s">&quot;\n&quot;</span>, <span class="s">&quot;7&quot;</span>, <span class="s">&quot;8&quot;</span>, <span class="s">&quot;9&quot;</span>, nullptr
 };
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::widget</span>&lt;<span class="s">&quot;buttonmatrix&quot;</span>&gt;({
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::widget</span>&lt;<span class="s">&quot;buttonmatrix&quot;</span>&gt;({
   .align = <span class="s">&quot;center&quot;</span>,
   .map   = keypad,
   .size  = {<span class="n">90</span> * pct, <span class="n">200</span> * px},
@@ -227,7 +227,7 @@ the screen.</p>
 
 }  <span class="c">// namespace</span>
 
-<span class="k">void</span> widgets::buttonmatrix_map(<span class="t">lv::obj</span> screen) { <span class="t">lv::place</span>&lt;ui&gt;(screen); }
+<span class="k">void</span> widgets::buttonmatrix_map(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
 </code></pre>
 </figure>
 <h3 id="lay-the-tree-out">Lay the tree out</h3>
@@ -243,30 +243,30 @@ list with a comment between its properties, and says so.</p>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>A property out of order is named:</p>
 <figure class="code"><figcaption><span>tests/fail/props_wrong_order.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
 <span class="c">// The id comes first: a property before it is out of order, and GCC says so.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::label</span>({.text = <span class="s">&quot;x&quot;</span>, .id = <span class="s">&quot;title&quot;</span>});  <span class="c">// order on purpose</span>
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::label</span>({.text = <span class="s">&quot;x&quot;</span>, .id = <span class="s">&quot;title&quot;</span>});  <span class="c">// order on purpose</span>
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>tests/fail/props_wrong_order.cpp:3:30: error: designator order for field &#x27;lv::detail::props_of&lt;lv::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;::type::id&#x27; does not match declaration order in &#x27;lv::detail::lazy_props&lt;lv::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;&#x27; {aka &#x27;const lv::detail::props_of&lt;lv::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;::type&#x27;}
+<pre tabindex="0"><code>tests/fail/props_wrong_order.cpp:3:30: error: designator order for field &#x27;crui::detail::props_of&lt;crui::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;::type::id&#x27; does not match declaration order in &#x27;crui::detail::lazy_props&lt;crui::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;&#x27; {aka &#x27;const crui::detail::props_of&lt;crui::detail::fixed&lt;6&gt;{&quot;label&quot;}, void&gt;::type&#x27;}
 </code></pre>
 </figure>
 <p>A wrong value says what the property takes and what you gave:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a width or x (120 * lv::px, 50 * lv::pct or lv::size_content, not a vertical length). You gave int.
+<pre tabindex="0"><code>error: static assertion failed: crui: wrong value for this property. It takes a width or x (120 * crui::px, 50 * crui::pct or crui::size_content, not a vertical length). You gave int.
 </code></pre>
 </figure>
 <p>A misspelled name of an LVGL value lists the right ones:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: constexpr message: lv: align has no value &#x27;centre&#x27;. Its values: default, top_left, top_mid, top_right, bottom_left, bottom_mid, bottom_right, left_mid, right_mid, center, out_top_left, out_top_mid, out_top_right, out_bottom_left, out_bottom_mid, out_bottom_right, out_left_top, out_left_mid, out_left_bottom, out_right_top, out_right_mid, out_right_bottom.
+<pre tabindex="0"><code>error: constexpr message: crui: align has no value &#x27;centre&#x27;. Its values: default, top_left, top_mid, top_right, bottom_left, bottom_mid, bottom_right, left_mid, right_mid, center, out_top_left, out_top_mid, out_top_right, out_bottom_left, out_bottom_mid, out_bottom_right, out_left_top, out_left_mid, out_left_bottom, out_right_top, out_right_mid, out_right_bottom.
 </code></pre>
 </figure>
 <p>A widget that does not exist stops the build too
 (<code>unknown_widget</code>), and so does an id the tree does not have
 (<code>unknown_id</code>).</p>
 <p>A misspelled property is not named. GCC 16.2 says
-<code>no match for call to '(const lv::detail::factory&lt;...&gt;) (&lt;brace-enclosed initializer list&gt;)'</code>
+<code>no match for call to '(const crui::detail::factory&lt;...&gt;) (&lt;brace-enclosed initializer list&gt;)'</code>
 and points at the line. The <a href="editor-support.html">editor stubs</a>
 mark the name itself.</p>
 <h2 id="what-it-costs">What it costs</h2>
@@ -317,7 +317,7 @@ measured 2026-11-19</td>
 <li><a
 href="rules.html#no-boilerplate-1"><code>no-boilerplate-1</code></a>:
 Write a screen as one constant tree,
-<code>constexpr auto ui = lv::column(...)</code>, and mount it; never
+<code>constexpr auto ui = crui::column(...)</code>, and mount it; never
 create its widgets one by one.</li>
 <li><a href="rules.html#checked-2"><code>checked-2</code></a>: Write an
 LVGL enumerator as its name in quotes, <code>.align = "center"</code>; a
@@ -336,16 +336,16 @@ it should have one property per line.</li>
 times, such as one for a table's cells, has one value per node.</li>
 <li>A child that LVGL makes with an <code>add_</code> function, such as
 a tab or a chart series, has no node yet.</li>
-<li>A tree has one root; <code>lv::place</code> puts several trees on
+<li>A tree has one root; <code>crui::place</code> puts several trees on
 one screen.</li>
 </ul>
 <p>What is planned for the tree is on the <a
 href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <h2 id="names">Names</h2>
-<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::group</code>,
-<code>lv::column</code>, <code>lv::row</code>, <code>lv::widget</code>,
-<code>lv::props</code>, <code>lv::mount</code> and
-<code>lv::place</code>, as <a
+<p><code>&lt;crui/crui.hpp&gt;</code> declares <code>crui::group</code>,
+<code>crui::column</code>, <code>crui::row</code>,
+<code>crui::widget</code>, <code>crui::props</code>,
+<code>crui::mount</code> and <code>crui::place</code>, as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
 lists them. Which properties a widget has, and what each takes, is in
 the reference data: <a

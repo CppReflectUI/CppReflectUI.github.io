@@ -129,7 +129,7 @@ clangd, the language server behind most editors, cannot parse it. One
 CMake line gives clangd stub headers to read instead: the same public
 API, written as plain C++.</p>
 <p>With them your editor completes the members of
-<code>lv::arc({.</code>, shows what each one takes, and marks a wrong
+<code>crui::arc({.</code>, shows what each one takes, and marks a wrong
 name in quotes while you type.</p>
 <h2 id="turn-it-on">Turn it on</h2>
 <p>Add one line to your <code>CMakeLists.txt</code>, after your
@@ -170,7 +170,7 @@ for the editor only, and nothing of them reaches the program.</p>
 <tbody>
 <tr>
 <td>Completion of members</td>
-<td>Type <code>lv::arc({.</code> and choose from <code>angles</code>,
+<td>Type <code>crui::arc({.</code> and choose from <code>angles</code>,
 <code>range</code>, <code>value</code> and the rest</td>
 </tr>
 <tr>
@@ -184,7 +184,7 @@ for the editor only, and nothing of them reaches the program.</p>
 </tr>
 <tr>
 <td>A mark on an unknown member</td>
-<td><code>lv::label({.range = ...})</code>: a label has no range</td>
+<td><code>crui::label({.range = ...})</code>: a label has no range</td>
 </tr>
 <tr>
 <td>A mark on a wrong value</td>
@@ -192,14 +192,14 @@ for the editor only, and nothing of them reaches the program.</p>
 </tr>
 <tr>
 <td>A mark on an unknown widget or id</td>
-<td><code>lv::widget&lt;"spinbocks"&gt;</code>,
+<td><code>crui::widget&lt;"spinbocks"&gt;</code>,
 <code>root-&gt;get&lt;"speedometer"&gt;()</code></td>
 </tr>
 <tr>
 <td>Typed views</td>
-<td><code>root-&gt;get&lt;"speedo"&gt;()</code> is an
-<code>lv::view&lt;"arc"&gt;</code>, so <code>set({.</code> completes for
-an arc</td>
+<td><code>root-&gt;get&lt;"speedo"&gt;()</code> is a
+<code>crui::view&lt;"arc"&gt;</code>, so <code>set({.</code> completes
+for an arc</td>
 </tr>
 <tr>
 <td>Design tokens</td>
@@ -213,12 +213,12 @@ CppReflectUI's code</td>
 </tr>
 <tr>
 <td>A missing header</td>
-<td><code>lv::list&lt;track, 8&gt;</code> without
-<code>&lt;lv/list.hpp&gt;</code>:
-<code>lv::list is in &lt;lv/list.hpp&gt;: add #include &lt;lv/list.hpp&gt;</code>.
-For <code>lv::scaled_font</code>, <code>lv::typeface</code> and
-<code>lv::pointer_feed</code>, the quick fix
-<code>Include &lt;lv/scaled_font.hpp&gt; for symbol lv::scaled_font</code>,
+<td><code>crui::list&lt;track, 8&gt;</code> without
+<code>&lt;crui/list.hpp&gt;</code>:
+<code>crui::list is in &lt;crui/list.hpp&gt;: add #include &lt;crui/list.hpp&gt;</code>.
+For <code>crui::scaled_font</code>, <code>crui::typeface</code> and
+<code>crui::pointer_feed</code>, the quick fix
+<code>Include &lt;crui/scaled_font.hpp&gt; for symbol crui::scaled_font</code>,
 once clangd has indexed CppReflectUI in the background (<a
 href="which-header.html">Which header</a>)</td>
 </tr>
@@ -237,7 +237,7 @@ for a wrong name is Clang's: "call to consteval function ... is not a
 constant expression". GCC prints the full message, with the list of
 names, when you build.</li>
 <li><strong>Checks that need the values.</strong> The editor does not
-see a missing arm of <code>lv::match</code>, an id that is used twice,
+see a missing arm of <code>crui::match</code>, an id that is used twice,
 or a number that does not fit. GCC does.</li>
 <li><strong>The setting <code>rules.raw_style_values</code>.</strong>
 The editor marks a plain value in a style even when your project allows
@@ -252,7 +252,7 @@ Only clangd itself is tested, not each editor.</li>
 <p>An editor that shows no mark is no proof that the code compiles. The
 build is.</p>
 <h2 id="design-token-files">Design token files</h2>
-<p>The members of <code>lv::tokens&lt;...&gt;</code> come from your
+<p>The members of <code>crui::tokens&lt;...&gt;</code> come from your
 token file, so the stubs have a struct for each file. CMake finds the
 files itself: every <code>.json</code> file under your source directory
 that is a design token file. It skips build directories and hidden
@@ -265,17 +265,17 @@ directories.</p>
 <p>A token of a length in pixels, a time, a number or a font weight
 holds its value in the stub too, so code that needs it while it
 compiles, such as
-<code>lv::frame&lt;tok.size.width-&gt;raw(), tok.size.height-&gt;raw()&gt;</code>,
+<code>crui::frame&lt;tok.size.width-&gt;raw(), tok.size.height-&gt;raw()&gt;</code>,
 reads in the editor. A colour, a curve and the composite tokens hold no
 value there.</p>
 <p>A look names a group of a token file:
-<code>lv::look&lt;"tile-print"&gt;</code>. The stub of each token file
+<code>crui::look&lt;"tile-print"&gt;</code>. The stub of each token file
 lists its groups, so the editor marks a look that names none, where it
 is written. It does not check the entries of a group against the style
 properties, nor the path of
-<code>lv::look_of&lt;"tile", Page&gt;</code>, whose last name comes from
-an enumerator that Clang cannot read: GCC checks both when the program
-is built.</p>
+<code>crui::look_of&lt;"tile", Page&gt;</code>, whose last name comes
+from an enumerator that Clang cannot read: GCC checks both when the
+program is built.</p>
 <p>When you change a token file, the next build runs CMake again, and
 the editor sees the new tokens. A new token file needs one run of CMake
 by hand.</p>
@@ -298,10 +298,10 @@ from the older forms</h3>
 <p>Before the Design Tokens Format 2025.10, a colour was written
 <code>"#3366ff"</code>, a length <code>"8px"</code> and a duration
 <code>"200ms"</code>. The standard writes each as an object.
-<code>lv::tokens</code> refuses the old forms with a message that names
-the token, the form it found and the form it wants. Rewrite the file
-with the tool, which changes only those values and keeps the layout of
-the file:</p>
+<code>crui::tokens</code> refuses the old forms with a message that
+names the token, the form it found and the form it wants. Rewrite the
+file with the tool, which changes only those values and keeps the layout
+of the file:</p>
 <figure class="code"><div class="bar"><span>shell</span></div>
 <pre tabindex="0"><code>python3 tools/dtcg_fix.py path/to/tokens.json
 </code></pre>
@@ -317,7 +317,7 @@ as a dimension and a <code>"$type": "string"</code> have no form in the
 standard: the tool leaves them, and <code>tools/check_tokens.py</code>
 names them.</p>
 <p>While a project converts, <code>rules.tokens_legacy_values</code> in
-the <a href="settings.html">settings</a> makes <code>lv::tokens</code>
+the <a href="settings.html">settings</a> makes <code>crui::tokens</code>
 read the old forms again. It is in 0.1.0, off by default, and a later
 release removes it.</p>
 <h2 id="if-you-have-a-clangd-already">If you have a <code>.clangd</code>
@@ -335,7 +335,7 @@ and says so. Copy the <code>CompileFlags</code> part into your file.</p>
 <p>The last line must say <code>All checks completed, 0 errors</code>.
 Then write <code>.align = "centre"</code> somewhere and run it again:
 clangd must name that line.</p>
-<p>If every <code>lv::</code> name is marked as an error, clangd reads
+<p>If every <code>crui::</code> name is marked as an error, clangd reads
 the real headers. Check that <code>.clangd</code> is in the directory
 you opened, that it names your build directory, and that CMake has
 run.</p>
@@ -350,8 +350,8 @@ with.</li>
 <code>tools/editor/stubs</code>. Tests keep it in step with the real
 headers.</li>
 <li>The <code>.clangd</code> gives clangd a file overlay. It leads
-<code>&lt;lv/...&gt;</code> to the stubs, and each token file to a small
-marker that names its struct.</li>
+<code>&lt;crui/...&gt;</code> to the stubs, and each token file to a
+small marker that names its struct.</li>
 <li>The <code>.clangd</code> also removes the options that only GCC
 knows, such as <code>-freflection</code>.</li>
 </ul>

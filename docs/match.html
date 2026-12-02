@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Match: CppReflectUI</title>
-<meta name="description" content="lv::match chooses by value and is checked at compile time: every value has exactly one arm.">
+<meta name="description" content="crui::match chooses by value and is checked at compile time: every value has exactly one arm.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/match.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="Match: CppReflectUI">
-<meta property="og:description" content="lv::match chooses by value and is checked at compile time: every value has exactly one arm.">
+<meta property="og:description" content="crui::match chooses by value and is checked at compile time: every value has exactly one arm.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/match.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Match: CppReflectUI", "description": "lv::match chooses by value and is checked at compile time: every value has exactly one arm.", "url": "https://cppreflectui.github.io/docs/match.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Match: CppReflectUI", "description": "crui::match chooses by value and is checked at compile time: every value has exactly one arm.", "url": "https://cppreflectui.github.io/docs/match.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="match.md">
@@ -124,29 +124,29 @@
   </nav>
   <main id="main" class="doc-body">
 <h1 id="match">Match</h1>
-<p><code>lv::match</code> chooses by value and is checked at compile
+<p><code>crui::match</code> chooses by value and is checked at compile
 time: every value has exactly one arm.</p>
-<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
 <h2 id="a-choice-by-value">A choice by value</h2>
 <p>The shape is that of the pattern matching proposed for C++29
 (P2688):</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code>enum class mode { off, eco, sport };
 
-<span class="k">const</span> <span class="k">char</span>* name = <span class="t">lv::match</span>(m)(
-  <span class="t">lv::is</span>&lt;mode::off&gt;.then([] { <span class="k">return</span> <span class="s">&quot;Off&quot;</span>; }),
-  <span class="t">lv::is</span>&lt;mode::eco&gt;.then([] { <span class="k">return</span> <span class="s">&quot;Eco&quot;</span>; }),
-  <span class="t">lv::is</span>&lt;mode::sport&gt;.then([] { <span class="k">return</span> <span class="s">&quot;Sport&quot;</span>; })
+<span class="k">const</span> <span class="k">char</span>* name = <span class="t">crui::match</span>(m)(
+  <span class="t">crui::is</span>&lt;mode::off&gt;.then([] { <span class="k">return</span> <span class="s">&quot;Off&quot;</span>; }),
+  <span class="t">crui::is</span>&lt;mode::eco&gt;.then([] { <span class="k">return</span> <span class="s">&quot;Eco&quot;</span>; }),
+  <span class="t">crui::is</span>&lt;mode::sport&gt;.then([] { <span class="k">return</span> <span class="s">&quot;Sport&quot;</span>; })
 );
 
-<span class="k">int</span> level = <span class="t">lv::match</span>(n)(<span class="t">lv::is</span>&lt;<span class="n">1</span>, <span class="n">2</span>&gt;.then([] { <span class="k">return</span> <span class="n">0</span>; }), <span class="t">lv::otherwise</span>.then([] { <span class="k">return</span> <span class="n">1</span>; }));
+<span class="k">int</span> level = <span class="t">crui::match</span>(n)(<span class="t">crui::is</span>&lt;<span class="n">1</span>, <span class="n">2</span>&gt;.then([] { <span class="k">return</span> <span class="n">0</span>; }), <span class="t">crui::otherwise</span>.then([] { <span class="k">return</span> <span class="n">1</span>; }));
 </code></pre>
 </figure>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>For an enum, reflection checks that every enumerator has exactly one
 arm. Leave one out, and the build stops:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv::match does not cover: sport. Add an arm for each, or a last arm `lv::otherwise.then(...)`.
+<pre tabindex="0"><code>error: static assertion failed: crui::match does not cover: sport. Add an arm for each, or a last arm `crui::otherwise.then(...)`.
 </code></pre>
 </figure>
 <p>These stop the build too, each with a test of its own in
@@ -155,20 +155,21 @@ arm. Leave one out, and the build stops:</p>
 <li>two arms for one value (<code>match_duplicate_case</code>);</li>
 <li>an arm with a value of another enum
 (<code>match_other_enum</code>);</li>
-<li>an <code>lv::otherwise</code> that can never match, because the arms
-cover every value (<code>match_redundant_otherwise</code>);</li>
-<li>no <code>lv::otherwise</code> on a type whose values cannot be
+<li>a <code>crui::otherwise</code> that can never match, because the
+arms cover every value (<code>match_redundant_otherwise</code>);</li>
+<li>no <code>crui::otherwise</code> on a type whose values cannot be
 listed, such as <code>int</code>
 (<code>match_needs_otherwise</code>);</li>
-<li>an <code>lv::otherwise</code> that is not the last arm, or two of
+<li>a <code>crui::otherwise</code> that is not the last arm, or two of
 them (<code>match_otherwise_not_last</code>,
 <code>match_two_otherwise</code>);</li>
-<li>a matcher kept in a variable: <code>lv::match(value)(arms...)</code>
-is one expression (<code>match_stored</code>).</li>
+<li>a matcher kept in a variable:
+<code>crui::match(value)(arms...)</code> is one expression
+(<code>match_stored</code>).</li>
 </ul>
 <h2 id="where-else-it-is-used">Where else it is used</h2>
-<p>The arms of <code>lv::shown</code>, which shows a tree for each value
-of a state, are the same patterns: <a
+<p>The arms of <code>crui::shown</code>, which shows a tree for each
+value of a state, are the same patterns: <a
 href="mounting.html#pages-that-follow-a-state">Pages that follow a
 state</a>.</p>
 

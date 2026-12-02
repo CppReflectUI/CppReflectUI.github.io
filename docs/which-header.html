@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Which header: CppReflectUI</title>
-<meta name="description" content="&lt;lv/lv.hpp&gt; is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. &lt;lv/all.hpp&gt; includes the core and all of them.">
+<meta name="description" content="&lt;crui/crui.hpp&gt; is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. &lt;crui/all.hpp&gt; includes the core and all of them.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/which-header.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="Which header: CppReflectUI">
-<meta property="og:description" content="&lt;lv/lv.hpp&gt; is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. &lt;lv/all.hpp&gt; includes the core and all of them.">
+<meta property="og:description" content="&lt;crui/crui.hpp&gt; is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. &lt;crui/all.hpp&gt; includes the core and all of them.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/which-header.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Which header: CppReflectUI", "description": "<lv/lv.hpp> is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. <lv/all.hpp> includes the core and all of them.", "url": "https://cppreflectui.github.io/docs/which-header.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Which header: CppReflectUI", "description": "<crui/crui.hpp> is the core of CppReflectUI: the application, displays, trees and widgets, views, states, styles, design tokens, tasks, animations, options and units. A feature that would cost every file compile time has a header of its own. <crui/all.hpp> includes the core and all of them.", "url": "https://cppreflectui.github.io/docs/which-header.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="which-header.md">
@@ -124,21 +124,21 @@
   </nav>
   <main id="main" class="doc-body">
 <h1 id="which-header">Which header</h1>
-<p><code>&lt;lv/lv.hpp&gt;</code> is the core of CppReflectUI: the
+<p><code>&lt;crui/crui.hpp&gt;</code> is the core of CppReflectUI: the
 application, displays, trees and widgets, views, states, styles, design
 tokens, tasks, animations, options and units. A feature that would cost
 every file compile time has a header of its own.
-<code>&lt;lv/all.hpp&gt;</code> includes the core and all of them.</p>
+<code>&lt;crui/all.hpp&gt;</code> includes the core and all of them.</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
-<pre tabindex="0"><code><span class="k">#include</span> &lt;lv/lv.hpp&gt;    <span class="c">// the core</span>
-<span class="k">#include</span> &lt;lv/list.hpp&gt;  <span class="c">// and lv::list, because this file shows a list</span>
+<pre tabindex="0"><code><span class="k">#include</span> &lt;crui/crui.hpp&gt;    <span class="c">// the core</span>
+<span class="k">#include</span> &lt;crui/list.hpp&gt;  <span class="c">// and crui::list, because this file shows a list</span>
 </code></pre>
 </figure>
-<p>A file that includes <code>&lt;lv/all.hpp&gt;</code> compiles about
+<p>A file that includes <code>&lt;crui/all.hpp&gt;</code> compiles about
 4.8 G instructions slower (measured 2026-12-01) than one that includes
-<code>&lt;lv/lv.hpp&gt;</code>, before it makes a widget. The examples
-include exactly what they use; the quick start and the code on these
-pages include <code>&lt;lv/all.hpp&gt;</code>.</p>
+<code>&lt;crui/crui.hpp&gt;</code>, before it makes a widget. The
+examples include exactly what they use; the quick start and the code on
+these pages include <code>&lt;crui/all.hpp&gt;</code>.</p>
 <h2 id="the-headers-and-their-names">The headers and their names</h2>
 <p>The table is written from what each header declares, read by
 reflection (<code>docs/reference/headers.json</code>).</p>
@@ -151,100 +151,100 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 </thead>
 <tbody>
 <tr>
-<td><code>&lt;lv/encoded_image.hpp&gt;</code></td>
-<td><code>lv::encoded_image</code></td>
+<td><code>&lt;crui/encoded_image.hpp&gt;</code></td>
+<td><code>crui::encoded_image</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/font.hpp&gt;</code></td>
-<td><code>lv::ascii_plus</code>, <code>lv::face_file</code>,
-<code>lv::font</code>, <code>lv::latin1</code>,
-<code>lv::latin1_plus</code>, <code>lv::typeface</code></td>
+<td><code>&lt;crui/font.hpp&gt;</code></td>
+<td><code>crui::ascii_plus</code>, <code>crui::face_file</code>,
+<code>crui::font</code>, <code>crui::latin1</code>,
+<code>crui::latin1_plus</code>, <code>crui::typeface</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/gesture.hpp&gt;</code></td>
-<td><code>lv::hold</code>, <code>lv::swiped</code></td>
+<td><code>&lt;crui/gesture.hpp&gt;</code></td>
+<td><code>crui::hold</code>, <code>crui::swiped</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/icons.hpp&gt;</code></td>
-<td><code>lv::glyph</code>, <code>lv::glyphs</code>,
-<code>lv::icon</code></td>
+<td><code>&lt;crui/icons.hpp&gt;</code></td>
+<td><code>crui::glyph</code>, <code>crui::glyphs</code>,
+<code>crui::icon</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/image.hpp&gt;</code></td>
-<td><code>lv::decoded_image</code>, <code>lv::image_file</code>,
-<code>lv::image_object</code>, <code>lv::image_of</code>,
-<code>lv::mask_file</code></td>
+<td><code>&lt;crui/image.hpp&gt;</code></td>
+<td><code>crui::decoded_image</code>, <code>crui::image_file</code>,
+<code>crui::image_object</code>, <code>crui::image_of</code>,
+<code>crui::mask_file</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/list.hpp&gt;</code></td>
-<td><code>lv::each</code>, <code>lv::list</code>,
-<code>lv::list_error</code>, <code>lv::row_view</code></td>
+<td><code>&lt;crui/list.hpp&gt;</code></td>
+<td><code>crui::each</code>, <code>crui::list</code>,
+<code>crui::list_error</code>, <code>crui::row_view</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/look.hpp&gt;</code></td>
-<td><code>lv::design</code>, <code>lv::design_of</code>,
-<code>lv::draw</code>, <code>lv::drawn_font</code>,
-<code>lv::font_object</code>, <code>lv::font_of</code>,
-<code>lv::look</code>, <code>lv::look_of</code></td>
+<td><code>&lt;crui/look.hpp&gt;</code></td>
+<td><code>crui::design</code>, <code>crui::design_of</code>,
+<code>crui::draw</code>, <code>crui::drawn_font</code>,
+<code>crui::font_object</code>, <code>crui::font_of</code>,
+<code>crui::look</code>, <code>crui::look_of</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/mode_look.hpp&gt;</code></td>
-<td><code>lv::mode_designs</code>, <code>lv::mode_designs_of</code>,
-<code>lv::mode_look</code></td>
+<td><code>&lt;crui/mode_look.hpp&gt;</code></td>
+<td><code>crui::mode_designs</code>, <code>crui::mode_designs_of</code>,
+<code>crui::mode_look</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/one_of.hpp&gt;</code></td>
-<td><code>lv::held</code>, <code>lv::not_mounted</code>,
-<code>lv::one_of</code></td>
+<td><code>&lt;crui/one_of.hpp&gt;</code></td>
+<td><code>crui::held</code>, <code>crui::not_mounted</code>,
+<code>crui::one_of</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/pointer.hpp&gt;</code></td>
-<td><code>lv::contact</code>, <code>lv::gesture_limits</code>,
-<code>lv::gesture_settings</code>,
-<code>lv::most_pointer_samples</code>, <code>lv::pointer</code>,
-<code>lv::pointer_feed</code>, <code>lv::pointer_feeder</code>,
-<code>lv::pointer_sample</code>, <code>lv::pressed</code>,
-<code>lv::released</code></td>
+<td><code>&lt;crui/pointer.hpp&gt;</code></td>
+<td><code>crui::contact</code>, <code>crui::gesture_limits</code>,
+<code>crui::gesture_settings</code>,
+<code>crui::most_pointer_samples</code>, <code>crui::pointer</code>,
+<code>crui::pointer_feed</code>, <code>crui::pointer_feeder</code>,
+<code>crui::pointer_sample</code>, <code>crui::pressed</code>,
+<code>crui::released</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/repeat.hpp&gt;</code></td>
-<td><code>lv::caption</code>, <code>lv::field</code>,
-<code>lv::for_each</code>, <code>lv::for_each_field</code>,
-<code>lv::like</code>, <code>lv::name_of</code>,
-<code>lv::repeat_part</code></td>
+<td><code>&lt;crui/repeat.hpp&gt;</code></td>
+<td><code>crui::caption</code>, <code>crui::field</code>,
+<code>crui::for_each</code>, <code>crui::for_each_field</code>,
+<code>crui::like</code>, <code>crui::name_of</code>,
+<code>crui::repeat_part</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/resolver.hpp&gt;</code></td>
-<td><code>lv::resolved_tokens</code></td>
+<td><code>&lt;crui/resolver.hpp&gt;</code></td>
+<td><code>crui::resolved_tokens</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/runtime.hpp&gt;</code></td>
-<td><code>lv::load_error</code>, <code>lv::load_failure</code>,
-<code>lv::runtime</code></td>
+<td><code>&lt;crui/runtime.hpp&gt;</code></td>
+<td><code>crui::load_error</code>, <code>crui::load_failure</code>,
+<code>crui::runtime</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/scaled_font.hpp&gt;</code></td>
-<td><code>lv::scaled_font</code></td>
+<td><code>&lt;crui/scaled_font.hpp&gt;</code></td>
+<td><code>crui::scaled_font</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/shown.hpp&gt;</code></td>
-<td><code>lv::page</code>, <code>lv::page_of</code>,
-<code>lv::shown</code>, <code>lv::transition</code>,
-<code>lv::when</code></td>
+<td><code>&lt;crui/shown.hpp&gt;</code></td>
+<td><code>crui::page</code>, <code>crui::page_of</code>,
+<code>crui::shown</code>, <code>crui::transition</code>,
+<code>crui::when</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/theme.hpp&gt;</code></td>
-<td><code>lv::theme</code></td>
+<td><code>&lt;crui/theme.hpp&gt;</code></td>
+<td><code>crui::theme</code></td>
 </tr>
 <tr>
-<td><code>&lt;lv/list.hpp&gt;</code></td>
-<td><code>lv::bind(&amp;row::field)</code>: a field of a row</td>
+<td><code>&lt;crui/list.hpp&gt;</code></td>
+<td><code>crui::bind(&amp;row::field)</code>: a field of a row</td>
 </tr>
 </tbody>
 </table></div>
-<p>These are not in <code>&lt;lv/all.hpp&gt;</code>, because they are a
-platform, a design system, a tool or a large file, and each is included
-by itself:</p>
+<p>These are not in <code>&lt;crui/all.hpp&gt;</code>, because they are
+a platform, a design system, a tool or a large file, and each is
+included by itself:</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -254,37 +254,37 @@ by itself:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>&lt;lv/signal.hpp&gt;</code>,
-<code>&lt;lv/signal_type.hpp&gt;</code>,
-<code>&lt;lv/signal_fonts.hpp&gt;</code>,
-<code>&lt;lv/signal_lamps.hpp&gt;</code>,
-<code>&lt;lv/signal_motion.hpp&gt;</code>,
-<code>&lt;lv/signal_gesture.hpp&gt;</code></td>
+<td><code>&lt;crui/signal.hpp&gt;</code>,
+<code>&lt;crui/signal_type.hpp&gt;</code>,
+<code>&lt;crui/signal_fonts.hpp&gt;</code>,
+<code>&lt;crui/signal_lamps.hpp&gt;</code>,
+<code>&lt;crui/signal_motion.hpp&gt;</code>,
+<code>&lt;crui/signal_gesture.hpp&gt;</code></td>
 <td>Signal, the design system of the examples: its themes, its fonts
 (drawn in each file, or linked once from
 <code>cppreflectui::signal_type</code>), its lamp colours, its durations
 and easings, its gesture limits</td>
 </tr>
 <tr>
-<td><code>&lt;lv/icons_font.hpp&gt;</code></td>
+<td><code>&lt;crui/icons_font.hpp&gt;</code></td>
 <td>The file of the icon font,
-<code>lv::icons::phosphor_bold_ttf</code>: a font file of 490 KB, which
-only the file that draws the font includes</td>
+<code>crui::icons::phosphor_bold_ttf</code>: a font file of 490 KB,
+which only the file that draws the font includes</td>
 </tr>
 <tr>
-<td><code>&lt;lv/host.hpp&gt;</code></td>
+<td><code>&lt;crui/host.hpp&gt;</code></td>
 <td>The operating system's clock</td>
 </tr>
 <tr>
-<td><code>&lt;lv/ui_scheduler.hpp&gt;</code></td>
+<td><code>&lt;crui/ui_scheduler.hpp&gt;</code></td>
 <td>Work posted from other threads</td>
 </tr>
 <tr>
-<td><code>&lt;lv/mcp.hpp&gt;</code></td>
+<td><code>&lt;crui/mcp.hpp&gt;</code></td>
 <td>The agent kit's server</td>
 </tr>
 <tr>
-<td><code>&lt;lv/png.hpp&gt;</code></td>
+<td><code>&lt;crui/png.hpp&gt;</code></td>
 <td>A screen written as a PNG file</td>
 </tr>
 </tbody>
@@ -293,24 +293,24 @@ only the file that draws the font includes</td>
 <p>For a template or a function of an opt-in header, the compiler names
 the header itself:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv::list is in &lt;lv/list.hpp&gt;: add #include &lt;lv/list.hpp&gt;
+<pre tabindex="0"><code>error: static assertion failed: crui::list is in &lt;crui/list.hpp&gt;: add #include &lt;crui/list.hpp&gt;
 </code></pre>
 </figure>
-<p><code>lv::list</code>, <code>lv::each</code>,
-<code>lv::for_each</code>, <code>lv::for_each_field</code>,
-<code>lv::look</code>, <code>lv::mode_look</code>,
-<code>lv::image_file</code>, <code>lv::image_of</code>,
-<code>lv::mask_file</code>, <code>lv::encoded_image</code>,
-<code>lv::runtime</code>, <code>lv::resolved_tokens</code>,
-<code>lv::one_of</code>, <code>lv::shown</code>, <code>lv::when</code>,
-<code>lv::swiped</code>, <code>lv::hold</code> and
-<code>lv::pointer</code> say so on the error line. For
-<code>lv::theme({...})</code> GCC says
+<p><code>crui::list</code>, <code>crui::each</code>,
+<code>crui::for_each</code>, <code>crui::for_each_field</code>,
+<code>crui::look</code>, <code>crui::mode_look</code>,
+<code>crui::image_file</code>, <code>crui::image_of</code>,
+<code>crui::mask_file</code>, <code>crui::encoded_image</code>,
+<code>crui::runtime</code>, <code>crui::resolved_tokens</code>,
+<code>crui::one_of</code>, <code>crui::shown</code>,
+<code>crui::when</code>, <code>crui::swiped</code>,
+<code>crui::hold</code> and <code>crui::pointer</code> say so on the
+error line. For <code>crui::theme({...})</code> GCC says
 <code>no matching function for call to 'theme(&lt;brace-enclosed initializer list&gt;)'</code>,
 and the note below it quotes the line
-<code>lv::theme is in &lt;lv/theme.hpp&gt;</code>.</p>
-<p>A class that is no template (<code>lv::scaled_font</code>,
-<code>lv::typeface</code>, <code>lv::pointer_feed</code>) cannot be
+<code>crui::theme is in &lt;crui/theme.hpp&gt;</code>.</p>
+<p>A class that is no template (<code>crui::scaled_font</code>,
+<code>crui::typeface</code>, <code>crui::pointer_feed</code>) cannot be
 declared without its header, so for it the compiler says only that the
 name does not exist. These are the messages, and what to add:</p>
 <div class="table" tabindex="0"><table>
@@ -322,33 +322,33 @@ name does not exist. These are the messages, and what to add:</p>
 </thead>
 <tbody>
 <tr>
-<td>GCC: <code>'scaled_font' is not a member of 'lv'</code></td>
-<td>the header of <code>lv::scaled_font</code> in the table above, here
-<code>&lt;lv/scaled_font.hpp&gt;</code></td>
+<td>GCC: <code>'scaled_font' is not a member of 'crui'</code></td>
+<td>the header of <code>crui::scaled_font</code> in the table above,
+here <code>&lt;crui/scaled_font.hpp&gt;</code></td>
 </tr>
 <tr>
-<td>GCC: <code>'typeface' is not a member of 'lv'</code></td>
-<td><code>&lt;lv/font.hpp&gt;</code></td>
+<td>GCC: <code>'typeface' is not a member of 'crui'</code></td>
+<td><code>&lt;crui/font.hpp&gt;</code></td>
 </tr>
 <tr>
 <td>GCC:
 <code>no matching function for call to 'bind(int track::*, ...)'</code></td>
-<td><code>&lt;lv/list.hpp&gt;</code>: a field of a row</td>
+<td><code>&lt;crui/list.hpp&gt;</code>: a field of a row</td>
 </tr>
 <tr>
 <td>Clang, in the editor:
-<code>no template named 'list' in namespace 'lv'</code></td>
+<code>no template named 'list' in namespace 'crui'</code></td>
 <td>the header of the name, from the table</td>
 </tr>
 <tr>
 <td>Clang, in the editor:
-<code>no member named 'theme' in namespace 'lv'</code></td>
+<code>no member named 'theme' in namespace 'crui'</code></td>
 <td>the header of the name, from the table</td>
 </tr>
 </tbody>
 </table></div>
-<p>Any of these messages for a name <code>lv::X</code> means: find
-<code>lv::X</code> in the table and include its header.</p>
+<p>Any of these messages for a name <code>crui::X</code> means: find
+<code>crui::X</code> in the table and include its header.</p>
 <h2 id="the-build-says-which-header">The build says which header</h2>
 <p>A program that takes CppReflectUI through CMake
 (<code>FetchContent</code>, <code>add_subdirectory</code>) gets a check
@@ -356,7 +356,7 @@ of its includes with no line of its own. Before a target links, every
 file of it that names something of CppReflectUI is read, and a missing
 header stops the build with the line:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>src/parts.hpp:4: lv::list needs #include &lt;lv/list.hpp&gt;
+<pre tabindex="0"><code>src/parts.hpp:4: crui::list needs #include &lt;crui/list.hpp&gt;
 </code></pre>
 </figure>
 <p>It checks the headers of the program that a file includes with quotes
@@ -369,12 +369,12 @@ goes on.</p>
 <h2 id="the-editor-says-which-header">The editor says which header</h2>
 <p>With <a href="editor-support.html">editor support</a>, the editor marks
 the line with the same text as the compiler:
-<code>lv::list is in &lt;lv/list.hpp&gt;: add #include &lt;lv/list.hpp&gt;</code>.
+<code>crui::list is in &lt;crui/list.hpp&gt;: add #include &lt;crui/list.hpp&gt;</code>.
 clangd reads it from the stubs, so it shows at once.</p>
-<p>For a class that is no template (<code>lv::scaled_font</code>,
-<code>lv::typeface</code>, <code>lv::pointer_feed</code>), clangd offers
-a quick fix at the name instead:
-<code>Include &lt;lv/scaled_font.hpp&gt; for symbol lv::scaled_font</code>.
+<p>For a class that is no template (<code>crui::scaled_font</code>,
+<code>crui::typeface</code>, <code>crui::pointer_feed</code>), clangd
+offers a quick fix at the name instead:
+<code>Include &lt;crui/scaled_font.hpp&gt; for symbol crui::scaled_font</code>.
 It finds the header in its index of CppReflectUI, which it builds in the
 background the first time it opens the project.</p>
 <h2 id="by-hand">By hand</h2>
@@ -382,7 +382,7 @@ background the first time it opens the project.</p>
 of files and says which header it needs:</p>
 <figure class="code"><div class="bar"><span>shell</span></div>
 <pre tabindex="0"><code>python3 tools/check_includes.py src/main.cpp src/parts.hpp
-<span class="c"># src/main.cpp:12: lv::list needs #include &lt;lv/list.hpp&gt;</span>
+<span class="c"># src/main.cpp:12: crui::list needs #include &lt;crui/list.hpp&gt;</span>
 </code></pre>
 </figure>
 <p>It reads the headers of the program that the files include with
@@ -393,8 +393,8 @@ library.</p>
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/skills/write-ui/SKILL.md">skills/write-ui</a>, that sends an
 agent to this page when a name is missing. An agent without the plugin
 reads this page in <code>llms.txt</code>: the message
-<code>main.cpp:12: lv::list needs #include &lt;lv/list.hpp&gt;</code> is
-to be followed as it stands.</p>
+<code>main.cpp:12: crui::list needs #include &lt;crui/list.hpp&gt;</code>
+is to be followed as it stands.</p>
 
     <p class="doc-source"><a href="which-header.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/which-header.md">Source on GitHub</a></p>
   </main>

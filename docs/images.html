@@ -127,12 +127,12 @@
 <p>The compiler decodes a PNG file and stores its pixels in read-only
 memory, in the form the display draws fastest. The device needs no
 decoder and no heap.</p>
-<p>Header: <code>&lt;lv/image.hpp&gt;</code>;
-<code>&lt;lv/encoded_image.hpp&gt;</code> for files that the device
+<p>Header: <code>&lt;crui/image.hpp&gt;</code>;
+<code>&lt;crui/encoded_image.hpp&gt;</code> for files that the device
 decodes.</p>
 <p>A picture decoded by the compiler is in
-<code>#include &lt;lv/image.hpp&gt;</code>, and one decoded on the
-device in <code>#include &lt;lv/encoded_image.hpp&gt;</code> (see <a
+<code>#include &lt;crui/image.hpp&gt;</code>, and one decoded on the
+device in <code>#include &lt;crui/encoded_image.hpp&gt;</code> (see <a
 href="which-header.html">Which header</a>).</p>
 <p><img src="media/images.png"
 alt="A sun with rays on a blue sky gradient, and a line of text below" /></p>
@@ -147,18 +147,18 @@ picture</h2>
 };
 
 <span class="k">constexpr</span> <span class="k">auto</span> sky =
-  <span class="t">lv::image_file</span>&lt;sky_png&gt;;  <span class="c">// every pixel opaque: stored as the display&#x27;s own pixels</span>
+  <span class="t">crui::image_file</span>&lt;sky_png&gt;;  <span class="c">// every pixel opaque: stored as the display&#x27;s own pixels</span>
 <span class="k">constexpr</span> <span class="k">auto</span> sun =
-  <span class="t">lv::image_file</span>&lt;sun_png&gt;;  <span class="c">// see-through around the sun: stored with an alpha plane</span>
+  <span class="t">crui::image_file</span>&lt;sun_png&gt;;  <span class="c">// see-through around the sun: stored with an alpha plane</span>
 </code></pre>
 </figure>
-<p><code>lv::image_file</code> is what an image widget takes as its
+<p><code>crui::image_file</code> is what an image widget takes as its
 <code>.src</code>:</p>
 <figure class="code"><figcaption><span>examples/images/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::box</span>(
-  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sky}),
-  <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sun}),
-  <span class="t">lv::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::box</span>(
+  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sky}),
+  <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sun}),
+  <span class="t">crui::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
 );
 </code></pre>
 </figure>
@@ -194,20 +194,20 @@ picture on the heap to draw it.</li>
 </ul>
 <h2 id="a-mask-that-a-style-tints">A mask that a style tints</h2>
 <p>A shape that is drawn in one colour, such as steam or a shadow, needs
-no colour in its pixels. <code>lv::mask_file</code> stores one byte for
-each pixel, and the style <code>image_recolor</code> paints it:</p>
+no colour in its pixels. <code>crui::mask_file</code> stores one byte
+for each pixel, and the style <code>image_recolor</code> paints it:</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code><span class="k">constexpr</span> unsigned <span class="k">char</span> steam_png[] = {
 <span class="k">#embed</span> <span class="s">&quot;steam.png&quot;</span>
 };
 
-<span class="k">constexpr</span> <span class="k">auto</span> steam = <span class="t">lv::mask_file</span>&lt;steam_png&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> steam = <span class="t">crui::mask_file</span>&lt;steam_png&gt;;
 </code></pre>
 </figure>
 <ul>
-<li>A mask is in <code>#include &lt;lv/image.hpp&gt;</code> and is the
-<code>.src</code> of an <code>lv::image</code>, like
-<code>lv::image_file</code>.</li>
+<li>A mask is in <code>#include &lt;crui/image.hpp&gt;</code> and is the
+<code>.src</code> of a <code>crui::image</code>, like
+<code>crui::image_file</code>.</li>
 <li>The byte of a pixel is its alpha when the file has a see-through
 pixel. Otherwise it is the grey value of the pixel, so a white shape on
 black works as it is.</li>
@@ -216,7 +216,7 @@ the weights of Rec. 601.</li>
 <li>The form is A8 at 8 bits for each pixel, on a display of any colour
 depth. A picture of 200 x 200 pixels is 40 KB in flash.</li>
 <li>A mask is always decoded by the compiler.
-<code>lv::encoded_image</code> has none, because LVGL's decoders make
+<code>crui::encoded_image</code> has none, because LVGL's decoders make
 coloured pixels.</li>
 <li>The colour comes from a token: <code>.image_recolor</code> with
 <code>.image_recolor_opa</code> of 255.</li>
@@ -254,7 +254,7 @@ coloured pixels.</li>
 large one makes the build slow. A whole 320 x 240 screen costs seven to
 fourteen seconds. A larger file stops the build:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: lv: this picture is 200 x 100 pixels, and the compiler decodes at most 16384 (a large
+<pre tabindex="0"><code>error: crui: this picture is 200 x 100 pixels, and the compiler decodes at most 16384 (a large
 picture makes the build slow). To allow it, raise limits.compile_time_image in the settings.
 </code></pre>
 </figure>
@@ -266,20 +266,20 @@ file</a>:</p>
 </figure>
 <h2 id="pictures-of-a-program-in-several-files">Pictures of a program in
 several files</h2>
-<p><code>lv::image_file&lt;sky_png&gt;</code> decodes the picture in the
-file that writes it. A program of many files that shows the same picture
-in each decodes it in each, and holds its pixels once for each. Decode
-each picture once, in a file of its own, and name it everywhere
+<p><code>crui::image_file&lt;sky_png&gt;</code> decodes the picture in
+the file that writes it. A program of many files that shows the same
+picture in each decodes it in each, and holds its pixels once for each.
+Decode each picture once, in a file of its own, and name it everywhere
 else:</p>
 <figure class="code"><figcaption><span>examples/images_split/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::box</span>(
-  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">lv::image_of</span>&lt;<span class="s">&quot;sky&quot;</span>&gt;}),
-  <span class="t">lv::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">lv::image_of</span>&lt;<span class="s">&quot;sun&quot;</span>&gt;}),
-  <span class="t">lv::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::box</span>(
+  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">crui::image_of</span>&lt;<span class="s">&quot;sky&quot;</span>&gt;}),
+  <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">crui::image_of</span>&lt;<span class="s">&quot;sun&quot;</span>&gt;}),
+  <span class="t">crui::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
 );
 </code></pre>
 </figure>
-<p><code>lv::image_of&lt;"sky"&gt;</code> is the picture that one file
+<p><code>crui::image_of&lt;"sky"&gt;</code> is the picture that one file
 of the program defines under that name. A file that names a picture
 holds only its address, which is a constant whatever the picture holds,
 so it decodes nothing.</p>
@@ -287,7 +287,7 @@ so it decodes nothing.</p>
 <code>image_sun.cpp</code> for this one. It embeds the PNG file and
 defines the object from its picture:</p>
 <figure class="code"><figcaption><span>examples/images_split/image_sun.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/image.hpp&gt;</span>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/image.hpp&gt;</span>
 
 <span class="k">namespace</span> {
 
@@ -298,14 +298,14 @@ defines the object from its picture:</p>
 }  <span class="c">// namespace</span>
 
 <span class="k">template</span> &lt;&gt;
-<span class="k">const</span> <span class="t">lv::decoded_image</span> <span class="t">lv::image_object</span>&lt;<span class="s">&quot;sun&quot;</span>&gt; = *<span class="t">lv::image_file</span>&lt;sun_png&gt;;
+<span class="k">const</span> <span class="t">crui::decoded_image</span> <span class="t">crui::image_object</span>&lt;<span class="s">&quot;sun&quot;</span>&gt; = *<span class="t">crui::image_file</span>&lt;sun_png&gt;;
 </code></pre>
 </figure>
 <ul>
 <li>The object is the description of the picture
-(<code>lv::decoded_image</code>); its pixels stay in the file that
+(<code>crui::decoded_image</code>); its pixels stay in the file that
 decodes it. A mask is defined the same way, from
-<code>*lv::mask_file&lt;steam_png&gt;</code>.</li>
+<code>*crui::mask_file&lt;steam_png&gt;</code>.</li>
 <li>Define a picture before you name it in the same file, never after: a
 file that names a picture and defines it later stops with
 "specialization after instantiation".</li>
@@ -323,22 +323,22 @@ for pixel.</li>
 </ul>
 <h2 id="a-picture-kept-as-its-file">A picture kept as its file</h2>
 <p>A photo, or a picture too large for the compiler, can stay a file.
-<code>lv::encoded_image</code> keeps the bytes of a PNG or JPEG as they
-are, and LVGL's decoder draws them on the device:</p>
+<code>crui::encoded_image</code> keeps the bytes of a PNG or JPEG as
+they are, and LVGL's decoder draws them on the device:</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code><span class="k">constexpr</span> unsigned <span class="k">char</span> photo_jpg[] = {
 <span class="k">#embed</span> <span class="s">&quot;photo.jpg&quot;</span>
 };
 
-<span class="t">lv::image</span>({.src = <span class="t">lv::encoded_image</span>&lt;photo_jpg&gt;})
+<span class="t">crui::image</span>({.src = <span class="t">crui::encoded_image</span>&lt;photo_jpg&gt;})
 </code></pre>
 </figure>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col"></th>
-<th scope="col"><code>lv::image_file</code></th>
-<th scope="col"><code>lv::encoded_image</code></th>
+<th scope="col"><code>crui::image_file</code></th>
+<th scope="col"><code>crui::encoded_image</code></th>
 </tr>
 </thead>
 <tbody>
@@ -389,7 +389,7 @@ rows are padded to it.</li>
 <li>The picture keeps its size: see-through borders are not cut
 off.</li>
 <li>Photos and whole-screen backgrounds are better kept as JPEG: see
-<code>lv::encoded_image</code> above.</li>
+<code>crui::encoded_image</code> above.</li>
 </ul>
 
     <p class="doc-source"><a href="images.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/images.md">Source on GitHub</a></p>

@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Looks: CppReflectUI</title>
-<meta name="description" content="A look is a named group of the project&#x27;s design tokens, used as a style: .style = lv::look&lt;&quot;tile&quot;&gt;. The code says what an element is, and the token file says how it looks.">
+<meta name="description" content="A look is a named group of the project&#x27;s design tokens, used as a style: .style = crui::look&lt;&quot;tile&quot;&gt;. The code says what an element is, and the token file says how it looks.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/looks.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="Looks: CppReflectUI">
-<meta property="og:description" content="A look is a named group of the project&#x27;s design tokens, used as a style: .style = lv::look&lt;&quot;tile&quot;&gt;. The code says what an element is, and the token file says how it looks.">
+<meta property="og:description" content="A look is a named group of the project&#x27;s design tokens, used as a style: .style = crui::look&lt;&quot;tile&quot;&gt;. The code says what an element is, and the token file says how it looks.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/looks.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Looks: CppReflectUI", "description": "A look is a named group of the project's design tokens, used as a style: .style = lv::look<\"tile\">. The code says what an element is, and the token file says how it looks.", "url": "https://cppreflectui.github.io/docs/looks.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Looks: CppReflectUI", "description": "A look is a named group of the project's design tokens, used as a style: .style = crui::look<\"tile\">. The code says what an element is, and the token file says how it looks.", "url": "https://cppreflectui.github.io/docs/looks.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="looks.md">
@@ -125,14 +125,15 @@
   <main id="main" class="doc-body">
 <h1 id="looks">Looks</h1>
 <p>A look is a named group of the project's design tokens, used as a
-style: <code>.style = lv::look&lt;"tile"&gt;</code>. The code says what
-an element is, and the token file says how it looks.</p>
-<p>Header: <code>&lt;lv/look.hpp&gt;</code>;
-<code>&lt;lv/mode_look.hpp&gt;</code> for a look that follows the mode;
-<code>&lt;lv/font.hpp&gt;</code>, <code>&lt;lv/list.hpp&gt;</code> and
-<code>&lt;lv/repeat.hpp&gt;</code> where the examples use them.</p>
-<p><code>lv::look</code> is in its own header:
-<code>#include &lt;lv/look.hpp&gt;</code> (see <a
+style: <code>.style = crui::look&lt;"tile"&gt;</code>. The code says
+what an element is, and the token file says how it looks.</p>
+<p>Header: <code>&lt;crui/look.hpp&gt;</code>;
+<code>&lt;crui/mode_look.hpp&gt;</code> for a look that follows the
+mode; <code>&lt;crui/font.hpp&gt;</code>,
+<code>&lt;crui/list.hpp&gt;</code> and
+<code>&lt;crui/repeat.hpp&gt;</code> where the examples use them.</p>
+<p><code>crui::look</code> is in its own header:
+<code>#include &lt;crui/look.hpp&gt;</code> (see <a
 href="which-header.html">Which header</a>).</p>
 <p>The compiler finds the group in the token file, matches each entry to
 the style property of the same name, and builds a constant style in
@@ -152,43 +153,45 @@ with the specialization is included by every file of the project.</p>
 <span class="k">constexpr</span> unsigned <span class="k">char</span> barlow[] = {
 <span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-Medium.ttf&quot;</span>
 };
-<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">crui::tokens</span>&lt;tokens_json&gt;;
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>examples/looks/screen.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(looks::tok)&gt; <span class="t">lv::design</span>&lt;<span class="t">lv::override</span>&gt;{
-  .tokens = looks::tok, .type = <span class="t">lv::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, looks::barlow}})
+inline <span class="k">constexpr</span> <span class="t">crui::design_of</span>&lt;decltype(looks::tok)&gt; <span class="t">crui::design</span>&lt;<span class="t">crui::override</span>&gt;{
+  .tokens = looks::tok, .type = <span class="t">crui::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, looks::barlow}})
 };
 </code></pre>
 </figure>
-<p><code>lv::design_of</code> holds the tokens and the typeface that
+<p><code>crui::design_of</code> holds the tokens and the typeface that
 draws the fonts of the typography tokens. A project whose looks have no
 typography token leaves the typeface out: <code>{.tokens = tok}</code>.
 A registration that comes after the first look is a compile error.</p>
 <h2 id="write-what-each-element-is">Write what each element is</h2>
 <figure class="code"><figcaption><span>examples/looks/screen.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> tile = []&lt;action Action&gt; {
-  <span class="k">return</span> <span class="t">lv::button</span>(
-    {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt; | <span class="t">lv::look_of</span>&lt;<span class="s">&quot;tile&quot;</span>, Action&gt;},
-    <span class="t">lv::label</span>({.text = <span class="t">lv::like</span>&lt;Action, names&gt;})
+  <span class="k">return</span> <span class="t">crui::button</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt; | <span class="t">crui::look_of</span>&lt;<span class="s">&quot;tile&quot;</span>, Action&gt;},
+    <span class="t">crui::label</span>({.text = <span class="t">crui::like</span>&lt;Action, names&gt;})
   );
 };
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
-  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Printer&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;title&quot;</span>&gt;}),
-  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tiles&quot;</span>&gt;}, <span class="t">lv::for_each</span>&lt;action, <span class="t">lv::but</span>&lt;action::none&gt;&gt;(tile)),
-  <span class="t">lv::label</span>({
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
+  {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Printer&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;title&quot;</span>&gt;}),
+  <span class="t">crui::group</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tiles&quot;</span>&gt;}, <span class="t">crui::for_each</span>&lt;action, <span class="t">crui::but</span>&lt;action::none&gt;&gt;(tile)
+  ),
+  <span class="t">crui::label</span>({
     .checked = true,
     .text    = <span class="s">&quot;Ready to print&quot;</span>,
-    .style   = <span class="t">lv::look</span>&lt;<span class="s">&quot;status&quot;</span>&gt;,
+    .style   = <span class="t">crui::look</span>&lt;<span class="s">&quot;status&quot;</span>&gt;,
   })
 );
 </code></pre>
 </figure>
 <p>A look is a style value. It goes wherever a style goes: in a node, in
-a theme, in a part that takes an <code>lv::style_value</code>, and on
-either side of <code>|</code> with <code>lv::on(...)</code>, another
+a theme, in a part that takes a <code>crui::style_value</code>, and on
+either side of <code>|</code> with <code>crui::on(...)</code>, another
 style or a composite token. It is resolved when it is first used, and a
 file that names no look does not pay for any.</p>
 <p>The token file holds one group for each look. Its entries are named
@@ -487,7 +490,7 @@ object has no order, so the order of the entries does not matter: an
 entry the group names itself (<code>pad_top</code>) beats a shorthand
 that covers it, and a narrower shorthand (<code>pad_hor</code>) beats a
 wider one (<code>pad_all</code>). This is the one rule of every style: a
-theme, <code>lv::on</code> and a node's <code>.style</code> follow it
+theme, <code>crui::on</code> and a node's <code>.style</code> follow it
 too (see <a href="themes.html">Themes</a>). <code>size</code> takes two
 values, and a token holds one: write <code>width</code> and
 <code>height</code>.</p>
@@ -511,7 +514,7 @@ group, under a key in reverse domain notation, as the format recommends
 <p>The <code>$value</code> of <code>width</code> is what a design tool
 shows, and what a tree without CppReflectUI would use: the percentage in
 <code>$extensions</code> wins in a look. The key is one named constant
-(<code>vendor_key</code> in <code>include/lv/tokens.hpp</code>). An
+(<code>vendor_key</code> in <code>include/crui/tokens.hpp</code>). An
 unknown name or value there is a compile error that lists what is valid.
 A percentage is accepted for <code>width</code>, <code>height</code>,
 <code>min_*</code>, <code>max_*</code>, <code>x</code>, <code>y</code>,
@@ -528,7 +531,7 @@ LVGL state (<code>checked</code>, <code>pressed</code>,
 <code>focused</code>, <code>disabled</code>) or part (<code>knob</code>,
 <code>indicator</code>, <code>items</code>, <code>selected</code>). It
 is the same constant style that
-<code>lv::on("knob", "pressed", {...})</code> makes. A state inside a
+<code>crui::on("knob", "pressed", {...})</code> makes. A state inside a
 part is both: <code>knob.pressed</code> is the pressed state of the
 knob. A layer may have its own <code>$extensions</code>. A group named
 <code>main</code> or <code>default</code> adds no part and no state: its
@@ -554,20 +557,20 @@ a group that extends or nests in its own parent is circular in the
 standard, and a group name cannot hold a dot. Several looks in one
 string stack, and a later one wins:</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
-<pre tabindex="0"><code><span class="t">lv::button</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile tile-print&quot;</span>&gt;})
+<pre tabindex="0"><code><span class="t">crui::button</span>({.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile tile-print&quot;</span>&gt;})
 </code></pre>
 </figure>
-<p><code>lv::look&lt;"tile"&gt; | lv::look&lt;"tile-print"&gt;</code>
+<p><code>crui::look&lt;"tile"&gt; | crui::look&lt;"tile-print"&gt;</code>
 means the same. The string form is shorter, and it names each look in
-one place. In a part that <code>lv::for_each</code> repeats,
-<code>lv::look_of&lt;"tile", Action&gt;</code> is the look named for the
-enumerator: <code>tile-print</code> for <code>action::print</code>. A
-name that the token file lacks is a compile error that lists the groups,
-with the one it was probably meant to be (<code>tile_print</code>: the
-compiler spells a dash as an underscore). A group is written
-<code>lv::look&lt;"queue.card"&gt;</code> when it is in another group
-that only organizes: <code>queue</code> has no entries, and
-<code>card</code> is the look.</p>
+one place. In a part that <code>crui::for_each</code> repeats,
+<code>crui::look_of&lt;"tile", Action&gt;</code> is the look named for
+the enumerator: <code>tile-print</code> for <code>action::print</code>.
+A name that the token file lacks is a compile error that lists the
+groups, with the one it was probably meant to be
+(<code>tile_print</code>: the compiler spells a dash as an underscore).
+A group is written <code>crui::look&lt;"queue.card"&gt;</code> when it
+is in another group that only organizes: <code>queue</code> has no
+entries, and <code>card</code> is the look.</p>
 <p><code>"$extends"</code>, which the standard has for a variant that
 inherits its base
 (<code>"tile-print": {"$extends": "{tile}", ...}</code>), is not read
@@ -583,16 +586,16 @@ percentages, see the research note
 <li>The node's own properties beat a look. LVGL's local styles beat an
 added style, and <code>.size</code>, <code>.flex_flow</code> and
 <code>.style_checked</code> are local.
-<code>lv::group({.size = {30 * px, 20 * px}, .style = lv::look&lt;"tile"&gt;})</code>
+<code>crui::group({.size = {30 * px, 20 * px}, .style = crui::look&lt;"tile"&gt;})</code>
 is 30 by 20.</li>
 <li>What a factory starts a widget with gives way to everything else.
-<code>lv::group</code> fills its parent, and <code>lv::row</code> and
-<code>lv::column</code> are flex containers, through one constant style
-at the bottom of the widget's styles, as a browser's default style sits
-under a page's own. The node's own properties, its looks, a state layer
-of a look and a style added later beat it; a theme does not, since a
-theme is applied before it. A look with a <code>width</code> leaves the
-height to fill, and a look that sets the flow keeps the flex
+<code>crui::group</code> fills its parent, and <code>crui::row</code>
+and <code>crui::column</code> are flex containers, through one constant
+style at the bottom of the widget's styles, as a browser's default style
+sits under a page's own. The node's own properties, its looks, a state
+layer of a look and a style added later beat it; a theme does not, since
+a theme is applied before it. A look with a <code>width</code> leaves
+the height to fill, and a look that sets the flow keeps the flex
 layout.</li>
 <li>A shorthand in a look does not beat a layer of the same look: both
 are constant styles, added in order.</li>
@@ -605,26 +608,26 @@ its own. <code>text_color</code>, <code>text_opa</code>,
 and <code>text_decor</code> are inherited; <code>image_recolor</code> is
 not, so an icon in a button needs a look of its own. A label that
 differs from its parent has a look of its own:
-<code>lv::look&lt;"status"&gt;</code>.</p>
+<code>crui::look&lt;"status"&gt;</code>.</p>
 <h2 id="a-part-library-with-several-designs">A part library with several
 designs</h2>
 <p>A part that several designs share takes the design as a template
 parameter and passes it on:</p>
 <figure class="code"><figcaption><span>tests/docs_examples.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">template</span> &lt;class Design = <span class="t">lv::override</span>&gt;
-<span class="k">constexpr</span> <span class="k">auto</span> chip = <span class="t">lv::box</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;chip&quot;</span>, Design&gt;});
+<pre tabindex="0"><code><span class="k">template</span> &lt;class Design = <span class="t">crui::override</span>&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> chip = <span class="t">crui::box</span>({.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;chip&quot;</span>, Design&gt;});
 </code></pre>
 </figure>
 <p><code>chip&lt;&gt;</code> uses the design the project registered.
 <code>chip&lt;dark&gt;</code> uses a design registered for the tag
-<code>dark</code>: <code>lv::design&lt;dark&gt;</code>, specialized in
-the same way as <code>lv::design&lt;lv::override&gt;</code>.</p>
+<code>dark</code>: <code>crui::design&lt;dark&gt;</code>, specialized in
+the same way as <code>crui::design&lt;crui::override&gt;</code>.</p>
 <h2 id="a-look-that-follows-the-mode">A look that follows the mode</h2>
 <p>A look is one constant style, so it keeps its colors when a display
 that follows a state turns from day to dark (<a
 href="themes.html">Themes</a>). A mode look is the same group in the token
 file of each mode, and its styles follow the state. It is in its own
-header, <code>#include &lt;lv/mode_look.hpp&gt;</code>.</p>
+header, <code>#include &lt;crui/mode_look.hpp&gt;</code>.</p>
 <p>The project keeps one token file for each mode, of one shape, and
 names them in the order of the enumerators of the state. One project
 file that names Signal's colours, read over Signal's day file and over
@@ -633,28 +636,28 @@ href="tokens.html#name-the-tokens-of-another-file">Design tokens</a>):</p>
 <figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// One token file for each mode, of one shape, named in the order of the enumerators of the mode.</span>
 <span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(day_tokens)&gt; <span class="t">lv::design</span>&lt;day_design&gt;{.tokens = day_tokens};
+inline <span class="k">constexpr</span> <span class="t">crui::design_of</span>&lt;decltype(day_tokens)&gt; <span class="t">crui::design</span>&lt;day_design&gt;{.tokens = day_tokens};
 <span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(dark_tokens)&gt; <span class="t">lv::design</span>&lt;dark_design&gt;{.tokens = dark_tokens};
+inline <span class="k">constexpr</span> <span class="t">crui::design_of</span>&lt;decltype(dark_tokens)&gt; <span class="t">crui::design</span>&lt;dark_design&gt;{.tokens = dark_tokens};
 <span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::mode_designs_of</span>&lt;day_design, dark_design&gt; <span class="t">lv::mode_designs</span>&lt;<span class="t">lv::override</span>&gt;{};
+inline <span class="k">constexpr</span> <span class="t">crui::mode_designs_of</span>&lt;day_design, dark_design&gt; <span class="t">crui::mode_designs</span>&lt;<span class="t">crui::override</span>&gt;{};
 </code></pre>
 </figure>
 <p>A node takes the look in <code>.look</code>, in a group, in a row of
 a list, at any depth. A node's own <code>.style</code> still wins over
 it, as it wins over a plain look:</p>
 <figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> row = <span class="t">lv::box</span>({.size = {<span class="n">120</span> * px, <span class="n">24</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;});
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> row = <span class="t">crui::box</span>({.size = {<span class="n">120</span> * px, <span class="n">24</span> * px}, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;});
 
 <span class="c">// A group (which starts without the theme&#x27;s styles), a node with a mode look and an own style that wins, a plain</span>
 <span class="c">// node with no mode look, and a list of rows.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
-    {.size = {<span class="n">240</span> * px, <span class="n">200</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;},
-    <span class="t">lv::group</span>({.id = <span class="s">&quot;group&quot;</span>, .size = {<span class="n">240</span> * px, <span class="n">40</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;}),
-    <span class="t">lv::box</span>({.id = <span class="s">&quot;tile&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;}),
-    <span class="t">lv::box</span>({.id = <span class="s">&quot;own&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;, .style = {.bg_color = <span class="t">lv::raw</span>(rgb(<span class="n">0x00ff00</span>))}}),
-    <span class="t">lv::box</span>({.id = <span class="s">&quot;plain&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile&quot;</span>, day_design&gt;}),
-    <span class="t">lv::each</span>(items, &amp;item::id, row));
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
+    {.size = {<span class="n">240</span> * px, <span class="n">200</span> * px}, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;},
+    <span class="t">crui::group</span>({.id = <span class="s">&quot;group&quot;</span>, .size = {<span class="n">240</span> * px, <span class="n">40</span> * px}, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;}),
+    <span class="t">crui::box</span>({.id = <span class="s">&quot;tile&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;}),
+    <span class="t">crui::box</span>({.id = <span class="s">&quot;own&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;, .style = {.bg_color = <span class="t">crui::raw</span>(rgb(<span class="n">0x00ff00</span>))}}),
+    <span class="t">crui::box</span>({.id = <span class="s">&quot;plain&quot;</span>, .size = {<span class="n">120</span> * px, <span class="n">40</span> * px}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile&quot;</span>, day_design&gt;}),
+    <span class="t">crui::each</span>(items, &amp;item::id, row));
 </code></pre>
 </figure>
 <p>The display follows the state, and a change puts the styles of the
@@ -662,7 +665,7 @@ new mode where those of the old one stand, in place and with no
 allocation:</p>
 <figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code>  <span class="c">// The display follows the state; a theme per value (here none: only the mode looks follow).</span>
-  display.follow(current, {<span class="t">lv::theme_styles</span>{}, <span class="t">lv::theme_styles</span>{}});
+  display.follow(current, {<span class="t">crui::theme_styles</span>{}, <span class="t">crui::theme_styles</span>{}});
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>tests/mode_look.cpp</span><span>C++26</span></figcaption>
@@ -678,14 +681,14 @@ that is not loaded keeps the mode it was built with, as it keeps its
 theme.</li>
 <li>Each widget that takes a mode look carries one LVGL event (a marker,
 as a handler is), and nothing else is allocated. A plain
-<code>lv::look</code> is unchanged and constant.</li>
+<code>crui::look</code> is unchanged and constant.</li>
 <li>A mode look holds what a theme holds: values LVGL keeps in a
 constant style.</li>
 </ul>
 <h2 id="what-a-look-costs">What a look costs</h2>
 <p>Nothing, where none is named. A file that includes
-<code>&lt;lv/lv.hpp&gt;</code> compiles in the same number of
-instructions with and without <code>lv/look.hpp</code>, and
+<code>&lt;crui/crui.hpp&gt;</code> compiles in the same number of
+instructions with and without <code>crui/look.hpp</code>, and
 <code>tests/large_tree.cpp</code> is not dearer. A look is worked out
 when it is first used, once for each path and design.</p>
 <div class="table" tabindex="0"><table>
@@ -733,9 +736,9 @@ one box</td>
 property array that a written-out style makes. A box with two looks
 takes the same LVGL heap as a plain box, and a look with three layers
 takes 40 bytes more: LVGL's list of the styles of the widget. Built with
-optimization, no object of <code>lv::look</code> is left in the program.
-The cost of a font is its drawing: a project that names few sizes pays
-for few.</p>
+optimization, no object of <code>crui::look</code> is left in the
+program. The cost of a font is its drawing: a project that names few
+sizes pays for few.</p>
 <h2 id="mistakes">Mistakes</h2>
 <p>Each one is a compile error with a message that says what is
 valid.</p>
@@ -748,16 +751,16 @@ valid.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>lv::look&lt;"queue.crad"&gt;</code></td>
+<td><code>crui::look&lt;"queue.crad"&gt;</code></td>
 <td>There is no group <code>crad</code> in <code>queue</code>; the
 groups there; did you mean <code>card</code></td>
 </tr>
 <tr>
-<td><code>lv::look&lt;"tile.radius"&gt;</code></td>
+<td><code>crui::look&lt;"tile.radius"&gt;</code></td>
 <td><code>tile.radius</code> is a token, not a group</td>
 </tr>
 <tr>
-<td><code>lv::look&lt;""&gt;</code></td>
+<td><code>crui::look&lt;""&gt;</code></td>
 <td>The look names no look; the groups of the token file</td>
 </tr>
 <tr>
@@ -809,7 +812,7 @@ properties: GCC does that.</p>
 uses</h2>
 <p>A token file grows, and a group that no element names is dead weight.
 <code>tools/look_groups.py</code> lists the component groups of a token
-file that no source names in an <code>lv::look</code>:</p>
+file that no source names in a <code>crui::look</code>:</p>
 <figure class="code"><div class="bar"><span>shell</span></div>
 <pre tabindex="0"><code>python3 tools/look_groups.py tokens.json src/
 </code></pre>
@@ -821,25 +824,25 @@ in one of its layers (a look that sets something only when
 <code>space</code>, <code>text</code>) have none, and are never listed.
 A group named like a state or a part belongs to the look above it; with
 no look above it, it is a look of its own.
-<code>lv::look_of&lt;"tile", E&gt;</code> uses every sibling group named
-<code>tile-...</code>, since the compiler picks one by the name of an
-enumerator. A look in a comment or inside another string uses nothing.
-Names are compared as the compiler reads them, so
-<code>lv::look&lt;"tile_print"&gt;</code> uses <code>tile-print</code>.
-A group that another program uses is passed with <code>--ignore</code>.
-The test <code>look_groups_example</code> runs it on this example, and a
-misspelled <code>status.cheked</code> is listed, because no look reaches
-it.</p>
+<code>crui::look_of&lt;"tile", E&gt;</code> uses every sibling group
+named <code>tile-...</code>, since the compiler picks one by the name of
+an enumerator. A look in a comment or inside another string uses
+nothing. Names are compared as the compiler reads them, so
+<code>crui::look&lt;"tile_print"&gt;</code> uses
+<code>tile-print</code>. A group that another program uses is passed
+with <code>--ignore</code>. The test <code>look_groups_example</code>
+runs it on this example, and a misspelled <code>status.cheked</code> is
+listed, because no look reaches it.</p>
 <h2 id="the-same-screen-written-out">The same screen, written out</h2>
 <p><code>examples/looks/before.hpp</code> is the screen above with every
 design value named in the tree. Both draw the same pixels: the test
 <code>looks_example</code> compares them.</p>
 <figure class="code"><figcaption><span>examples/looks/before.hpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="t">lv::typeface</span> type({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, barlow}});
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="t">crui::typeface</span> type({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, barlow}});
 
 <span class="k">constexpr</span> <span class="k">auto</span> tile(<span class="k">const</span> <span class="k">char</span>* text, <span class="k">const</span> <span class="k">auto</span>&amp; tint) {
   <span class="k">const</span> <span class="k">auto</span>&amp; t = tok.tile;
-  <span class="k">return</span> <span class="t">lv::button</span>(
+  <span class="k">return</span> <span class="t">crui::button</span>(
     {
       .flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
       .flex_flow  = <span class="s">&quot;column&quot;</span>,
@@ -857,11 +860,11 @@ design value named in the tree. Both draw the same pixels: the test
       },
       .style_pressed = {.bg_opa = t.pressed.bg_opa},
     },
-    <span class="t">lv::label</span>({.text = text})
+    <span class="t">crui::label</span>({.text = text})
   );
 }
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
   {
     .flex_flow = <span class="s">&quot;column&quot;</span>,
     .style = {
@@ -873,11 +876,11 @@ design value named in the tree. Both draw the same pixels: the test
       .text_font  = type(tok.page.text_font),
     },
   },
-  <span class="t">lv::label</span>({
+  <span class="t">crui::label</span>({
     .text  = <span class="s">&quot;Printer&quot;</span>,
     .style = {.text_font = type(tok.title.text_font)},
   }),
-  <span class="t">lv::group</span>(
+  <span class="t">crui::group</span>(
     {
       .flex_flow = <span class="s">&quot;row&quot;</span>,
       .style = {
@@ -889,7 +892,7 @@ design value named in the tree. Both draw the same pixels: the test
     tile(names::print, tok.tile_print), tile(names::scan, tok.tile_scan),
     tile(names::copy, tok.tile_copy)
   ),
-  <span class="t">lv::label</span>({
+  <span class="t">crui::label</span>({
     .checked       = true,
     .text          = <span class="s">&quot;Ready to print&quot;</span>,
     .style         = {.text_color = tok.status.text_color},

@@ -262,8 +262,8 @@ print what was violated) defines <code>handle_contract_violation</code>
 itself, as the slice does: the standard library's handler also brings
 the run time of exceptions with it.</p>
 <p>The firmware names CppReflectUI's headers
-<code>cppreflectui/include/lv/...</code>, not by the directory they were
-built in: the target <code>cppreflectui</code> maps that path with
+<code>cppreflectui/include/crui/...</code>, not by the directory they
+were built in: the target <code>cppreflectui</code> maps that path with
 <code>-fmacro-prefix-map</code> (a contract check keeps the file it is
 written in). Two builds of the slice from one commit in two directories
 gave the same <code>slice.elf</code>, byte for byte (2026-11-28), and
@@ -277,7 +277,7 @@ without (2026-11-28,
 <code>docs/research/gcc-lto-pack-ice.md</code>).</p>
 <p>CppReflectUI builds with LVGL's flex left out
 (<code>LV_USE_FLEX 0</code>, with LVGL's list and menu, which need it):
-only <code>lv::row</code> and <code>lv::column</code> need flex, and
+only <code>crui::row</code> and <code>crui::column</code> need flex, and
 they say so at compile time. <code>tests/no_flex.cpp</code> is the
 check.</p>
 <h2 id="a-browser">A browser</h2>

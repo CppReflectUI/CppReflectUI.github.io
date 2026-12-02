@@ -189,14 +189,14 @@ form that works today.</li>
 unit, id, token or header stops the build with a message that names what
 is valid, and each message is pinned by a compile-fail test. When the
 build says
-<code>main.cpp:12: lv::list needs #include &lt;lv/list.hpp&gt;</code>,
+<code>main.cpp:12: crui::list needs #include &lt;crui/list.hpp&gt;</code>,
 the fix is that line (<a href="which-header.html">Which header</a>).</li>
 <li><strong>An editor that knows the API.</strong> clangd reads stub
 headers of the public API, so an agent that works through an editor gets
 completion and marks on a wrong name (<a href="editor-support.html">Editor
 support</a>).</li>
 <li><strong>A program that shows its screen.</strong>
-<code>lv::write_png</code> writes what a display shows as a PNG file,
+<code>crui::write_png</code> writes what a display shows as a PNG file,
 and an MCP server inside the program lets an agent load a screen, patch
 it, read its tree and take a screenshot (<a href="agent-kit.html">Agent
 kit</a>).</li>
@@ -212,7 +212,7 @@ fix; the agent applies it as it stands.</li>
 <li><strong>Run</strong> the program on the host, with no display: the
 screen is drawn into memory.</li>
 <li><strong>Look.</strong> The program writes its screen with
-<code>lv::write_png</code>, or the agent asks the MCP server for a
+<code>crui::write_png</code>, or the agent asks the MCP server for a
 screenshot and the widget tree, with every widget's place in
 pixels.</li>
 <li><strong>Compare</strong> the picture with the mock-up, or with the
@@ -248,18 +248,18 @@ whether it worked. Eight needs had no feature:</p>
 <tbody>
 <tr>
 <td>Steam that fades and rises, a press that shrinks</td>
-<td><code>lv::animate</code> of style values,
-<code>lv::in&lt;"part", "state"&gt;</code></td>
+<td><code>crui::animate</code> of style values,
+<code>crui::in&lt;"part", "state"&gt;</code></td>
 <td>#254</td>
 </tr>
 <tr>
 <td>A steam mask tinted by a token</td>
-<td><code>lv::mask_file</code>, an alpha-only picture</td>
+<td><code>crui::mask_file</code>, an alpha-only picture</td>
 <td>#256</td>
 </tr>
 <tr>
 <td>Back, tick, gear, plus and minus</td>
-<td>Phosphor's icons by name, <code>lv::icon&lt;"gear"&gt;</code></td>
+<td>Phosphor's icons by name, <code>crui::icon&lt;"gear"&gt;</code></td>
 <td>#262</td>
 </tr>
 <tr>
@@ -274,13 +274,13 @@ whether it worked. Eight needs had no feature:</p>
 </tr>
 <tr>
 <td>Swipes between the steps, a hold to cancel</td>
-<td><code>lv::swiped</code>, <code>lv::hold</code>, the pointer's limits
-as tokens</td>
+<td><code>crui::swiped</code>, <code>crui::hold</code>, the pointer's
+limits as tokens</td>
 <td>#266</td>
 </tr>
 <tr>
 <td>Pages that slide the way they go</td>
-<td>back transitions of <code>lv::shown</code></td>
+<td>back transitions of <code>crui::shown</code></td>
 <td>#269</td>
 </tr>
 <tr>
@@ -293,7 +293,7 @@ for 0.3</td>
 </tbody>
 </table></div>
 <p>A ninth came up while the screens were built: looks whose colours
-follow the mode, <code>.look = lv::mode_look&lt;"tile"&gt;</code>
+follow the mode, <code>.look = crui::mode_look&lt;"tile"&gt;</code>
 (#276).</p>
 <p><strong>The person decided:</strong></p>
 <ul>

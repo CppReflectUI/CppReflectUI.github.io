@@ -204,9 +204,9 @@ that name the other file's tokens (<code>"{color.surface}"</code>), and
 the entries that only CppReflectUI reads, in
 <code>$extensions</code>.</li>
 </ul>
-<p><code>lv::tokens_over</code> reads the project's file over the tool's
-(<a href="tokens.html#name-the-tokens-of-another-file">Design tokens</a>),
-and a resolver document names both files once (<a
+<p><code>crui::tokens_over</code> reads the project's file over the
+tool's (<a href="tokens.html#name-the-tokens-of-another-file">Design
+tokens</a>), and a resolver document names both files once (<a
 href="tokens.html#read-a-resolver-document">Design tokens</a>). A change
 in the tool then reaches every look that names a token, and a round trip
 cannot drop what the tool does not know.</p>

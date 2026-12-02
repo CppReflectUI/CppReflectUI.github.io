@@ -126,7 +126,7 @@
 <h1 id="values-and-units">Values and units</h1>
 <p>Every value a property takes is typed: a length has a unit, an angle
 is in LVGL's unit, and an LVGL value is a name.</p>
-<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
 <h2 id="the-smallest-example">The smallest example</h2>
 <p>Two arcs of LVGL's examples, each turned by an angle in degrees, with
 a size in pixels and a label placed by name:</p>
@@ -136,10 +136,10 @@ a size in pixels and a label placed by name:</p>
 <span class="k">namespace</span> {
 
 <span class="k">using</span> <span class="k">namespace</span> widgets;
-<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
 
 <span class="c">// The same three-quarter arc, turned by 45 and by 135 degrees.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> turned_45 = <span class="t">lv::arc</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> turned_45 = <span class="t">crui::arc</span>(
   {
     .bg_end_angle   = <span class="n">270</span> * deg,
     .bg_start_angle = <span class="n">0</span> * deg,
@@ -147,10 +147,10 @@ a size in pixels and a label placed by name:</p>
     .size           = {<span class="n">120</span> * px, <span class="n">120</span> * px},
     .value          = <span class="n">60</span>,
   },
-  <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;rot=45&quot;</span>})
+  <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;rot=45&quot;</span>})
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> turned_135 = <span class="t">lv::arc</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> turned_135 = <span class="t">crui::arc</span>(
   {
     .bg_end_angle   = <span class="n">270</span> * deg,
     .bg_start_angle = <span class="n">0</span> * deg,
@@ -158,28 +158,28 @@ a size in pixels and a label placed by name:</p>
     .size           = {<span class="n">120</span> * px, <span class="n">120</span> * px},
     .value          = <span class="n">60</span>,
   },
-  <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;rot=135&quot;</span>})
+  <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;rot=135&quot;</span>})
 );
 
 }  <span class="c">// namespace</span>
 
 <span class="c">// The screen itself is the row, as in the C example: the gap between the arcs is</span>
 <span class="c">// the one the theme gives a screen. A tree has one root, so each arc is its own.</span>
-<span class="k">void</span> widgets::arc_rotation(<span class="t">lv::obj</span> screen) {
+<span class="k">void</span> widgets::arc_rotation(<span class="t">crui::obj</span> screen) {
   screen.set({.flex_flow = <span class="s">&quot;row&quot;</span>, .style = spread_out});
-  <span class="t">lv::place</span>&lt;turned_45&gt;(screen);
-  <span class="t">lv::place</span>&lt;turned_135&gt;(screen);
+  <span class="t">crui::place</span>&lt;turned_45&gt;(screen);
+  <span class="t">crui::place</span>&lt;turned_135&gt;(screen);
 }
 </code></pre>
 </figure>
-<p><code>using namespace lv::units</code> brings <code>px</code>,
+<p><code>using namespace crui::units</code> brings <code>px</code>,
 <code>pct</code>, <code>deg</code>, <code>ms</code> and the rest.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>Each member of a props struct has the type of what its setter takes,
-worked out by reflection from LVGL's C API. A length is an
-<code>lv::length</code>, a time an <code>lv::duration</code>, an angle
-an <code>lv::angle</code> or an <code>lv::decidegrees</code>. A number
-without its unit is refused.</p>
+worked out by reflection from LVGL's C API. A length is a
+<code>crui::length</code>, a time a <code>crui::duration</code>, an
+angle a <code>crui::angle</code> or a <code>crui::decidegrees</code>. A
+number without its unit is refused.</p>
 <p>LVGL says which unit an angle takes only in its doc comments.
 CppReflectUI reads them from LVGL's headers when it compiles, and a test
 checks the result against the pixels LVGL draws.</p>
@@ -204,7 +204,7 @@ position, a time, an opacity</h3>
 <tr>
 <td>A size or a position</td>
 <td><code>120 * px</code>, <code>50 * pct</code> or
-<code>lv::size_content</code></td>
+<code>crui::size_content</code></td>
 </tr>
 <tr>
 <td>An angle</td>
@@ -226,17 +226,17 @@ a value that does not fit are refused</td>
 </tbody>
 </table></div>
 <h3 id="give-an-angle">Give an angle</h3>
-<p>Most angles of LVGL are whole degrees: an arc, a scale. That is an
-<code>lv::angle</code>.</p>
+<p>Most angles of LVGL are whole degrees: an arc, a scale. That is a
+<code>crui::angle</code>.</p>
 <p>An image's rotation, and a style's <code>transform_rotation</code>,
 <code>transform_skew_x</code> and <code>transform_skew_y</code>, take
-tenths of a degree. That is an <code>lv::decidegrees</code>. Write
+tenths of a degree. That is a <code>crui::decidegrees</code>. Write
 <code>90 * deg</code> for both. <code>22.5 * deg</code> compiles only
 where LVGL takes tenths.</p>
 <p>A setter that takes its angle unsigned, such as a spinner's
-<code>.arc_sweep = 270 * deg</code>, takes an
-<code>lv::nonnegative&lt;lv::angle&gt;</code>. A negative constant there
-is a compile error, and a negative value at run time breaks a
+<code>.arc_sweep = 270 * deg</code>, takes a
+<code>crui::nonnegative&lt;crui::angle&gt;</code>. A negative constant
+there is a compile error, and a negative value at run time breaks a
 contract.</p>
 <p>In a design token file an angle is a <code>number</code> token in
 degrees, such as <code>22.5</code>. In a run-time document it is
@@ -261,9 +261,9 @@ number does not say what it is.</p>
   <span class="k">int</span> value;
 };
 
-<span class="k">constinit</span> <span class="t">lv::state</span> chosen{drink::lungo};
-<span class="k">constinit</span> <span class="t">lv::state</span> bold{strength{<span class="n">3</span>}};
-<span class="k">constinit</span> <span class="t">lv::state</span> beans{<span class="n">60</span> * g};  <span class="c">// a measure: a quantity with its unit</span>
+<span class="k">constinit</span> <span class="t">crui::state</span> chosen{drink::lungo};
+<span class="k">constinit</span> <span class="t">crui::state</span> bold{strength{<span class="n">3</span>}};
+<span class="k">constinit</span> <span class="t">crui::state</span> beans{<span class="n">60</span> * g};  <span class="c">// a measure: a quantity with its unit</span>
 </code></pre>
 </figure>
 <p><code>set(CPPREFLECTUI_UNITS ON)</code> in CMake fetches mp-units for
@@ -274,23 +274,23 @@ else a state holds.</p>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>A number where a length belongs:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a width or x (120 * lv::px, 50 * lv::pct or lv::size_content, not a vertical length). You gave int.
+<pre tabindex="0"><code>error: static assertion failed: crui: wrong value for this property. It takes a width or x (120 * crui::px, 50 * crui::pct or crui::size_content, not a vertical length). You gave int.
 </code></pre>
 </figure>
 <p>A fraction of a degree where LVGL takes whole degrees:</p>
 <figure class="code"><figcaption><span>tests/fail/props_fraction_for_whole_angle.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
-<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::arc</span>({.rotation = <span class="n">22.5</span> * deg});
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::arc</span>({.rotation = <span class="n">22.5</span> * deg});
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes an angle in whole degrees (90 * lv::deg). You gave lv::decidegrees.
+<pre tabindex="0"><code>error: static assertion failed: crui: wrong value for this property. It takes an angle in whole degrees (90 * crui::deg). You gave crui::decidegrees.
 </code></pre>
 </figure>
 <p>A <code>bool</code> where a whole number belongs:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a whole number (not bool, not floating point). You gave bool.
+<pre tabindex="0"><code>error: static assertion failed: crui: wrong value for this property. It takes a whole number (not bool, not floating point). You gave bool.
 </code></pre>
 </figure>
 <p>These stop the build too, each with a test of its own in
@@ -348,8 +348,8 @@ tree and its widgets</a>).</li>
 <h2 id="rules">Rules</h2>
 <ul>
 <li><a href="rules.html#checked-1"><code>checked-1</code></a>: Give every
-value a type that says what it is: a quantity, an
-<code>lv::counter</code>, or a struct of one member.</li>
+value a type that says what it is: a quantity, a
+<code>crui::counter</code>, or a struct of one member.</li>
 <li><a href="rules.html#checked-2"><code>checked-2</code></a>: Write an
 LVGL enumerator as its name in quotes, <code>.align = "center"</code>; a
 misspelled name stops the build and lists the right ones.</li>
@@ -367,10 +367,11 @@ unit, so the format writes the unit.</li>
 <p>What is planned is on the <a
 href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <h2 id="names">Names</h2>
-<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::length</code>,
-<code>lv::angle</code>, <code>lv::decidegrees</code>,
-<code>lv::nonnegative</code>, <code>lv::duration</code> and the units of
-<code>lv::units</code>, as <a
+<p><code>&lt;crui/crui.hpp&gt;</code> declares
+<code>crui::length</code>, <code>crui::angle</code>,
+<code>crui::decidegrees</code>, <code>crui::nonnegative</code>,
+<code>crui::duration</code> and the units of <code>crui::units</code>,
+as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
 lists them. What each property takes, and the names of each enum, are in
 the reference data: <a

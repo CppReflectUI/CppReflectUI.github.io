@@ -129,7 +129,7 @@ and every file of the program reads it. It says what the program may
 use, how strict CppReflectUI is, and what the compiler may do. A part of
 CppReflectUI that the file forbids is a compile error that names the
 key.</p>
-<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
 <h2 id="the-file">The file</h2>
 <p>The file has three sections. <code>allow</code> says what the program
 may use: everything is allowed by default. <code>rules</code> relaxes
@@ -171,22 +171,22 @@ href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/settings/p
 because it uses nothing that they forbid:</p>
 <figure class="code"><figcaption><span>examples/settings/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// A program that each settings file in presets/ builds: it uses none of what they forbid.</span>
-<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
 
-<span class="k">constinit</span> <span class="t">lv::state</span> taps{<span class="t">lv::counter</span>{}};
+<span class="k">constinit</span> <span class="t">crui::state</span> taps{<span class="t">crui::counter</span>{}};
 <span class="k">void</span> tapped() { ++taps; }
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
-  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(taps, <span class="s">&quot;{} taps&quot;</span>)}),
-  <span class="t">lv::button</span>({.on_clicked = &amp;tapped}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Tap&quot;</span>}))
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
+  <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(taps, <span class="s">&quot;{} taps&quot;</span>)}),
+  <span class="t">crui::button</span>({.on_clicked = &amp;tapped}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Tap&quot;</span>}))
 );
 
-<span class="k">constinit</span> <span class="t">lv::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
+<span class="k">constinit</span> <span class="t">crui::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
 
 <span class="k">int</span> main() {
-  <span class="t">lv::application</span> app;
-  <span class="t">lv::display</span> display{app, frame};
-  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());
+  <span class="t">crui::application</span> app;
+  <span class="t">crui::display</span> display{app, frame};
+  <span class="k">auto</span> root = <span class="t">crui::mount</span>&lt;ui&gt;(display.screen());
   <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
   ++taps;
   <span class="k">return</span> taps.get().value == <span class="n">1</span> ? <span class="n">0</span> : <span class="n">2</span>;
@@ -204,29 +204,30 @@ because it uses nothing that they forbid:</p>
 <tbody>
 <tr>
 <td><code>allow.allocation</code></td>
-<td><code>lv::spawn</code> (a task's frame),
-<code>lv::ui_scheduler::post</code>, <code>lv::encode_png</code> and
-<code>lv::write_png</code>, <code>lv::mcp::server</code></td>
+<td><code>crui::spawn</code> (a task's frame),
+<code>crui::ui_scheduler::post</code>, <code>crui::encode_png</code> and
+<code>crui::write_png</code>, <code>crui::mcp::server</code></td>
 </tr>
 <tr>
 <td><code>allow.threads</code></td>
-<td><code>lv::ui_scheduler</code></td>
+<td><code>crui::ui_scheduler</code></td>
 </tr>
 <tr>
 <td><code>allow.files</code></td>
-<td><code>lv::write_png</code>, <code>lv::write_new_png</code>,
-<code>lv::mcp::server::serve</code></td>
+<td><code>crui::write_png</code>, <code>crui::write_new_png</code>,
+<code>crui::mcp::server::serve</code></td>
 </tr>
 <tr>
 <td><code>allow.floating_point</code></td>
-<td><code>lv::runtime</code>, which reads the numbers of a document as
+<td><code>crui::runtime</code>, which reads the numbers of a document as
 <code>double</code></td>
 </tr>
 <tr>
 <td><code>allow.shadowed_tokens</code></td>
-<td><code>lv::tokens_over</code>, when a token of the project's file has
-the path of a token in a file it refers to: the project's token wins (<a
-href="tokens.html#name-the-tokens-of-another-file">Design tokens</a>)</td>
+<td><code>crui::tokens_over</code>, when a token of the project's file
+has the path of a token in a file it refers to: the project's token wins
+(<a href="tokens.html#name-the-tokens-of-another-file">Design
+tokens</a>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -235,7 +236,7 @@ them and with all five, and compares the objects.</p>
 <p>The message names what needs the feature and the key that forbids
 it:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: lv::ui_scheduler needs threads, and this project does not
+<pre tabindex="0"><code>error: static assertion failed: crui: crui::ui_scheduler needs threads, and this project does not
 allow them (allow.threads in cppreflectui.json).
 </code></pre>
 </figure>
@@ -260,7 +261,7 @@ only if it gives whole bytes: half a KiB is 512 B.</p>
 <p>A misspelled key, a wrong type and a wrong unit stop the build with
 the file's name and what is valid:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: cppreflectui.json: unknown key &#x27;thread&#x27; in allow. Did you mean
+<pre tabindex="0"><code>error: static assertion failed: crui: cppreflectui.json: unknown key &#x27;thread&#x27; in allow. Did you mean
 &#x27;threads&#x27;? The keys of allow: allocation, threads, files, floating_point, shadowed_tokens.
 </code></pre>
 </figure>
@@ -279,11 +280,11 @@ not run, the hash stays an undefined symbol, and the link fails.</p>
 file</h2>
 <p>A build without CMake, or a CMake build that names no file, gets the
 defaults. It changes a setting with a specialization of
-<code>lv::cfg</code>, in a header that every file includes right after
-<code>&lt;lv/lv.hpp&gt;</code>:</p>
+<code>crui::cfg</code>, in a header that every file includes right after
+<code>&lt;crui/crui.hpp&gt;</code>:</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code><span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::config</span> <span class="t">lv::cfg</span>&lt;<span class="t">lv::override</span>&gt;{.rules = {.raw_style_values = true}};
+inline <span class="k">constexpr</span> <span class="t">crui::config</span> <span class="t">crui::cfg</span>&lt;<span class="t">crui::override</span>&gt;{.rules = {.raw_style_values = true}};
 </code></pre>
 </figure>
 <p>A project uses the file or this specialization, not both. With a

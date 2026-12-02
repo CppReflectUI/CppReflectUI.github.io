@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Concepts for parts: CppReflectUI</title>
-<meta name="description" content="A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace lv. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.">
+<meta name="description" content="A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace crui. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/concepts.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="Concepts for parts: CppReflectUI">
-<meta property="og:description" content="A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace lv. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.">
+<meta property="og:description" content="A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace crui. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/concepts.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Concepts for parts: CppReflectUI", "description": "A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace lv. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.", "url": "https://cppreflectui.github.io/docs/concepts.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Concepts for parts: CppReflectUI", "description": "A part is a function that returns a piece of tree: a spin box, a card, a heading. Its parameters are checked at compile time by the concepts of namespace crui. A wrong argument is refused at the call, with the name of the concept in the message, and not deep inside the part.", "url": "https://cppreflectui.github.io/docs/concepts.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="concepts.md">
@@ -126,7 +126,7 @@
 <h1 id="concepts-for-parts">Concepts for parts</h1>
 <p>A part is a function that returns a piece of tree: a spin box, a
 card, a heading. Its parameters are checked at compile time by the
-concepts of namespace <code>lv</code>. A wrong argument is refused at
+concepts of namespace <code>crui</code>. A wrong argument is refused at
 the call, with the name of the concept in the message, and not deep
 inside the part.</p>
 <h2 id="the-concepts">The concepts</h2>
@@ -140,74 +140,74 @@ inside the part.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>lv::tree_handler</code></td>
+<td><code>crui::tree_handler</code></td>
 <td>A function, or a lambda that captures nothing: what a constexpr tree
 can hold</td>
-<td><code>lv::tree_handler auto clicked</code>, in a part that builds a
-constexpr tree</td>
+<td><code>crui::tree_handler auto clicked</code>, in a part that builds
+a constexpr tree</td>
 </tr>
 <tr>
-<td><code>lv::event_handler</code></td>
-<td>Anything callable with an <code>lv::event</code> or with nothing,
+<td><code>crui::event_handler</code></td>
+<td>Anything callable with a <code>crui::event</code> or with nothing,
 also a lambda that captures one pointer</td>
-<td><code>lv::event_handler auto clicked</code>, in code that runs:
+<td><code>crui::event_handler auto clicked</code>, in code that runs:
 <code>view.on&lt;&gt;()</code></td>
 </tr>
 <tr>
-<td><code>lv::dependency</code></td>
-<td>An <code>lv::state</code> or an <code>lv::computed</code>: what a
+<td><code>crui::dependency</code></td>
+<td>A <code>crui::state</code> or a <code>crui::computed</code>: what a
 widget can follow</td>
-<td><code>const lv::dependency auto&amp; count</code>, or the template
+<td><code>const crui::dependency auto&amp; count</code>, or the template
 argument
-<code>template &lt;lv::dependency auto&amp; Count&gt;</code></td>
+<code>template &lt;crui::dependency auto&amp; Count&gt;</code></td>
 </tr>
 <tr>
-<td><code>lv::state_value</code></td>
+<td><code>crui::state_value</code></td>
 <td>What a state can hold: a bool, an enum, a quantity, a named value, a
 colour, a pointer</td>
-<td><code>template &lt;lv::state_value T&gt;</code></td>
+<td><code>template &lt;crui::state_value T&gt;</code></td>
 </tr>
 <tr>
-<td><code>lv::tree_node</code></td>
-<td>A node of a tree: what <code>lv::button({...}, child)</code> makes,
-or a part returns</td>
-<td><code>lv::tree_node auto content</code></td>
+<td><code>crui::tree_node</code></td>
+<td>A node of a tree: what <code>crui::button({...}, child)</code>
+makes, or a part returns</td>
+<td><code>crui::tree_node auto content</code></td>
 </tr>
 <tr>
-<td><code>lv::view_value</code></td>
-<td>A view of a widget: <code>lv::obj</code>,
-<code>lv::view&lt;"label"&gt;</code></td>
-<td><code>lv::view_value auto widget</code></td>
+<td><code>crui::view_value</code></td>
+<td>A view of a widget: <code>crui::obj</code>,
+<code>crui::view&lt;"label"&gt;</code></td>
+<td><code>crui::view_value auto widget</code></td>
 </tr>
 <tr>
-<td><code>lv::style_value</code></td>
-<td>The type of <code>.style</code>: what <code>lv::style({...})</code>
-makes</td>
-<td><code>lv::style_value auto extra</code></td>
+<td><code>crui::style_value</code></td>
+<td>The type of <code>.style</code>: what
+<code>crui::style({...})</code> makes</td>
+<td><code>crui::style_value auto extra</code></td>
 </tr>
 <tr>
-<td><code>lv::font_value</code></td>
+<td><code>crui::font_value</code></td>
 <td>What <code>.text_font</code> takes: a font from
-<code>lv::typeface</code>, <code>lv::raw(font)</code>, or
-<code>lv::bind(scaled)</code></td>
-<td><code>const lv::font_value auto&amp; font</code></td>
+<code>crui::typeface</code>, <code>crui::raw(font)</code>, or
+<code>crui::bind(scaled)</code></td>
+<td><code>const crui::font_value auto&amp; font</code></td>
 </tr>
 <tr>
-<td><code>lv::token_value</code></td>
+<td><code>crui::token_value</code></td>
 <td>A design token of any kind: <code>tok.color.surface</code>,
 <code>tok.space.md</code></td>
-<td><code>lv::token_value auto value</code></td>
+<td><code>crui::token_value auto value</code></td>
 </tr>
 <tr>
-<td><code>lv::token_of&lt;T&gt;</code></td>
+<td><code>crui::token_of&lt;T&gt;</code></td>
 <td>A design token that holds a <code>T</code></td>
-<td><code>lv::token_of&lt;lv_color_t&gt; auto fill</code></td>
+<td><code>crui::token_of&lt;lv_color_t&gt; auto fill</code></td>
 </tr>
 <tr>
-<td><code>lv::repeat_part</code></td>
+<td><code>crui::repeat_part</code></td>
 <td>A generic lambda that captures nothing: what
-<code>lv::for_each</code> calls in the compiler</td>
-<td><code>lv::for_each&lt;E&gt;(part)</code>; see <a
+<code>crui::for_each</code> calls in the compiler</td>
+<td><code>crui::for_each&lt;E&gt;(part)</code>; see <a
 href="repetition.html">Repetition</a></td>
 </tr>
 </tbody>
@@ -216,11 +216,11 @@ href="repetition.html">Repetition</a></td>
 in <code>_value</code>, as <code>state_value</code> does:
 <code>view_value</code>, <code>style_value</code>,
 <code>font_value</code>, <code>token_value</code>.
-<code>lv::token_of&lt;T&gt;</code> is a token that holds a
+<code>crui::token_of&lt;T&gt;</code> is a token that holds a
 <code>T</code>. The others name what a value is used for.</p>
 <p>A group of tokens, such as a pair of colours, is a struct of tokens.
-It is not a token, so <code>lv::token_value</code> refuses it. Take the
-group by a template parameter, or take its two tokens as two
+It is not a token, so <code>crui::token_value</code> refuses it. Take
+the group by a template parameter, or take its two tokens as two
 parameters.</p>
 <p><code>tests/concepts.cpp</code> states, with
 <code>static_assert</code>, what satisfies each concept and what does
@@ -229,9 +229,9 @@ not.</p>
 <p>A part takes its state, its handlers and its fonts as parameters, and
 builds the tree from them.</p>
 <figure class="code"><figcaption><span>examples/parts/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="c">// A heading in a font that a style accepts: a typeface&#x27;s font, lv::raw(font) or lv::bind(font).</span>
-<span class="k">constexpr</span> <span class="k">auto</span> heading(<span class="k">const</span> <span class="k">char</span>* name, <span class="k">const</span> <span class="t">lv::font_value</span> <span class="k">auto</span>&amp; font) {
-  <span class="k">return</span> <span class="t">lv::label</span>({
+<pre tabindex="0"><code><span class="c">// A heading in a font that a style accepts: a typeface&#x27;s font, crui::raw(font) or crui::bind(font).</span>
+<span class="k">constexpr</span> <span class="k">auto</span> heading(<span class="k">const</span> <span class="k">char</span>* name, <span class="k">const</span> <span class="t">crui::font_value</span> <span class="k">auto</span>&amp; font) {
+  <span class="k">return</span> <span class="t">crui::label</span>({
     .text  = name,
     .style = {.text_font = font},
   });
@@ -240,48 +240,48 @@ builds the tree from them.</p>
 <span class="c">// A number with a button on each side. The state is any state or computed; the handlers are</span>
 <span class="c">// functions or lambdas that capture nothing.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> spin_box(
-  <span class="k">const</span> <span class="k">char</span>* name, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; count, <span class="t">lv::tree_handler</span> <span class="k">auto</span> fewer,
-  <span class="t">lv::tree_handler</span> <span class="k">auto</span> more
+  <span class="k">const</span> <span class="k">char</span>* name, <span class="k">const</span> <span class="t">crui::dependency</span> <span class="k">auto</span>&amp; count, <span class="t">crui::tree_handler</span> <span class="k">auto</span> fewer,
+  <span class="t">crui::tree_handler</span> <span class="k">auto</span> more
 ) {
-  <span class="k">return</span> <span class="t">lv::row</span>(
-    {.flex_align = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">300</span> * px, <span class="t">lv::size_content</span>}},
-    <span class="t">lv::label</span>({.flex_grow = <span class="n">1</span>, .text = name}),
-    <span class="t">lv::button</span>({.on_clicked = fewer}, <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>})),
-    <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(count, <span class="s">&quot;{}&quot;</span>)}),
-    <span class="t">lv::button</span>({.on_clicked = more}, <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>}))
+  <span class="k">return</span> <span class="t">crui::row</span>(
+    {.flex_align = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">300</span> * px, <span class="t">crui::size_content</span>}},
+    <span class="t">crui::label</span>({.flex_grow = <span class="n">1</span>, .text = name}),
+    <span class="t">crui::button</span>({.on_clicked = fewer}, <span class="t">crui::label</span>({.text = <span class="s">&quot;-&quot;</span>})),
+    <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(count, <span class="s">&quot;{}&quot;</span>)}),
+    <span class="t">crui::button</span>({.on_clicked = more}, <span class="t">crui::label</span>({.text = <span class="s">&quot;+&quot;</span>}))
   );
 }
 
 <span class="c">// The same with the state as a template argument: the lambdas name it, and the part needs</span>
 <span class="c">// no handler parameters.</span>
 <span class="k">template</span> &lt;<span class="k">auto</span>&amp; Count&gt;
-  requires <span class="t">lv::dependency</span>&lt;<span class="t">std::remove_cvref_t</span>&lt;decltype(Count)&gt;&gt;
+  requires <span class="t">crui::dependency</span>&lt;<span class="t">std::remove_cvref_t</span>&lt;decltype(Count)&gt;&gt;
 <span class="k">constexpr</span> <span class="k">auto</span> counting_spin_box(<span class="k">const</span> <span class="k">char</span>* name) {
   <span class="k">return</span> spin_box(
     name,
     Count,
-    [] { Count.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> --c; }); },
-    [] { Count.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> ++c; }); }
+    [] { Count.update([](<span class="t">crui::counter</span> c) { <span class="k">return</span> --c; }); },
+    [] { Count.update([](<span class="t">crui::counter</span> c) { <span class="k">return</span> ++c; }); }
   );
 }
 
 <span class="c">// A box around any piece of tree.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> card(<span class="t">lv::tree_node</span> <span class="k">auto</span> content) {
-  <span class="k">return</span> <span class="t">lv::box</span>({.flex_flow = <span class="s">&quot;column&quot;</span>, .size = {<span class="n">320</span> * px, <span class="t">lv::size_content</span>}}, content);
+<span class="k">constexpr</span> <span class="k">auto</span> card(<span class="t">crui::tree_node</span> <span class="k">auto</span> content) {
+  <span class="k">return</span> <span class="t">crui::box</span>({.flex_flow = <span class="s">&quot;column&quot;</span>, .size = {<span class="n">320</span> * px, <span class="t">crui::size_content</span>}}, content);
 }
 </code></pre>
 </figure>
 <p>The state and the two functions that change it are ordinary
 globals.</p>
 <figure class="code"><figcaption><span>examples/parts/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> copies{<span class="t">lv::counter</span>{<span class="n">1</span>}};
-<span class="k">constinit</span> <span class="t">lv::state</span> pages{<span class="t">lv::counter</span>{<span class="n">1</span>}};
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::state</span> copies{<span class="t">crui::counter</span>{<span class="n">1</span>}};
+<span class="k">constinit</span> <span class="t">crui::state</span> pages{<span class="t">crui::counter</span>{<span class="n">1</span>}};
 
 <span class="k">void</span> fewer_copies() {
-  copies.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> --c; });
+  copies.update([](<span class="t">crui::counter</span> c) { <span class="k">return</span> --c; });
 }
 <span class="k">void</span> more_copies() {
-  copies.update([](<span class="t">lv::counter</span> c) { <span class="k">return</span> ++c; });
+  copies.update([](<span class="t">crui::counter</span> c) { <span class="k">return</span> ++c; });
 }
 </code></pre>
 </figure>
@@ -290,7 +290,7 @@ functions as arguments. The second names its state as a template
 argument and carries its own lambdas.</p>
 <figure class="code"><figcaption><span>examples/parts/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = card(
-  <span class="t">lv::column</span>(
+  <span class="t">crui::column</span>(
     {}, heading(<span class="s">&quot;Print&quot;</span>, title_font), spin_box(<span class="s">&quot;Copies&quot;</span>, copies, &amp;fewer_copies, &amp;more_copies),
     counting_spin_box&lt;pages&gt;(<span class="s">&quot;Pages&quot;</span>)
   )
@@ -300,27 +300,27 @@ argument and carries its own lambdas.</p>
 <h2 id="a-lambda-as-a-handler">A lambda as a handler</h2>
 <p>A handler in a constexpr tree is a function pointer, so a function
 and a lambda that captures nothing both work, in a tree and through
-<code>lv::tree_handler auto</code>. A part that builds a constexpr tree
-takes <code>lv::tree_handler</code>, and a lambda with a capture is
-refused at the part's own call. <code>lv::event_handler</code> is for
-code that runs, such as <code>view.on&lt;&gt;()</code>, where a lambda
-may capture one pointer. A lambda that takes an <code>lv::event</code>
-gets the event. <code>tests/handlers.cpp</code> presses the buttons of
-such parts and checks the states.</p>
+<code>crui::tree_handler auto</code>. A part that builds a constexpr
+tree takes <code>crui::tree_handler</code>, and a lambda with a capture
+is refused at the part's own call. <code>crui::event_handler</code> is
+for code that runs, such as <code>view.on&lt;&gt;()</code>, where a
+lambda may capture one pointer. A lambda that takes a
+<code>crui::event</code> gets the event. <code>tests/handlers.cpp</code>
+presses the buttons of such parts and checks the states.</p>
 <p>A lambda cannot capture a state, because a capture is a value that
 the tree would have to keep. Name the state as a template argument
 instead, as <code>counting_spin_box</code> does: the lambda names the
 global, and captures nothing.</p>
 <p>A lambda with a capture that is passed to a part taking
-<code>lv::tree_handler</code> is refused at the call, and the compiler
+<code>crui::tree_handler</code> is refused at the call, and the compiler
 names the failed expression,
 <code>without_captures__name_the_state_as_a_template_argument</code>.
 Written straight into a tree, or through a part that takes
-<code>lv::event_handler</code>, it is refused where the tree takes
+<code>crui::event_handler</code>, it is refused where the tree takes
 it:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: lv: wrong value for this property. It takes a function or a lambda that captures nothing:
-`&amp;function`, `[] { ... }` or `[](lv::event e) { ... }`. A handler in a constexpr tree is a plain
+<pre tabindex="0"><code>error: crui: wrong value for this property. It takes a function or a lambda that captures nothing:
+`&amp;function`, `[] { ... }` or `[](crui::event e) { ... }`. A handler in a constexpr tree is a plain
 function pointer, so it cannot hold state: name the state as a template argument ...
 </code></pre>
 </figure>
@@ -338,7 +338,7 @@ call. The message names the concept and the type that failed it:</p>
 <h2 id="editors">Editors</h2>
 <p>Clang, which most editors use, does not yet read a constrained
 placeholder as a non-type template parameter
-(<code>template &lt;lv::dependency auto&amp; Count&gt;</code>, Clang
+(<code>template &lt;crui::dependency auto&amp; Count&gt;</code>, Clang
 21). GCC reads it. Write the same constraint as a requires clause, as
 the example does, and both read the part.</p>
 

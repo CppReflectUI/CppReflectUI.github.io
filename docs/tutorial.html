@@ -194,17 +194,17 @@ href="https://github.com/CppReflectUI/CppReflectUI/tree/main/design/coffee"><cod
 The title is top left and the step top right; below come the content,
 and a footer with the button that goes on.</p>
 <p>The drink is a state of an enum. For each drink,
-<code>lv::computed</code> makes a value from the state, whether it is
+<code>crui::computed</code> makes a value from the state, whether it is
 the chosen one, and stores nothing.</p>
 <figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// What the reader chooses.</span>
 enum class drink { espresso, lungo, cappuccino, latte };
 
-<span class="k">constinit</span> <span class="t">lv::state</span> chosen{drink::espresso};
+<span class="k">constinit</span> <span class="t">crui::state</span> chosen{drink::espresso};
 
 <span class="c">// For each drink, whether it is the chosen one: a value made from the state.</span>
 <span class="k">template</span> &lt;drink D&gt;
-<span class="k">constinit</span> <span class="t">lv::computed</span> picked{[](drink d) { <span class="k">return</span> d == D; }, chosen};
+<span class="k">constinit</span> <span class="t">crui::computed</span> picked{[](drink d) { <span class="k">return</span> d == D; }, chosen};
 </code></pre>
 </figure>
 <p>The photos are PNG files, cut out, that the compiler decodes into the
@@ -226,11 +226,11 @@ tile shows of each drink.</p>
 };
 
 <span class="c">// What a tile shows of each drink, in the order of the enum.</span>
-<span class="k">constexpr</span> decltype(<span class="t">lv::image_file</span>&lt;espresso_png&gt;) photos[] = {
-  <span class="t">lv::image_file</span>&lt;espresso_png&gt;,
-  <span class="t">lv::image_file</span>&lt;lungo_png&gt;,
-  <span class="t">lv::image_file</span>&lt;cappuccino_png&gt;,
-  <span class="t">lv::image_file</span>&lt;latte_png&gt;,
+<span class="k">constexpr</span> decltype(<span class="t">crui::image_file</span>&lt;espresso_png&gt;) photos[] = {
+  <span class="t">crui::image_file</span>&lt;espresso_png&gt;,
+  <span class="t">crui::image_file</span>&lt;lungo_png&gt;,
+  <span class="t">crui::image_file</span>&lt;cappuccino_png&gt;,
+  <span class="t">crui::image_file</span>&lt;latte_png&gt;,
 };
 <span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* names[]  = {<span class="s">&quot;ESPRESSO&quot;</span>, <span class="s">&quot;LUNGO&quot;</span>, <span class="s">&quot;CAPPUCCINO&quot;</span>, <span class="s">&quot;LATTE&quot;</span>};
 <span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* prices[] = {<span class="s">&quot;2.20&quot;</span>, <span class="s">&quot;2.40&quot;</span>, <span class="s">&quot;3.10&quot;</span>, <span class="s">&quot;3.40&quot;</span>};
@@ -243,33 +243,33 @@ chooses it. The screen is the header, the tiles and the footer.</p>
 <pre tabindex="0"><code><span class="c">// A tile: the photo, the name and the price. It is checked while its drink is the chosen one.</span>
 <span class="k">template</span> &lt;drink D&gt;
 <span class="k">constexpr</span> <span class="k">auto</span> tile() {
-  <span class="k">return</span> <span class="t">lv::button</span>(
+  <span class="k">return</span> <span class="t">crui::button</span>(
     {
-      .checked    = <span class="t">lv::bind</span>(picked&lt;D&gt;),
-      .style      = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;,
+      .checked    = <span class="t">crui::bind</span>(picked&lt;D&gt;),
+      .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;,
       .on_clicked = [] { chosen = D; },
     },
-    <span class="t">lv::image</span>({.src = photos[<span class="t">std::to_underlying</span>(D)]}),
-    <span class="t">lv::group</span>(
-      {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile-text&quot;</span>&gt;},
-      <span class="t">lv::label</span>({.text = names[<span class="t">std::to_underlying</span>(D)], .style = label_text}),
-      <span class="t">lv::group</span>(
-        {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;price-row&quot;</span>&gt;},
-        <span class="t">lv::label</span>({.text = prices[<span class="t">std::to_underlying</span>(D)], .style = price_text}),
-        <span class="t">lv::label</span>({.text = <span class="s">&quot;€&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;currency&quot;</span>&gt; | currency_text})
+    <span class="t">crui::image</span>({.src = photos[<span class="t">std::to_underlying</span>(D)]}),
+    <span class="t">crui::group</span>(
+      {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile-text&quot;</span>&gt;},
+      <span class="t">crui::label</span>({.text = names[<span class="t">std::to_underlying</span>(D)], .style = label_text}),
+      <span class="t">crui::group</span>(
+        {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;price-row&quot;</span>&gt;},
+        <span class="t">crui::label</span>({.text = prices[<span class="t">std::to_underlying</span>(D)], .style = price_text}),
+        <span class="t">crui::label</span>({.text = <span class="s">&quot;€&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;currency&quot;</span>&gt; | currency_text})
       )
     )
   );
 }
 
-<span class="k">constexpr</span> <span class="k">auto</span> tiles = <span class="t">lv::group</span>(
-  {.id = <span class="s">&quot;tiles&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tiles&quot;</span>&gt;},
-  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile-row&quot;</span>&gt;}, tile&lt;drink::espresso&gt;(), tile&lt;drink::lungo&gt;()),
-  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;tile-row&quot;</span>&gt;}, tile&lt;drink::cappuccino&gt;(), tile&lt;drink::latte&gt;())
+<span class="k">constexpr</span> <span class="k">auto</span> tiles = <span class="t">crui::group</span>(
+  {.id = <span class="s">&quot;tiles&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tiles&quot;</span>&gt;},
+  <span class="t">crui::group</span>({.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile-row&quot;</span>&gt;}, tile&lt;drink::espresso&gt;(), tile&lt;drink::lungo&gt;()),
+  <span class="t">crui::group</span>({.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile-row&quot;</span>&gt;}, tile&lt;drink::cappuccino&gt;(), tile&lt;drink::latte&gt;())
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
-  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, header(<span class="s">&quot;CHOOSE A DRINK&quot;</span>, <span class="n">1</span>, <span class="s">&quot;1 / 4&quot;</span>), tiles,
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
+  {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, header(<span class="s">&quot;CHOOSE A DRINK&quot;</span>, <span class="n">1</span>, <span class="s">&quot;1 / 4&quot;</span>), tiles,
   footer(no_back, primary(<span class="s">&quot;NEXT&quot;</span>))
 );
 </code></pre>
@@ -279,40 +279,42 @@ machine uses them.</p>
 <figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// The header: the title top left, and the step top right as dots and &quot;n / 4&quot;.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> dot(<span class="k">bool</span> on) {
-  <span class="k">return</span> <span class="t">lv::group</span>({.style = on ? <span class="t">lv::look</span>&lt;<span class="s">&quot;dot dot-on&quot;</span>&gt; : <span class="t">lv::look</span>&lt;<span class="s">&quot;dot&quot;</span>&gt;});
+  <span class="k">return</span> <span class="t">crui::group</span>({.style = on ? <span class="t">crui::look</span>&lt;<span class="s">&quot;dot dot-on&quot;</span>&gt; : <span class="t">crui::look</span>&lt;<span class="s">&quot;dot&quot;</span>&gt;});
 }
 
 <span class="k">constexpr</span> <span class="k">auto</span> header(<span class="k">const</span> <span class="k">char</span>* title, <span class="k">int</span> step, <span class="k">const</span> <span class="k">char</span>* count) {
-  <span class="k">return</span> <span class="t">lv::group</span>(
-    {.id = <span class="s">&quot;header&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;header&quot;</span>&gt;},
-    <span class="t">lv::label</span>({.id = <span class="s">&quot;title&quot;</span>, .text = title, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;title&quot;</span>&gt; | title_text}),
-    <span class="t">lv::group</span>(
-      {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;dots&quot;</span>&gt;},
+  <span class="k">return</span> <span class="t">crui::group</span>(
+    {.id = <span class="s">&quot;header&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;header&quot;</span>&gt;},
+    <span class="t">crui::label</span>({.id = <span class="s">&quot;title&quot;</span>, .text = title, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;title&quot;</span>&gt; | title_text}),
+    <span class="t">crui::group</span>(
+      {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;dots&quot;</span>&gt;},
       dot(step &gt;= <span class="n">1</span>),
       dot(step &gt;= <span class="n">2</span>),
       dot(step &gt;= <span class="n">3</span>),
       dot(step &gt;= <span class="n">4</span>),
-      <span class="t">lv::label</span>({.text = count, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;step&quot;</span>&gt; | caption_text})
+      <span class="t">crui::label</span>({.text = count, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;step&quot;</span>&gt; | caption_text})
     )
   );
 }
 
 <span class="c">// The footer: going back bottom left, going on bottom right.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> primary(<span class="k">const</span> <span class="k">char</span>* text) {
-  <span class="k">return</span> <span class="t">lv::button</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;primary&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = text, .style = label_text}));
+  <span class="k">return</span> <span class="t">crui::button</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;primary&quot;</span>&gt;}, <span class="t">crui::label</span>({.text = text, .style = label_text})
+  );
 }
 
 <span class="c">// A screen with nothing to go back to keeps the place empty.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> no_back = <span class="t">lv::group</span>({.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}});
+<span class="k">constexpr</span> <span class="k">auto</span> no_back = <span class="t">crui::group</span>({.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}});
 
-<span class="k">constexpr</span> <span class="k">auto</span> footer(<span class="t">lv::tree_node</span> <span class="k">auto</span> back, <span class="t">lv::tree_node</span> <span class="k">auto</span> next) {
-  <span class="k">return</span> <span class="t">lv::group</span>({.id = <span class="s">&quot;footer&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;footer&quot;</span>&gt;}, back, next);
+<span class="k">constexpr</span> <span class="k">auto</span> footer(<span class="t">crui::tree_node</span> <span class="k">auto</span> back, <span class="t">crui::tree_node</span> <span class="k">auto</span> next) {
+  <span class="k">return</span> <span class="t">crui::group</span>({.id = <span class="s">&quot;footer&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;footer&quot;</span>&gt;}, back, next);
 }
 </code></pre>
 </figure>
 <p>A node names its look, and the token file says how it looks. The
 project names its token file once, as
-<code>lv::design&lt;lv::override&gt;</code>. The values come first:
+<code>crui::design&lt;crui::override&gt;</code>. The values come first:
 colours, spaces, sizes, and the layout as named tokens, so that the
 footer's height is a token whose description says
 <code>target + space-4</code>. Then each group is a look, its entries
@@ -544,15 +546,17 @@ widget.</p>
 <p>The text is set in the machine's own typeface, from the typography
 tokens: words in Barlow, figures in Barlow Condensed, as in the mock-up.
 A font is a style to merge with a look; <code>main.cpp</code> names each
-one with <code>lv::font_of</code>:</p>
+one with <code>crui::font_of</code>:</p>
 <figure class="code"><figcaption><span>examples/coffee/1-screen/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// The fonts of the typography tokens, as styles to merge. The compiler draws each font from the</span>
 <span class="c">// machine&#x27;s typeface in a file of its own (font_text_*.cpp), and this file names it.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> title_text    = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt;}) | tok.text.title;
-<span class="k">constexpr</span> <span class="k">auto</span> label_text    = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.label&quot;</span>&gt;}) | tok.text.label;
-<span class="k">constexpr</span> <span class="k">auto</span> price_text    = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.price&quot;</span>&gt;});
-<span class="k">constexpr</span> <span class="k">auto</span> caption_text  = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.caption&quot;</span>&gt;});
-<span class="k">constexpr</span> <span class="k">auto</span> currency_text = <span class="t">lv::style</span>({.text_font = <span class="t">lv::font_of</span>&lt;<span class="s">&quot;text.currency&quot;</span>&gt;});
+<span class="k">constexpr</span> <span class="k">auto</span> title_text =
+  <span class="t">crui::style</span>({.text_font = <span class="t">crui::font_of</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt;}) | tok.text.title;
+<span class="k">constexpr</span> <span class="k">auto</span> label_text =
+  <span class="t">crui::style</span>({.text_font = <span class="t">crui::font_of</span>&lt;<span class="s">&quot;text.label&quot;</span>&gt;}) | tok.text.label;
+<span class="k">constexpr</span> <span class="k">auto</span> price_text    = <span class="t">crui::style</span>({.text_font = <span class="t">crui::font_of</span>&lt;<span class="s">&quot;text.price&quot;</span>&gt;});
+<span class="k">constexpr</span> <span class="k">auto</span> caption_text  = <span class="t">crui::style</span>({.text_font = <span class="t">crui::font_of</span>&lt;<span class="s">&quot;text.caption&quot;</span>&gt;});
+<span class="k">constexpr</span> <span class="k">auto</span> currency_text = <span class="t">crui::style</span>({.text_font = <span class="t">crui::font_of</span>&lt;<span class="s">&quot;text.currency&quot;</span>&gt;});
 </code></pre>
 </figure>
 <p>Fonts live in files of their own. The compiler draws each font from
@@ -563,20 +567,20 @@ file names a font that no file draws.</p>
 <figure class="code"><figcaption><span>examples/coffee/1-screen/font_text_title.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">#include</span> <span class="s">&quot;design.hpp&quot;</span>
 
-<span class="k">#include</span> <span class="s">&lt;lv/font.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/look.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/font.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/look.hpp&gt;</span>
 
 <span class="k">namespace</span> {
 
 <span class="k">constexpr</span> unsigned <span class="k">char</span> face_ttf[] = {
 <span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-SemiBold.ttf&quot;</span>
 };
-<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">lv::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">600</span>, face_ttf, <span class="t">lv::ascii_plus</span>&lt;<span class="s">&quot;€&quot;</span>&gt;}});
+<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">crui::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">600</span>, face_ttf, <span class="t">crui::ascii_plus</span>&lt;<span class="s">&quot;€&quot;</span>&gt;}});
 
 }  <span class="c">// namespace</span>
 
 <span class="k">template</span> &lt;&gt;
-<span class="k">const</span> <span class="t">lv::drawn_font</span> <span class="t">lv::font_object</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt; = <span class="t">lv::draw</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt;(type);
+<span class="k">const</span> <span class="t">crui::drawn_font</span> <span class="t">crui::font_object</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt; = <span class="t">crui::draw</span>&lt;<span class="s">&quot;text.title&quot;</span>&gt;(type);
 </code></pre>
 </figure>
 <p>The program checks the screen it drew against the token file. The
@@ -588,7 +592,7 @@ a code of its own.</p>
 <pre tabindex="0"><code><span class="c">// The screen keeps the sizes of the design: each is a token, or a formula of tokens. The header</span>
 <span class="c">// is target high with the title in its middle, the footer target + space-4, and the content</span>
 <span class="c">// between them the rest. A size that does not follow the design is an exit code of its own.</span>
-<span class="k">int</span> geometry(<span class="t">lv::obj</span> screen, <span class="t">lv::mounted</span>&lt;ui&gt;&amp; root) {
+<span class="k">int</span> geometry(<span class="t">crui::obj</span> screen, <span class="t">crui::mounted</span>&lt;ui&gt;&amp; root) {
   <span class="k">const</span> <span class="k">auto</span> width = tok.size.screen_width-&gt;raw(), height = tok.size.screen_height-&gt;raw();
   <span class="k">const</span> <span class="k">auto</span> header = tok.size.target-&gt;raw(), footer = header + tok.space._4-&gt;raw();
   <span class="k">const</span> <span class="k">auto</span> title = root-&gt;get&lt;<span class="s">&quot;title&quot;</span>&gt;();
@@ -639,14 +643,14 @@ strength.</p>
 
 <span class="k">constexpr</span> cup_sizes sizes_of(drink d) { <span class="k">return</span> sizes[<span class="t">std::to_underlying</span>(d)]; }
 
-<span class="k">constinit</span> <span class="t">lv::state</span> bold{strength{<span class="n">3</span>}};
-<span class="k">constinit</span> <span class="t">lv::state</span> cup{sizes_of(drink::espresso).usual};
+<span class="k">constinit</span> <span class="t">crui::state</span> bold{strength{<span class="n">3</span>}};
+<span class="k">constinit</span> <span class="t">crui::state</span> cup{sizes_of(drink::espresso).usual};
 
 <span class="c">// The beans, a quantity in grams, made from the strength.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> least_dose = <span class="n">6</span> * g;  <span class="c">// the beans of the mildest cup</span>
 <span class="k">constexpr</span> <span class="k">auto</span> dose_step  = <span class="n">2</span> * g;  <span class="c">// what one step of strength adds</span>
 
-<span class="k">constinit</span> <span class="t">lv::computed</span> beans{[](strength s) { <span class="k">return</span> least_dose + s.value * dose_step; }, bold};
+<span class="k">constinit</span> <span class="t">crui::computed</span> beans{[](strength s) { <span class="k">return</span> least_dose + s.value * dose_step; }, bold};
 
 <span class="c">// The steppers: what each button does, and when it can go no further.</span>
 <span class="k">void</span> milder() { bold = strength{<span class="t">std::max</span>(mildest.value, bold.get().value - <span class="n">1</span>)}; }
@@ -654,19 +658,19 @@ strength.</p>
 <span class="k">void</span> smaller() { cup = <span class="t">std::max</span>(sizes_of(chosen.get()).least, cup.get() - size_step); }
 <span class="k">void</span> larger() { cup = <span class="t">std::min</span>(sizes_of(chosen.get()).most, cup.get() + size_step); }
 
-<span class="k">constinit</span> <span class="t">lv::computed</span> at_mildest{[](strength s) { <span class="k">return</span> s.value &lt;= mildest.value; }, bold};
-<span class="k">constinit</span> <span class="t">lv::computed</span> at_strongest{[](strength s) { <span class="k">return</span> s.value &gt;= strongest.value; }, bold};
-<span class="k">constinit</span> <span class="t">lv::computed</span> at_smallest{
+<span class="k">constinit</span> <span class="t">crui::computed</span> at_mildest{[](strength s) { <span class="k">return</span> s.value &lt;= mildest.value; }, bold};
+<span class="k">constinit</span> <span class="t">crui::computed</span> at_strongest{[](strength s) { <span class="k">return</span> s.value &gt;= strongest.value; }, bold};
+<span class="k">constinit</span> <span class="t">crui::computed</span> at_smallest{
   [](drink d, millilitres c) { <span class="k">return</span> c &lt;= sizes_of(d).least; }, chosen, cup
 };
-<span class="k">constinit</span> <span class="t">lv::computed</span> at_largest{
+<span class="k">constinit</span> <span class="t">crui::computed</span> at_largest{
   [](drink d, millilitres c) { <span class="k">return</span> c &gt;= sizes_of(d).most; }, chosen, cup
 };
 </code></pre>
 </figure>
 <p>A state of a plain integer does not compile:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: a state of a plain integer does not say what the number is. If it is a measure, give it a unit with mp-units: `lv::state speed{0 * km / h};`. If it counts things, use lv::counter: `lv::state clicks{lv::counter{}};`. For anything else, name it: `struct tab_index { int value; };`. To allow plain integers, set rules.raw_integer_state in the settings.
+<pre tabindex="0"><code>error: static assertion failed: crui: a state of a plain integer does not say what the number is. If it is a measure, give it a unit with mp-units: `crui::state speed{0 * km / h};`. If it counts things, use crui::counter: `crui::state clicks{crui::counter{}};`. For anything else, name it: `struct tab_index { int value; };`. To allow plain integers, set rules.raw_integer_state in the settings.
 </code></pre>
 </figure>
 <p>The summary shows the chosen drink. Its photo, name and price are
@@ -689,19 +693,19 @@ follows the drink.</p>
 };
 
 <span class="c">// What a tile shows of each drink, in the order of the enum.</span>
-<span class="k">constexpr</span> decltype(<span class="t">lv::image_file</span>&lt;espresso_png&gt;) photos[] = {
-  <span class="t">lv::image_file</span>&lt;espresso_png&gt;,
-  <span class="t">lv::image_file</span>&lt;lungo_png&gt;,
-  <span class="t">lv::image_file</span>&lt;cappuccino_png&gt;,
-  <span class="t">lv::image_file</span>&lt;latte_png&gt;,
+<span class="k">constexpr</span> decltype(<span class="t">crui::image_file</span>&lt;espresso_png&gt;) photos[] = {
+  <span class="t">crui::image_file</span>&lt;espresso_png&gt;,
+  <span class="t">crui::image_file</span>&lt;lungo_png&gt;,
+  <span class="t">crui::image_file</span>&lt;cappuccino_png&gt;,
+  <span class="t">crui::image_file</span>&lt;latte_png&gt;,
 };
 <span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* names[]  = {<span class="s">&quot;ESPRESSO&quot;</span>, <span class="s">&quot;LUNGO&quot;</span>, <span class="s">&quot;CAPPUCCINO&quot;</span>, <span class="s">&quot;LATTE&quot;</span>};
 <span class="k">constexpr</span> <span class="k">const</span> <span class="k">char</span>* prices[] = {<span class="s">&quot;2.20&quot;</span>, <span class="s">&quot;2.40&quot;</span>, <span class="s">&quot;3.10&quot;</span>, <span class="s">&quot;3.40&quot;</span>};
 
 <span class="c">// The chosen drink&#x27;s photo, name and price, for the summary.</span>
-<span class="k">constinit</span> <span class="t">lv::computed</span> photo{[](drink d) { <span class="k">return</span> photos[<span class="t">std::to_underlying</span>(d)]; }, chosen};
-<span class="k">constinit</span> <span class="t">lv::computed</span> name{[](drink d) { <span class="k">return</span> names[<span class="t">std::to_underlying</span>(d)]; }, chosen};
-<span class="k">constinit</span> <span class="t">lv::computed</span> price{[](drink d) { <span class="k">return</span> prices[<span class="t">std::to_underlying</span>(d)]; }, chosen};
+<span class="k">constinit</span> <span class="t">crui::computed</span> photo{[](drink d) { <span class="k">return</span> photos[<span class="t">std::to_underlying</span>(d)]; }, chosen};
+<span class="k">constinit</span> <span class="t">crui::computed</span> name{[](drink d) { <span class="k">return</span> names[<span class="t">std::to_underlying</span>(d)]; }, chosen};
+<span class="k">constinit</span> <span class="t">crui::computed</span> price{[](drink d) { <span class="k">return</span> prices[<span class="t">std::to_underlying</span>(d)]; }, chosen};
 
 <span class="c">// What the fields say of the values.</span>
 <span class="k">constexpr</span> <span class="t">std::array</span> strength_words{
@@ -711,10 +715,10 @@ follows the drink.</p>
   <span class="s">&quot;20 to 60 mL&quot;</span>, <span class="s">&quot;80 to 150 mL&quot;</span>, <span class="s">&quot;140 to 240 mL&quot;</span>, <span class="s">&quot;180 to 300 mL&quot;</span>
 };
 
-<span class="k">constinit</span> <span class="t">lv::computed</span> strength_word{
+<span class="k">constinit</span> <span class="t">crui::computed</span> strength_word{
   [](strength s) { <span class="k">return</span> strength_words[static_cast&lt;<span class="t">std::size_t</span>&gt;(s.value - mildest.value)]; }, bold
 };
-<span class="k">constinit</span> <span class="t">lv::computed</span> size_range{
+<span class="k">constinit</span> <span class="t">crui::computed</span> size_range{
   [](drink d) { <span class="k">return</span> size_ranges[<span class="t">std::to_underlying</span>(d)]; }, chosen
 };
 </code></pre>
@@ -726,33 +730,33 @@ up to the strength.</p>
 <figure class="code"><figcaption><span>examples/coffee/2-values/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// A stepper: -, what is set, +. A button that can go no further is disabled.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> stepper(
-  <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_least, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_most,
-  <span class="t">lv::tree_handler</span> <span class="k">auto</span> less, <span class="t">lv::tree_handler</span> <span class="k">auto</span> more, <span class="t">lv::tree_node</span> <span class="k">auto</span> shown
+  <span class="k">const</span> <span class="t">crui::dependency</span> <span class="k">auto</span>&amp; at_least, <span class="k">const</span> <span class="t">crui::dependency</span> <span class="k">auto</span>&amp; at_most,
+  <span class="t">crui::tree_handler</span> <span class="k">auto</span> less, <span class="t">crui::tree_handler</span> <span class="k">auto</span> more, <span class="t">crui::tree_node</span> <span class="k">auto</span> shown
 ) {
-  <span class="k">return</span> <span class="t">lv::group</span>(
-    {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;stepper&quot;</span>&gt;},
-    <span class="t">lv::button</span>(
-      {.disabled = <span class="t">lv::bind</span>(at_least), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = less},
-      <span class="t">lv::label</span>({.text = <span class="s">&quot;-&quot;</span>, .style = sign_text})
+  <span class="k">return</span> <span class="t">crui::group</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;stepper&quot;</span>&gt;},
+    <span class="t">crui::button</span>(
+      {.disabled = <span class="t">crui::bind</span>(at_least), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = less},
+      <span class="t">crui::label</span>({.text = <span class="s">&quot;-&quot;</span>, .style = sign_text})
     ),
     shown,
-    <span class="t">lv::button</span>(
-      {.disabled = <span class="t">lv::bind</span>(at_most), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = more},
-      <span class="t">lv::label</span>({.text = <span class="s">&quot;+&quot;</span>, .style = sign_text})
+    <span class="t">crui::button</span>(
+      {.disabled = <span class="t">crui::bind</span>(at_most), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = more},
+      <span class="t">crui::label</span>({.text = <span class="s">&quot;+&quot;</span>, .style = sign_text})
     )
   );
 }
 
 <span class="c">// A field: its name and what it says of its value, over its control.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> field(
-  <span class="k">const</span> <span class="k">char</span>* text, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; note, <span class="t">lv::tree_node</span> <span class="k">auto</span> control
+  <span class="k">const</span> <span class="k">char</span>* text, <span class="k">const</span> <span class="t">crui::dependency</span> <span class="k">auto</span>&amp; note, <span class="t">crui::tree_node</span> <span class="k">auto</span> control
 ) {
-  <span class="k">return</span> <span class="t">lv::group</span>(
-    {.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;field&quot;</span>&gt;},
-    <span class="t">lv::group</span>(
-      {.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;field-top&quot;</span>&gt;},
-      <span class="t">lv::label</span>({.text = text, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;overline&quot;</span>&gt; | overline_text}),
-      <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(note), .style = note_text})
+  <span class="k">return</span> <span class="t">crui::group</span>(
+    {.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;field&quot;</span>&gt;},
+    <span class="t">crui::group</span>(
+      {.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;field-top&quot;</span>&gt;},
+      <span class="t">crui::label</span>({.text = text, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;overline&quot;</span>&gt; | overline_text}),
+      <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(note), .style = note_text})
     ),
     control
   );
@@ -760,49 +764,52 @@ up to the strength.</p>
 
 <span class="c">// The strength as five segments: a segment is checked up to the strength.</span>
 <span class="k">template</span> &lt;<span class="k">int</span> I&gt;
-<span class="k">constinit</span> <span class="t">lv::computed</span> segment_on{[](strength s) { <span class="k">return</span> s.value &gt;= I; }, bold};
+<span class="k">constinit</span> <span class="t">crui::computed</span> segment_on{[](strength s) { <span class="k">return</span> s.value &gt;= I; }, bold};
 
 <span class="k">template</span> &lt;<span class="k">int</span> I&gt;
 <span class="k">constexpr</span> <span class="k">auto</span> segment() {
-  <span class="k">return</span> <span class="t">lv::group</span>({.checked = <span class="t">lv::bind</span>(segment_on&lt;I&gt;), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;segment&quot;</span>&gt;});
+  <span class="k">return</span> <span class="t">crui::group</span>({.checked = <span class="t">crui::bind</span>(segment_on&lt;I&gt;), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;segment&quot;</span>&gt;});
 }
 
-<span class="k">constexpr</span> <span class="k">auto</span> segments = <span class="t">lv::group</span>(
-  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;segments&quot;</span>&gt;}, segment&lt;<span class="n">1</span>&gt;(), segment&lt;<span class="n">2</span>&gt;(), segment&lt;<span class="n">3</span>&gt;(), segment&lt;<span class="n">4</span>&gt;(),
+<span class="k">constexpr</span> <span class="k">auto</span> segments = <span class="t">crui::group</span>(
+  {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;segments&quot;</span>&gt;}, segment&lt;<span class="n">1</span>&gt;(), segment&lt;<span class="n">2</span>&gt;(), segment&lt;<span class="n">3</span>&gt;(), segment&lt;<span class="n">4</span>&gt;(),
   segment&lt;<span class="n">5</span>&gt;()
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> size_value = <span class="t">lv::group</span>(
-  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;value&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(cup, <span class="s">&quot;{}&quot;</span>), .style = numeral_text}),
-  <span class="t">lv::label</span>({.text = <span class="s">&quot;mL&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | body_text})
+<span class="k">constexpr</span> <span class="k">auto</span> size_value = <span class="t">crui::group</span>(
+  {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;value&quot;</span>&gt;},
+  <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(cup, <span class="s">&quot;{}&quot;</span>), .style = numeral_text}),
+  <span class="t">crui::label</span>({.text = <span class="s">&quot;mL&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | body_text})
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> fields = <span class="t">lv::group</span>(
-  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;fields&quot;</span>&gt;},
+<span class="k">constexpr</span> <span class="k">auto</span> fields = <span class="t">crui::group</span>(
+  {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;fields&quot;</span>&gt;},
   field(<span class="s">&quot;STRENGTH&quot;</span>, strength_word, stepper(at_mildest, at_strongest, &amp;milder, &amp;stronger, segments)),
   field(<span class="s">&quot;SIZE&quot;</span>, size_range, stepper(at_smallest, at_largest, &amp;smaller, &amp;larger, size_value))
 );
 
 <span class="c">// The summary of the cup: the chosen drink&#x27;s photo, name, beans and price.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> summary = <span class="t">lv::group</span>(
-  {.id = <span class="s">&quot;summary&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;summary&quot;</span>&gt;},
-  <span class="t">lv::group</span>(
-    {.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;photo-box&quot;</span>&gt;},
-    <span class="t">lv::image</span>({.id = <span class="s">&quot;summary-photo&quot;</span>, .src = <span class="t">lv::bind</span>(photo)})
+<span class="k">constexpr</span> <span class="k">auto</span> summary = <span class="t">crui::group</span>(
+  {.id = <span class="s">&quot;summary&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;summary&quot;</span>&gt;},
+  <span class="t">crui::group</span>(
+    {.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;photo-box&quot;</span>&gt;},
+    <span class="t">crui::image</span>({.id = <span class="s">&quot;summary-photo&quot;</span>, .src = <span class="t">crui::bind</span>(photo)})
   ),
-  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(name), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;summary-name&quot;</span>&gt; | label_text}),
-  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(beans, <span class="s">&quot;{} g of beans&quot;</span>), .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;beans&quot;</span>&gt; | caption_text}),
-  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;spacer&quot;</span>&gt;}),
-  <span class="t">lv::group</span>(
-    {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;price-row&quot;</span>&gt;},
-    <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(price), .style = numeral_text}),
-    <span class="t">lv::label</span>({.text = <span class="s">&quot;€&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | body_text})
+  <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(name), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;summary-name&quot;</span>&gt; | label_text}),
+  <span class="t">crui::label</span>(
+    {.text = <span class="t">crui::bind</span>(beans, <span class="s">&quot;{} g of beans&quot;</span>), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;beans&quot;</span>&gt; | caption_text}
+  ),
+  <span class="t">crui::group</span>({.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;spacer&quot;</span>&gt;}),
+  <span class="t">crui::group</span>(
+    {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;price-row&quot;</span>&gt;},
+    <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(price), .style = numeral_text}),
+    <span class="t">crui::label</span>({.text = <span class="s">&quot;€&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | body_text})
   )
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> your_cup = <span class="t">lv::group</span>(
-  {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, header(<span class="s">&quot;YOUR CUP&quot;</span>, <span class="n">2</span>, <span class="s">&quot;2 / 4&quot;</span>),
-  <span class="t">lv::group</span>({.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;cup&quot;</span>&gt;}, fields, summary), footer(back(<span class="s">&quot;BACK&quot;</span>), primary(<span class="s">&quot;BREW&quot;</span>))
+<span class="k">constexpr</span> <span class="k">auto</span> your_cup = <span class="t">crui::group</span>(
+  {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;}, header(<span class="s">&quot;YOUR CUP&quot;</span>, <span class="n">2</span>, <span class="s">&quot;2 / 4&quot;</span>),
+  <span class="t">crui::group</span>({.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;cup&quot;</span>&gt;}, fields, summary), footer(back(<span class="s">&quot;BACK&quot;</span>), primary(<span class="s">&quot;BREW&quot;</span>))
 );
 </code></pre>
 </figure>
@@ -820,7 +827,7 @@ and BACK set it, and a button names the screen it goes to.</p>
 <pre tabindex="0"><code><span class="c">// Where the machine is: one page for each screen, and a button that goes to one.</span>
 enum class screen { drinks, your_cup };
 
-<span class="k">constinit</span> <span class="t">lv::state</span>&lt;screen&gt; current{screen::drinks};
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;screen&gt; current{screen::drinks};
 
 <span class="k">template</span> &lt;screen To&gt;
 <span class="k">void</span> go() {
@@ -828,7 +835,7 @@ enum class screen { drinks, your_cup };
 }
 </code></pre>
 </figure>
-<p><code>lv::shown</code> builds the page of the current screen. Going
+<p><code>crui::shown</code> builds the page of the current screen. Going
 on, the new page slides in from the right while the old one slides out
 to the left, in the time and the curve of the token file. Going back, to
 a screen earlier in the enum, <code>.enter_back</code> and
@@ -840,18 +847,18 @@ is the old page deleted.</p>
 <span class="c">// curve are the token file&#x27;s.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> width = tok.size.screen_width-&gt;raw();
 <span class="k">constexpr</span> <span class="k">auto</span> slide_in =
-  <span class="t">lv::transition</span>({.x = {width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
 <span class="k">constexpr</span> <span class="k">auto</span> slide_out =
-  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, -width * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, -width * px}}, *tok.duration.enter, *tok.ease.out);
 <span class="k">constexpr</span> <span class="k">auto</span> back_in =
-  <span class="t">lv::transition</span>({.x = {-width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {-width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
 <span class="k">constexpr</span> <span class="k">auto</span> back_out =
-  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, width * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, width * px}}, *tok.duration.enter, *tok.ease.out);
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
-  <span class="t">lv::shown</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
+  <span class="t">crui::shown</span>(
     current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
-    <span class="t">lv::is</span>&lt;screen::drinks&gt;(drinks), <span class="t">lv::is</span>&lt;screen::your_cup&gt;(your_cup)
+    <span class="t">crui::is</span>&lt;screen::drinks&gt;(drinks), <span class="t">crui::is</span>&lt;screen::your_cup&gt;(your_cup)
   )
 );
 </code></pre>
@@ -862,8 +869,8 @@ back. The page takes a swipe with <code>.on_swiped</code>, and
 and not a scroll.</p>
 <figure class="code"><figcaption><span>examples/coffee/3-pages/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// A swipe right does what BACK does.</span>
-<span class="k">void</span> cup_swiped(<span class="t">lv::swipe</span> way) {
-  <span class="k">if</span> (way == <span class="t">lv::swipe::right</span>) go&lt;screen::drinks&gt;();
+<span class="k">void</span> cup_swiped(<span class="t">crui::swipe</span> way) {
+  <span class="k">if</span> (way == <span class="t">crui::swipe::right</span>) go&lt;screen::drinks&gt;();
 }
 </code></pre>
 </figure>
@@ -878,15 +885,15 @@ href="gestures.html">Swipes and holds</a>.</p>
 <p>BREW starts the brewing. A task fills the ring one second at a time
 over the drink's brew time and counts the seconds down; when it is done,
 the machine shows the finished cup. A hold of the ring for a second
-cancels: <code>lv::hold</code> gives <code>true</code> when the finger
+cancels: <code>crui::hold</code> gives <code>true</code> when the finger
 stayed for the whole time.</p>
 <figure class="code"><figcaption><span>examples/coffee/4-time/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// Each second moves the ring on for a second and counts one down; at the end the cup is ready.</span>
-<span class="t">lv::task</span>&lt;&gt; count_down(<span class="t">lv::view</span>&lt;<span class="s">&quot;arc&quot;</span>&gt; ring) {
+<span class="t">crui::task</span>&lt;&gt; count_down(<span class="t">crui::view</span>&lt;<span class="s">&quot;arc&quot;</span>&gt; ring) {
   <span class="k">const</span> seconds total = brew_time(chosen.get());
   <span class="k">for</span> (left = total; left.get() &gt; <span class="n">0</span> * s; left -= <span class="n">1</span> * s) {
     <span class="k">const</span> seconds gone = total - left.get();
-    <span class="k">co_await</span> <span class="t">lv::animate</span>(
+    <span class="k">co_await</span> <span class="t">crui::animate</span>(
       ring, {.value = {filled(gone, total), filled(gone + <span class="n">1</span> * s, total)}}, <span class="n">1</span> * sec
     );
   }
@@ -894,8 +901,8 @@ stayed for the whole time.</p>
 }
 
 <span class="c">// A finger that stays on the ring for a second cancels; one that leaves sooner does not.</span>
-<span class="t">lv::task</span>&lt;&gt; hold_to_cancel(<span class="t">lv::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; ring) {
-  <span class="k">while</span> (!<span class="k">co_await</span> <span class="t">lv::hold</span>(ring, <span class="n">1</span> * sec)) {
+<span class="t">crui::task</span>&lt;&gt; hold_to_cancel(<span class="t">crui::view</span>&lt;<span class="s">&quot;obj&quot;</span>&gt; ring) {
+  <span class="k">while</span> (!<span class="k">co_await</span> <span class="t">crui::hold</span>(ring, <span class="n">1</span> * sec)) {
   }
   go&lt;screen::your_cup&gt;();
 }
@@ -908,7 +915,7 @@ in it.</p>
 <p><img src="media/coffee-4.png"
 alt="Step 4: the brewing page of a cappuccino with 20 of its 45 seconds left: the ring more than half full around &quot;20&quot;, the stage EXTRACTING, the drink, its strength and size, and CANCEL" /></p>
 <p>The finished cup lands: it fades in, grows and drops into place, with
-<code>lv::animate</code> on the photo's style. Steam rises over it in
+<code>crui::animate</code> on the photo's style. Steam rises over it in
 three wisps of one mask, tinted by its look, and after ten seconds the
 machine shows the drinks again.</p>
 <p><img src="media/coffee-4-enjoy.png"
@@ -921,20 +928,20 @@ holds</a>.</p>
 file names Signal's tokens, <code>"{color.surface}"</code>, and the
 program reads it over Signal's day file and over its dark file: two
 designs of one shape. A look with a colour is a mode look,
-<code>.look = lv::mode_look&lt;"tile"&gt;</code>, which takes its
+<code>.look = crui::mode_look&lt;"tile"&gt;</code>, which takes its
 colours from the design of the display's mode.</p>
 <figure class="code"><figcaption><span>examples/coffee/5-design/design.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">#pragma</span> once
 
 <span class="c">// The design of the program: its token file, named once, read over Signal&#x27;s day file and over its</span>
 <span class="c">// dark file. The colours of the looks name Signal&#x27;s (&quot;{color.surface}&quot;), so the token file holds</span>
-<span class="c">// none, and each look that has a colour follows the mode (lv::mode_look). main.cpp and each</span>
+<span class="c">// none, and each look that has a colour follows the mode (crui::mode_look). main.cpp and each</span>
 <span class="c">// font_*.cpp include it; it holds no font file, so a file that includes it draws nothing.</span>
 
-<span class="k">#include</span> <span class="s">&lt;lv/look.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/mode_look.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/signal.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/look.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/mode_look.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/signal.hpp&gt;</span>
 
 <span class="k">namespace</span> coffee {
 
@@ -942,8 +949,8 @@ colours from the design of the display's mode.</p>
 <span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
   , <span class="n">0</span>
 };
-<span class="k">constexpr</span> <span class="k">auto</span> tok      = <span class="t">lv::tokens_over</span>&lt;tokens_json, <span class="t">lv::signal::day_document</span>&gt;;
-<span class="k">constexpr</span> <span class="k">auto</span> tok_dark = <span class="t">lv::tokens_over</span>&lt;tokens_json, <span class="t">lv::signal::dark_document</span>&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> tok      = <span class="t">crui::tokens_over</span>&lt;tokens_json, <span class="t">crui::signal::day_document</span>&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> tok_dark = <span class="t">crui::tokens_over</span>&lt;tokens_json, <span class="t">crui::signal::dark_document</span>&gt;;
 
 <span class="k">struct</span> day_design {};
 <span class="k">struct</span> dark_design {};
@@ -952,20 +959,20 @@ colours from the design of the display's mode.</p>
 
 <span class="c">// The looks read the day reading; a mode look reads both, in the order of the modes.</span>
 <span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(coffee::tok)&gt; <span class="t">lv::design</span>&lt;<span class="t">lv::override</span>&gt;{
+inline <span class="k">constexpr</span> <span class="t">crui::design_of</span>&lt;decltype(coffee::tok)&gt; <span class="t">crui::design</span>&lt;<span class="t">crui::override</span>&gt;{
   .tokens = coffee::tok
 };
 <span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(coffee::tok)&gt; <span class="t">lv::design</span>&lt;coffee::day_design&gt;{
+inline <span class="k">constexpr</span> <span class="t">crui::design_of</span>&lt;decltype(coffee::tok)&gt; <span class="t">crui::design</span>&lt;coffee::day_design&gt;{
   .tokens = coffee::tok
 };
 <span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::design_of</span>&lt;decltype(coffee::tok_dark)&gt; <span class="t">lv::design</span>&lt;coffee::dark_design&gt;{
+inline <span class="k">constexpr</span> <span class="t">crui::design_of</span>&lt;decltype(coffee::tok_dark)&gt; <span class="t">crui::design</span>&lt;coffee::dark_design&gt;{
   .tokens = coffee::tok_dark
 };
 <span class="k">template</span> &lt;&gt;
-inline <span class="k">constexpr</span> <span class="t">lv::mode_designs_of</span>&lt;coffee::day_design, coffee::dark_design&gt;
-  <span class="t">lv::mode_designs</span>&lt;<span class="t">lv::override</span>&gt;{};
+inline <span class="k">constexpr</span> <span class="t">crui::mode_designs_of</span>&lt;coffee::day_design, coffee::dark_design&gt;
+  <span class="t">crui::mode_designs</span>&lt;<span class="t">crui::override</span>&gt;{};
 </code></pre>
 </figure>
 <p>Design tools read the same pair through
@@ -977,19 +984,19 @@ own.</p>
 <figure class="code"><figcaption><span>examples/coffee/5-design/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// A stepper: -, what is set, +. A button that can go no further is disabled.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> stepper(
-  <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_least, <span class="k">const</span> <span class="t">lv::dependency</span> <span class="k">auto</span>&amp; at_most,
-  <span class="t">lv::tree_handler</span> <span class="k">auto</span> less, <span class="t">lv::tree_handler</span> <span class="k">auto</span> more, <span class="t">lv::tree_node</span> <span class="k">auto</span> shown
+  <span class="k">const</span> <span class="t">crui::dependency</span> <span class="k">auto</span>&amp; at_least, <span class="k">const</span> <span class="t">crui::dependency</span> <span class="k">auto</span>&amp; at_most,
+  <span class="t">crui::tree_handler</span> <span class="k">auto</span> less, <span class="t">crui::tree_handler</span> <span class="k">auto</span> more, <span class="t">crui::tree_node</span> <span class="k">auto</span> shown
 ) {
-  <span class="k">return</span> <span class="t">lv::group</span>(
-    {.style = <span class="t">lv::look</span>&lt;<span class="s">&quot;stepper&quot;</span>&gt;},
-    <span class="t">lv::button</span>(
-      {.disabled = <span class="t">lv::bind</span>(at_least), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = less},
-      <span class="t">lv::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = small_icons})
+  <span class="k">return</span> <span class="t">crui::group</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;stepper&quot;</span>&gt;},
+    <span class="t">crui::button</span>(
+      {.disabled = <span class="t">crui::bind</span>(at_least), .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = less},
+      <span class="t">crui::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = small_icons})
     ),
     shown,
-    <span class="t">lv::button</span>(
-      {.disabled = <span class="t">lv::bind</span>(at_most), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = more},
-      <span class="t">lv::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = small_icons})
+    <span class="t">crui::button</span>(
+      {.disabled = <span class="t">crui::bind</span>(at_most), .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = more},
+      <span class="t">crui::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = small_icons})
     )
   );
 }
@@ -1018,42 +1025,42 @@ pages.</p>
 </code></pre>
 </figure>
 <p>A page is defined in its file and declared in its header. The shell
-names it in <code>lv::shown</code> without seeing its tree, so no page
+names it in <code>crui::shown</code> without seeing its tree, so no page
 is compiled twice.</p>
 <figure class="code"><figcaption><span>examples/coffee/6-files/screens/drinks.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constinit</span> <span class="k">const</span> <span class="t">lv::page</span> drinks_page = <span class="t">lv::page_of</span>&lt;drinks&gt;;
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="k">const</span> <span class="t">crui::page</span> drinks_page = <span class="t">crui::page_of</span>&lt;drinks&gt;;
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>examples/coffee/6-files/shell.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// Going on, the new page slides in from the right and the old one out to the left; going back, to</span>
 <span class="c">// an earlier screen of the enum, the other way. The time and the curve are the token file&#x27;s.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> slide_in =
-  <span class="t">lv::transition</span>({.x = {width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
 <span class="k">constexpr</span> <span class="k">auto</span> slide_out =
-  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, -width * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, -width * px}}, *tok.duration.enter, *tok.ease.out);
 <span class="k">constexpr</span> <span class="k">auto</span> back_in =
-  <span class="t">lv::transition</span>({.x = {-width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {-width * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
 <span class="k">constexpr</span> <span class="k">auto</span> back_out =
-  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, width * px}}, *tok.duration.enter, *tok.ease.out);
+  <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, width * px}}, *tok.duration.enter, *tok.ease.out);
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
-  <span class="t">lv::shown</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
+  <span class="t">crui::shown</span>(
     current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
-    <span class="t">lv::is</span>&lt;screen::drinks&gt;(drinks_page), <span class="t">lv::is</span>&lt;screen::your_cup&gt;(cup_page),
-    <span class="t">lv::is</span>&lt;screen::brewing&gt;(brewing_page), <span class="t">lv::is</span>&lt;screen::enjoy&gt;(enjoy_page)
+    <span class="t">crui::is</span>&lt;screen::drinks&gt;(drinks_page), <span class="t">crui::is</span>&lt;screen::your_cup&gt;(cup_page),
+    <span class="t">crui::is</span>&lt;screen::brewing&gt;(brewing_page), <span class="t">crui::is</span>&lt;screen::enjoy&gt;(enjoy_page)
   )
 );
 </code></pre>
 </figure>
 <p>Two pages show the photos of the drinks, so each photo is decoded
 once, in <code>images/image_&lt;drink&gt;_72.cpp</code>, and both name
-it with <code>lv::image_of</code>:</p>
+it with <code>crui::image_of</code>:</p>
 <figure class="code"><figcaption><span>examples/coffee/6-files/parts/photos.hpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> decltype(<span class="t">lv::image_of</span>&lt;<span class="s">&quot;espresso-72&quot;</span>&gt;) photos[] = {
-  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;espresso-72&quot;</span>&gt;,
-  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;lungo-72&quot;</span>&gt;,
-  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;cappuccino-72&quot;</span>&gt;,
-  <span class="t">lv::image_of</span>&lt;<span class="s">&quot;latte-72&quot;</span>&gt;,
+<pre tabindex="0"><code><span class="k">constexpr</span> decltype(<span class="t">crui::image_of</span>&lt;<span class="s">&quot;espresso-72&quot;</span>&gt;) photos[] = {
+  <span class="t">crui::image_of</span>&lt;<span class="s">&quot;espresso-72&quot;</span>&gt;,
+  <span class="t">crui::image_of</span>&lt;<span class="s">&quot;lungo-72&quot;</span>&gt;,
+  <span class="t">crui::image_of</span>&lt;<span class="s">&quot;cappuccino-72&quot;</span>&gt;,
+  <span class="t">crui::image_of</span>&lt;<span class="s">&quot;latte-72&quot;</span>&gt;,
 };
 </code></pre>
 </figure>
@@ -1067,84 +1074,84 @@ Each row ends in its control. The rows scroll, and the last of them,
 Display, switches the display between day and dark.</p>
 <figure class="code"><figcaption><span>examples/coffee/7-service/screens/service.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// The brightness of the screen, in tenths, and whether the machine saves power when idle.</span>
-<span class="k">constexpr</span> <span class="t">lv::counter</span> dimmest{<span class="n">1</span>};
-<span class="k">constexpr</span> <span class="t">lv::counter</span> brightest{<span class="n">10</span>};
+<span class="k">constexpr</span> <span class="t">crui::counter</span> dimmest{<span class="n">1</span>};
+<span class="k">constexpr</span> <span class="t">crui::counter</span> brightest{<span class="n">10</span>};
 
-<span class="k">constinit</span> <span class="t">lv::state</span> bright{<span class="t">lv::counter</span>{<span class="n">7</span>}};
-<span class="k">constinit</span> <span class="t">lv::state</span> eco{true};
+<span class="k">constinit</span> <span class="t">crui::state</span> bright{<span class="t">crui::counter</span>{<span class="n">7</span>}};
+<span class="k">constinit</span> <span class="t">crui::state</span> eco{true};
 
-<span class="k">void</span> darker() { bright = <span class="t">lv::counter</span>{<span class="t">std::max</span>(dimmest.value, bright.get().value - <span class="n">1</span>)}; }
-<span class="k">void</span> brighter() { bright = <span class="t">lv::counter</span>{<span class="t">std::min</span>(brightest.value, bright.get().value + <span class="n">1</span>)}; }
+<span class="k">void</span> darker() { bright = <span class="t">crui::counter</span>{<span class="t">std::max</span>(dimmest.value, bright.get().value - <span class="n">1</span>)}; }
+<span class="k">void</span> brighter() { bright = <span class="t">crui::counter</span>{<span class="t">std::min</span>(brightest.value, bright.get().value + <span class="n">1</span>)}; }
 
 <span class="c">// A row: the name of the setting, and its control at the end.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> row(<span class="k">const</span> <span class="k">char</span>* name, <span class="t">lv::tree_node</span> <span class="k">auto</span> control) {
-  <span class="k">return</span> <span class="t">lv::group</span>(
-    {.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;row&quot;</span>&gt;}, <span class="t">lv::label</span>({.text = name, .style = body_text}), control
+<span class="k">constexpr</span> <span class="k">auto</span> row(<span class="k">const</span> <span class="k">char</span>* name, <span class="t">crui::tree_node</span> <span class="k">auto</span> control) {
+  <span class="k">return</span> <span class="t">crui::group</span>(
+    {.look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;row&quot;</span>&gt;}, <span class="t">crui::label</span>({.text = name, .style = body_text}), control
   );
 }
 
 <span class="c">// What a row says of its setting, and the chevron that opens its page.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> value_then_page(<span class="k">const</span> <span class="k">char</span>* strong, <span class="k">const</span> <span class="k">char</span>* rest) {
-  <span class="k">return</span> <span class="t">lv::group</span>(
-    {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;row-value&quot;</span>&gt;},
-    <span class="t">lv::label</span>({.text = strong, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;row-strong&quot;</span>&gt;, .style = fact_text}),
-    <span class="t">lv::label</span>({.text = rest, .style = body_text}),
-    <span class="t">lv::group</span>({.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;go&quot;</span>&gt;}, <span class="t">lv::icon</span>&lt;<span class="s">&quot;caret-right&quot;</span>&gt;({.style = small_icons}))
+  <span class="k">return</span> <span class="t">crui::group</span>(
+    {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;row-value&quot;</span>&gt;},
+    <span class="t">crui::label</span>({.text = strong, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;row-strong&quot;</span>&gt;, .style = fact_text}),
+    <span class="t">crui::label</span>({.text = rest, .style = body_text}),
+    <span class="t">crui::group</span>({.look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;go&quot;</span>&gt;}, <span class="t">crui::icon</span>&lt;<span class="s">&quot;caret-right&quot;</span>&gt;({.style = small_icons}))
   );
 }
 
-<span class="k">constexpr</span> <span class="k">auto</span> brightness_control = <span class="t">lv::group</span>(
-  {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;mini&quot;</span>&gt;},
-  <span class="t">lv::button</span>(
-    {.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;flat-square&quot;</span>&gt;, .on_clicked = &amp;darker},
-    <span class="t">lv::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = small_icons})
+<span class="k">constexpr</span> <span class="k">auto</span> brightness_control = <span class="t">crui::group</span>(
+  {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;mini&quot;</span>&gt;},
+  <span class="t">crui::button</span>(
+    {.look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;flat-square&quot;</span>&gt;, .on_clicked = &amp;darker},
+    <span class="t">crui::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = small_icons})
   ),
-  <span class="t">lv::bar</span>(
-    {.range = {<span class="n">0</span>, brightest.value}, .value = <span class="t">lv::bind</span>(bright), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;track&quot;</span>&gt;}
+  <span class="t">crui::bar</span>(
+    {.range = {<span class="n">0</span>, brightest.value}, .value = <span class="t">crui::bind</span>(bright), .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;track&quot;</span>&gt;}
   ),
-  <span class="t">lv::button</span>(
-    {.look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;flat-square&quot;</span>&gt;, .on_clicked = &amp;brighter},
-    <span class="t">lv::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = small_icons})
+  <span class="t">crui::button</span>(
+    {.look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;flat-square&quot;</span>&gt;, .on_clicked = &amp;brighter},
+    <span class="t">crui::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = small_icons})
   )
 );
 
 <span class="c">// The mode as two segments, DAY and DARK: the one of the display&#x27;s mode is checked, as the chosen</span>
 <span class="c">// tile is.</span>
-<span class="k">template</span> &lt;<span class="t">lv::signal::mode</span> M&gt;
-<span class="k">constinit</span> <span class="t">lv::computed</span> in_mode{[](<span class="t">lv::signal::mode</span> m) { <span class="k">return</span> m == M; }, mode};
+<span class="k">template</span> &lt;<span class="t">crui::signal::mode</span> M&gt;
+<span class="k">constinit</span> <span class="t">crui::computed</span> in_mode{[](<span class="t">crui::signal::mode</span> m) { <span class="k">return</span> m == M; }, mode};
 
-<span class="k">template</span> &lt;<span class="t">lv::signal::mode</span> M&gt;
+<span class="k">template</span> &lt;<span class="t">crui::signal::mode</span> M&gt;
 <span class="k">constexpr</span> <span class="k">auto</span> segment(<span class="k">const</span> <span class="k">char</span>* text) {
-  <span class="k">return</span> <span class="t">lv::button</span>(
-    {.checked    = <span class="t">lv::bind</span>(in_mode&lt;M&gt;),
-     .look       = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;choice&quot;</span>&gt;,
+  <span class="k">return</span> <span class="t">crui::button</span>(
+    {.checked    = <span class="t">crui::bind</span>(in_mode&lt;M&gt;),
+     .look       = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;choice&quot;</span>&gt;,
      .on_clicked = [] { mode = M; }},
-    <span class="t">lv::label</span>({.text = text, .style = label_text})
+    <span class="t">crui::label</span>({.text = text, .style = label_text})
   );
 }
 
-<span class="k">constexpr</span> <span class="k">auto</span> mode_control = <span class="t">lv::group</span>(
-  {.size = {<span class="t">lv::size_content</span>, <span class="t">lv::size_content</span>}, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;choices&quot;</span>&gt;},
-  segment&lt;<span class="t">lv::signal::mode::day</span>&gt;(<span class="s">&quot;DAY&quot;</span>), segment&lt;<span class="t">lv::signal::mode::dark</span>&gt;(<span class="s">&quot;DARK&quot;</span>)
+<span class="k">constexpr</span> <span class="k">auto</span> mode_control = <span class="t">crui::group</span>(
+  {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;choices&quot;</span>&gt;},
+  segment&lt;<span class="t">crui::signal::mode::day</span>&gt;(<span class="s">&quot;DAY&quot;</span>), segment&lt;<span class="t">crui::signal::mode::dark</span>&gt;(<span class="s">&quot;DARK&quot;</span>)
 );
 
 <span class="c">// Five rows are more than the page holds: they scroll up and down, and a sideways drag is still a</span>
 <span class="c">// swipe.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> rows = <span class="t">lv::group</span>(
-  {.scroll_dir = <span class="s">&quot;ver&quot;</span>, .scrollbar_mode = <span class="s">&quot;off&quot;</span>, .style = <span class="t">lv::look</span>&lt;<span class="s">&quot;rows&quot;</span>&gt;},
+<span class="k">constexpr</span> <span class="k">auto</span> rows = <span class="t">crui::group</span>(
+  {.scroll_dir = <span class="s">&quot;ver&quot;</span>, .scrollbar_mode = <span class="s">&quot;off&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;rows&quot;</span>&gt;},
   row(<span class="s">&quot;Descale&quot;</span>, value_then_page(<span class="s">&quot;12 days&quot;</span>, <span class="s">&quot;left&quot;</span>)),
   row(<span class="s">&quot;Water hardness&quot;</span>, value_then_page(<span class="s">&quot;3&quot;</span>, <span class="s">&quot;of 5&quot;</span>)), row(<span class="s">&quot;Brightness&quot;</span>, brightness_control),
-  row(<span class="s">&quot;Eco mode&quot;</span>, <span class="t">lv::toggle</span>({.checked = <span class="t">lv::bind</span>(eco), .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;switch&quot;</span>&gt;})),
+  row(<span class="s">&quot;Eco mode&quot;</span>, <span class="t">crui::toggle</span>({.checked = <span class="t">crui::bind</span>(eco), .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;switch&quot;</span>&gt;})),
   row(<span class="s">&quot;Display&quot;</span>, mode_control)
 );
 
 <span class="c">// A swipe right does what BACK does.</span>
-<span class="k">void</span> service_swiped(<span class="t">lv::swipe</span> way) {
-  <span class="k">if</span> (way == <span class="t">lv::swipe::right</span>) go&lt;screen::drinks&gt;();
+<span class="k">void</span> service_swiped(<span class="t">crui::swipe</span> way) {
+  <span class="k">if</span> (way == <span class="t">crui::swipe::right</span>) go&lt;screen::drinks&gt;();
 }
 
-<span class="k">constexpr</span> <span class="k">auto</span> service = <span class="t">lv::group</span>(
-  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .look = <span class="t">lv::mode_look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;, .on_swiped = &amp;service_swiped},
+<span class="k">constexpr</span> <span class="k">auto</span> service = <span class="t">crui::group</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;, .on_swiped = &amp;service_swiped},
   header(<span class="s">&quot;SERVICE&quot;</span>), rows, footer(back(<span class="s">&quot;BACK&quot;</span>, &amp;go&lt;screen::drinks&gt;), nothing)
 );
 </code></pre>
@@ -1153,12 +1160,12 @@ Display, switches the display between day and dark.</p>
 dark themes, and every mode look follows with them:</p>
 <figure class="code"><figcaption><span>examples/coffee/7-service/state.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// Day or dark: the display follows it, and so does every look with a colour.</span>
-inline <span class="k">constinit</span> <span class="t">lv::state</span> mode{<span class="t">lv::signal::mode::day</span>};
+inline <span class="k">constinit</span> <span class="t">crui::state</span> mode{<span class="t">crui::signal::mode::day</span>};
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>examples/coffee/7-service/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code>  <span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::day</span>};
-  display.follow(coffee::mode, {<span class="t">lv::signal::day</span>, <span class="t">lv::signal::dark</span>});
+<pre tabindex="0"><code>  <span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::day</span>};
+  display.follow(coffee::mode, {<span class="t">crui::signal::day</span>, <span class="t">crui::signal::dark</span>});
 </code></pre>
 </figure>
 <p>The program's settings are one file, <code>cppreflectui.json</code>.

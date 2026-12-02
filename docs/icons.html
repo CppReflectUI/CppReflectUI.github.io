@@ -127,38 +127,38 @@
 <p>An icon is a character of an icon font. CppReflectUI knows the names
 of Phosphor's icons, checks each one where it is written, and draws a
 font of only the icons you name.</p>
-<p>Header: <code>&lt;lv/icons.hpp&gt;</code>;
-<code>&lt;lv/font.hpp&gt;</code> for the font that draws them;
-<code>&lt;lv/icons_font.hpp&gt;</code> for the file of that font.</p>
-<p>An icon is in <code>#include &lt;lv/icons.hpp&gt;</code>, and the
-file of its font in <code>#include &lt;lv/icons_font.hpp&gt;</code>,
+<p>Header: <code>&lt;crui/icons.hpp&gt;</code>;
+<code>&lt;crui/font.hpp&gt;</code> for the font that draws them;
+<code>&lt;crui/icons_font.hpp&gt;</code> for the file of that font.</p>
+<p>An icon is in <code>#include &lt;crui/icons.hpp&gt;</code>, and the
+file of its font in <code>#include &lt;crui/icons_font.hpp&gt;</code>,
 which only the file that draws the font includes. The font is made by
-<code>#include &lt;lv/font.hpp&gt;</code> (see <a
+<code>#include &lt;crui/font.hpp&gt;</code> (see <a
 href="which-header.html">Which header</a>).</p>
 <p><img src="media/icons.png"
 alt="A Back button with an arrow, a number with a minus and a plus, and a gear" /></p>
 <h2 id="the-smallest-example">The smallest example</h2>
 <figure class="code"><figcaption><span>examples/icons/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
-  <span class="t">lv::row</span>(
+  <span class="t">crui::row</span>(
     {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">300</span> * px, <span class="n">60</span> * px}},
-    <span class="t">lv::icon</span>&lt;<span class="s">&quot;arrow-left&quot;</span>&gt;({.style = {.text_color = tok.color.accent, .text_font = icon_font}}),
-    <span class="t">lv::label</span>({.text = <span class="s">&quot; Back&quot;</span>, .style = {.text_color = tok.color.ink, .text_font = label_font}})
+    <span class="t">crui::icon</span>&lt;<span class="s">&quot;arrow-left&quot;</span>&gt;({.style = {.text_color = tok.color.accent, .text_font = icon_font}}),
+    <span class="t">crui::label</span>({.text = <span class="s">&quot; Back&quot;</span>, .style = {.text_color = tok.color.ink, .text_font = label_font}})
   ),
-  <span class="t">lv::row</span>(
+  <span class="t">crui::row</span>(
     {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">300</span> * px, <span class="n">60</span> * px}},
-    <span class="t">lv::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = {.text_color = tok.color.ink, .text_font = icon_font}}),
-    <span class="t">lv::label</span>(
+    <span class="t">crui::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = {.text_color = tok.color.ink, .text_font = icon_font}}),
+    <span class="t">crui::label</span>(
       {.text = <span class="s">&quot; 2 cups &quot;</span>, .style = {.text_color = tok.color.ink, .text_font = label_font}}
     ),
-    <span class="t">lv::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = {.text_color = tok.color.ink, .text_font = icon_font}})
+    <span class="t">crui::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = {.text_color = tok.color.ink, .text_font = icon_font}})
   ),
-  <span class="t">lv::icon</span>&lt;<span class="s">&quot;gear&quot;</span>&gt;({.style = {.text_color = tok.color.accent, .text_font = icon_font}})
+  <span class="t">crui::icon</span>&lt;<span class="s">&quot;gear&quot;</span>&gt;({.style = {.text_color = tok.color.accent, .text_font = icon_font}})
 );
 </code></pre>
 </figure>
-<p><code>lv::icon&lt;"arrow-left"&gt;</code> is a label whose text is
+<p><code>crui::icon&lt;"arrow-left"&gt;</code> is a label whose text is
 the icon. Its font and colour come from its style, as for any label.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>The font holds only the icons you name, as a font of any other
@@ -169,18 +169,18 @@ icons the font holds:</p>
 <span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
   , <span class="n">0</span>
 };
-<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">crui::tokens</span>&lt;tokens_json&gt;;
 
 <span class="k">constexpr</span> unsigned <span class="k">char</span> barlow_ttf[] = {
 <span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-Medium.ttf&quot;</span>
 };
 
-<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">lv::typeface</span>({
+<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">crui::typeface</span>({
   {<span class="s">&quot;Barlow&quot;</span>, <span class="n">500</span>, barlow_ttf},
   {<span class="s">&quot;Phosphor&quot;</span>,
    <span class="n">700</span>,
-   <span class="t">lv::icons::phosphor_bold_ttf</span>,
-   <span class="t">lv::glyphs</span>&lt;<span class="s">&quot;arrow-left&quot;</span>, <span class="s">&quot;gear&quot;</span>, <span class="s">&quot;plus&quot;</span>, <span class="s">&quot;minus&quot;</span>&gt;},
+   <span class="t">crui::icons::phosphor_bold_ttf</span>,
+   <span class="t">crui::glyphs</span>&lt;<span class="s">&quot;arrow-left&quot;</span>, <span class="s">&quot;gear&quot;</span>, <span class="s">&quot;plus&quot;</span>, <span class="s">&quot;minus&quot;</span>&gt;},
 });
 
 <span class="k">constexpr</span> <span class="k">auto</span> label_font = type(tok.text.label);
@@ -188,11 +188,11 @@ icons the font holds:</p>
 </code></pre>
 </figure>
 <ul>
-<li><code>lv::icons::phosphor_bold_ttf</code>, from
-<code>&lt;lv/icons_font.hpp&gt;</code>, is the file of Phosphor Bold,
+<li><code>crui::icons::phosphor_bold_ttf</code>, from
+<code>&lt;crui/icons_font.hpp&gt;</code>, is the file of Phosphor Bold,
 which the library carries. It is under the MIT licence
-(<code>include/lv/icons/LICENSE-Phosphor.txt</code>).</li>
-<li><code>lv::glyphs&lt;"arrow-left", "gear"&gt;</code> is the list of
+(<code>include/crui/icons/LICENSE-Phosphor.txt</code>).</li>
+<li><code>crui::glyphs&lt;"arrow-left", "gear"&gt;</code> is the list of
 characters for the typeface's fourth value. Four icons make a font of
 four glyphs.</li>
 <li>The size, the family and the weight of the icons are a typography
@@ -201,11 +201,11 @@ are, as it does for text.</li>
 </ul>
 <h2 id="what-you-can-do">What you can do</h2>
 <ul>
-<li><code>lv::glyph&lt;"gear"&gt;</code> is the text of one icon, for
+<li><code>crui::glyph&lt;"gear"&gt;</code> is the text of one icon, for
 <code>.text</code> of a label:
-<code>lv::label({.text = lv::glyph&lt;"gear"&gt;, .style = {.text_font = icon_font}})</code>.</li>
-<li><code>lv::icon&lt;"gear"&gt;({...})</code> takes the properties of a
-label and sets its text.</li>
+<code>crui::label({.text = crui::glyph&lt;"gear"&gt;, .style = {.text_font = icon_font}})</code>.</li>
+<li><code>crui::icon&lt;"gear"&gt;({...})</code> takes the properties of
+a label and sets its text.</li>
 <li>An icon is text: <code>.text_color</code> tints it, and the size is
 the font's.</li>
 </ul>
@@ -213,7 +213,7 @@ the font's.</li>
 <p>A name that is no icon stops the build and offers the nearest
 names:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: constexpr message: lv: there is no icon &#x27;arow-left&#x27; in Phosphor. Did you mean &#x27;arrow-left&#x27;? The nearest names: arrow-left, caret-left, align-left, copyleft, arrow-down.
+<pre tabindex="0"><code>error: constexpr message: crui: there is no icon &#x27;arow-left&#x27; in Phosphor. Did you mean &#x27;arrow-left&#x27;? The nearest names: arrow-left, caret-left, align-left, copyleft, arrow-down.
 </code></pre>
 </figure>
 <h2 id="what-it-costs">What it costs</h2>

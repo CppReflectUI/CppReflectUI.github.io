@@ -127,14 +127,14 @@
 <p>An MCP server inside the program that shows the UI, so that an agent
 can build a screen, change it, read its widget tree and see its
 picture.</p>
-<p>Header: <code>&lt;lv/mcp.hpp&gt;</code>, the server and its tools;
-<code>&lt;lv/runtime.hpp&gt;</code> for the documents it loads;
-<code>&lt;lv/lv.hpp&gt;</code>, the core.</p>
-<p>The headers are <code>&lt;lv/mcp.hpp&gt;</code> for the server,
-<code>&lt;lv/runtime.hpp&gt;</code> for screens from JSON documents,
-<code>&lt;lv/dump.hpp&gt;</code> for the widget tree as JSON and
-<code>&lt;lv/png.hpp&gt;</code> for pictures. None is part of
-<code>&lt;lv/all.hpp&gt;</code>: a host program includes them one by
+<p>Header: <code>&lt;crui/mcp.hpp&gt;</code>, the server and its tools;
+<code>&lt;crui/runtime.hpp&gt;</code> for the documents it loads;
+<code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
+<p>The headers are <code>&lt;crui/mcp.hpp&gt;</code> for the server,
+<code>&lt;crui/runtime.hpp&gt;</code> for screens from JSON documents,
+<code>&lt;crui/dump.hpp&gt;</code> for the widget tree as JSON and
+<code>&lt;crui/png.hpp&gt;</code> for pictures. None is part of
+<code>&lt;crui/all.hpp&gt;</code>: a host program includes them one by
 one. They are for a development host, not a microcontroller: the server
 allocates and uses the C library's files.</p>
 <h2 id="the-loop-load-patch-dump-screenshot">The loop: load, patch,
@@ -180,7 +180,7 @@ step: the program that shows the UI answers the agent. This is the
 server of the example host,
 <code>examples/agent/mcp_host.cpp</code>:</p>
 <figure class="code"><figcaption><span>examples/agent/mcp_host.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code>    <span class="t">lv::mcp::server</span>&lt;<span class="s">&quot;obj&quot;</span>, <span class="s">&quot;label&quot;</span>, <span class="s">&quot;button&quot;</span>, <span class="s">&quot;arc&quot;</span>, <span class="s">&quot;bar&quot;</span>, <span class="s">&quot;slider&quot;</span>, <span class="s">&quot;switch&quot;</span>, <span class="s">&quot;checkbox&quot;</span>&gt; agent{
+<pre tabindex="0"><code>    <span class="t">crui::mcp::server</span>&lt;<span class="s">&quot;obj&quot;</span>, <span class="s">&quot;label&quot;</span>, <span class="s">&quot;button&quot;</span>, <span class="s">&quot;arc&quot;</span>, <span class="s">&quot;bar&quot;</span>, <span class="s">&quot;slider&quot;</span>, <span class="s">&quot;switch&quot;</span>, <span class="s">&quot;checkbox&quot;</span>&gt; agent{
       display.screen(),
       {.name = <span class="s">&quot;CppReflectUI example host&quot;</span>, .screenshot_directory = argc &gt; <span class="n">2</span> ? argv[<span class="n">2</span>] : <span class="s">&quot;&quot;</span>}
     };
@@ -236,14 +236,15 @@ new file.</p>
 <code>unknown_widget: chart</code>, which the agent can read and act
 on.</p>
 <h2 id="screens-from-json">Screens from JSON</h2>
-<p>The tools sit on <code>lv::runtime</code>, which a program can use
+<p>The tools sit on <code>crui::runtime</code>, which a program can use
 directly, for a screen sent by a tool, a server or a test. A document is
 a tree of nodes; each node has a <code>type</code>, an optional
 <code>id</code>, <code>props</code> and <code>children</code>.
-<code>using ui = lv::runtime&lt;"obj", "label", "arc"&gt;;</code> names
-the widgets a document may use, <code>ui::load(document, parent)</code>
-builds the screen and returns a <code>std::expected</code>, and
-<code>apply</code> on the result changes properties by id.</p>
+<code>using ui = crui::runtime&lt;"obj", "label", "arc"&gt;;</code>
+names the widgets a document may use,
+<code>ui::load(document, parent)</code> builds the screen and returns a
+<code>std::expected</code>, and <code>apply</code> on the result changes
+properties by id.</p>
 <p>Values are written the way a person would write them:</p>
 <ul>
 <li>numbers, <code>true</code> or <code>false</code>, and strings for

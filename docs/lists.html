@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Lists: CppReflectUI</title>
-<meta name="description" content="A list shows a row template once for each row of an lv::list, and a change touches only the widgets of its own row.">
+<meta name="description" content="A list shows a row template once for each row of a crui::list, and a change touches only the widgets of its own row.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/lists.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="Lists: CppReflectUI">
-<meta property="og:description" content="A list shows a row template once for each row of an lv::list, and a change touches only the widgets of its own row.">
+<meta property="og:description" content="A list shows a row template once for each row of a crui::list, and a change touches only the widgets of its own row.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/lists.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Lists: CppReflectUI", "description": "A list shows a row template once for each row of an lv::list, and a change touches only the widgets of its own row.", "url": "https://cppreflectui.github.io/docs/lists.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Lists: CppReflectUI", "description": "A list shows a row template once for each row of a crui::list, and a change touches only the widgets of its own row.", "url": "https://cppreflectui.github.io/docs/lists.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="lists.md">
@@ -124,10 +124,10 @@
   </nav>
   <main id="main" class="doc-body">
 <h1 id="lists">Lists</h1>
-<p>A list shows a row template once for each row of an
-<code>lv::list</code>, and a change touches only the widgets of its own
-row.</p>
-<p>Header: <code>&lt;lv/list.hpp&gt;</code></p>
+<p>A list shows a row template once for each row of a
+<code>crui::list</code>, and a change touches only the widgets of its
+own row.</p>
+<p>Header: <code>&lt;crui/list.hpp&gt;</code></p>
 <p><img src="media/lists.png"
 alt="A playlist of four tracks on a dark screen; Northern Lights is selected in blue" /></p>
 <h2 id="the-smallest-example">The smallest example</h2>
@@ -141,43 +141,43 @@ fixed number of them.</p>
 <span class="k">struct</span> track {
   track_id id;  <span class="c">// names the row</span>
   <span class="k">const</span> <span class="k">char</span>* title;
-  <span class="t">lv::counter</span> plays;
+  <span class="t">crui::counter</span> plays;
 };
 
-<span class="k">constinit</span> <span class="t">lv::list</span>&lt;track, <span class="n">8</span>&gt; tracks;       <span class="c">// room for eight rows</span>
-<span class="k">constinit</span> <span class="t">lv::state</span> current{track_id{<span class="n">0</span>}};  <span class="c">// the selected row; no track has the id 0</span>
+<span class="k">constinit</span> <span class="t">crui::list</span>&lt;track, <span class="n">8</span>&gt; tracks;       <span class="c">// room for eight rows</span>
+<span class="k">constinit</span> <span class="t">crui::state</span> current{track_id{<span class="n">0</span>}};  <span class="c">// the selected row; no track has the id 0</span>
 </code></pre>
 </figure>
-<p><code>lv::each(tracks, &amp;track::id, track_row)</code> puts one
+<p><code>crui::each(tracks, &amp;track::id, track_row)</code> puts one
 <code>track_row</code> into the tree for each row. The rows go where
-<code>lv::each</code> stands: here in a column, from top to bottom. The
-braces before the row hold its options, such as the selected row:
-<code>lv::each(tracks, &amp;track::id, {.selected = lv::bind(current)}, track_row)</code>.</p>
+<code>crui::each</code> stands: here in a column, from top to bottom.
+The braces before the row hold its options, such as the selected row:
+<code>crui::each(tracks, &amp;track::id, {.selected = crui::bind(current)}, track_row)</code>.</p>
 <figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::computed</span> has_tracks{
-  [](<span class="t">lv::counter</span> n) { <span class="k">return</span> n.value &gt; <span class="n">0</span>; },
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::computed</span> has_tracks{
+  [](<span class="t">crui::counter</span> n) { <span class="k">return</span> n.value &gt; <span class="n">0</span>; },
   tracks.count(),
 };
 
 <span class="c">// Shown while the list is empty.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> empty_note = <span class="t">lv::label</span>({
-  .hidden = <span class="t">lv::bind</span>(has_tracks),
+<span class="k">constexpr</span> <span class="k">auto</span> empty_note = <span class="t">crui::label</span>({
+  .hidden = <span class="t">crui::bind</span>(has_tracks),
   .text   = <span class="s">&quot;No tracks&quot;</span>,
   .style  = {.text_color = tok.color.quiet},
 });
 
 <span class="c">// One row per track; the selected one is checked.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> track_list = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> track_list = <span class="t">crui::group</span>(
   {
     .flex_flow = <span class="s">&quot;column&quot;</span>,
-    .size      = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .size      = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .style     = {.pad_gap = tok.space.gap},
   },
-  <span class="t">lv::each</span>(tracks, &amp;track::id, {.selected = <span class="t">lv::bind</span>(current)}, track_row)
+  <span class="t">crui::each</span>(tracks, &amp;track::id, {.selected = <span class="t">crui::bind</span>(current)}, track_row)
 );
 
 <span class="c">// Groups: boxes without the theme&#x27;s look, laid out as columns.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
   {
     .flex_flow = <span class="s">&quot;column&quot;</span>,
     .size      = {<span class="n">320</span> * px, <span class="n">240</span> * px},
@@ -199,14 +199,14 @@ braces before the row hold its options, such as the selected row:
 </code></pre>
 </figure>
 <h2 id="how-it-works">How it works</h2>
-<p>An <code>lv::list&lt;T, N&gt;</code> holds up to N rows of type T, in
-memory of its own. N is fixed at compile time, so the list never takes
-heap.</p>
+<p>A <code>crui::list&lt;T, N&gt;</code> holds up to N rows of type T,
+in memory of its own. N is fixed at compile time, so the list never
+takes heap.</p>
 <p>A row keeps its address from the moment it is added until it is
 erased. A move or an insert shifts small numbers, never the rows.</p>
 <p>A key names each row. It is a field of the row: a struct with one
 member, or an enum. Two rows never have the same key.</p>
-<p><code>lv::each</code> is a node of the constant tree that builds no
+<p><code>crui::each</code> is a node of the constant tree that builds no
 widget of its own. Its rows become children of the widget that holds
 it.</p>
 <p>The list tells each view what changed: a row inserted, erased, moved
@@ -216,17 +216,17 @@ or sets the widgets of that one row.</p>
 its styles from read-only memory.</p>
 <h2 id="what-you-can-do">What you can do</h2>
 <h3 id="show-the-fields-of-a-row">Show the fields of a row</h3>
-<p><code>lv::bind(&amp;track::title)</code> makes a property follow a
+<p><code>crui::bind(&amp;track::title)</code> makes a property follow a
 field of the row. A text field is shown without a copy, since the row
 stays at one address. A number field needs a format, as a state
 does.</p>
 <figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// One row: a button that is checked while it is the selected one. state_trickle hands that</span>
 <span class="c">// state to the labels, which style themselves for it.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">lv::button</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">crui::button</span>(
   {
     .flex_flow     = <span class="s">&quot;row&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
     .style = {
       .bg_color = tok.color.row,
@@ -235,14 +235,14 @@ does.</p>
     },
     .style_checked = {.bg_color = tok.color.selected},
   },
-  <span class="t">lv::label</span>({
+  <span class="t">crui::label</span>({
     .flex_grow     = <span class="n">1</span>,
-    .text          = <span class="t">lv::bind</span>(&amp;track::title),
+    .text          = <span class="t">crui::bind</span>(&amp;track::title),
     .style         = {.text_color = tok.color.text},
     .style_checked = {.text_color = tok.color.on_selected},
   }),
-  <span class="t">lv::label</span>({
-    .text          = <span class="t">lv::bind</span>(&amp;track::plays, <span class="s">&quot;{} plays&quot;</span>),
+  <span class="t">crui::label</span>({
+    .text          = <span class="t">crui::bind</span>(&amp;track::plays, <span class="s">&quot;{} plays&quot;</span>),
     .style         = {.text_color = tok.color.quiet},
     .style_checked = {.text_color = tok.color.on_selected},
   })
@@ -259,17 +259,17 @@ replaces all rows with copies of them.</p>
 <figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// The playlist to start with, in one constant.</span>
 <span class="k">constexpr</span> track playlist[] = {
-  {{<span class="n">4</span>}, <span class="s">&quot;Overture&quot;</span>, <span class="t">lv::counter</span>{<span class="n">0</span>}},
-  {{<span class="n">1</span>}, <span class="s">&quot;Intro&quot;</span>, <span class="t">lv::counter</span>{<span class="n">3</span>}},
-  {{<span class="n">2</span>}, <span class="s">&quot;Northern Lights&quot;</span>, <span class="t">lv::counter</span>{<span class="n">1</span>}},
-  {{<span class="n">3</span>}, <span class="s">&quot;Harbour&quot;</span>, <span class="t">lv::counter</span>{<span class="n">12</span>}}
+  {{<span class="n">4</span>}, <span class="s">&quot;Overture&quot;</span>, <span class="t">crui::counter</span>{<span class="n">0</span>}},
+  {{<span class="n">1</span>}, <span class="s">&quot;Intro&quot;</span>, <span class="t">crui::counter</span>{<span class="n">3</span>}},
+  {{<span class="n">2</span>}, <span class="s">&quot;Northern Lights&quot;</span>, <span class="t">crui::counter</span>{<span class="n">1</span>}},
+  {{<span class="n">3</span>}, <span class="s">&quot;Harbour&quot;</span>, <span class="t">crui::counter</span>{<span class="n">12</span>}}
 };
 </code></pre>
 </figure>
 <p><code>assign</code>, <code>insert</code> and <code>push_back</code>
-return <code>std::expected</code>. <code>lv::list_error::full</code>
+return <code>std::expected</code>. <code>crui::list_error::full</code>
 says the list has no room; then nothing changed.
-<code>lv::list_error::out_of_memory</code> says LVGL had no memory for
+<code>crui::list_error::out_of_memory</code> says LVGL had no memory for
 the widgets of a row.</p>
 <h3 id="change-one-row">Change one row</h3>
 <figure class="code"><figcaption><span>examples/lists/main.cpp</span><span>C++26</span></figcaption>
@@ -323,13 +323,13 @@ place</td>
 <p>An index out of range breaks a precondition. So does a change of the
 list while its views follow another change.</p>
 <h3 id="count-the-rows">Count the rows</h3>
-<p><code>tracks.count()</code> is the number of rows as an
-<code>lv::state&lt;lv::counter&gt;</code>. In the tree above, a computed
-of it hides the label "No tracks".</p>
+<p><code>tracks.count()</code> is the number of rows as a
+<code>crui::state&lt;crui::counter&gt;</code>. In the tree above, a
+computed of it hides the label "No tracks".</p>
 <h3 id="select-a-row">Select a row</h3>
-<p><code>.selected = lv::bind(current)</code> makes a state of the key's
-type follow the selected row. A click on a row selects it, and so does
-the focus. Setting the state from code selects too.</p>
+<p><code>.selected = crui::bind(current)</code> makes a state of the
+key's type follow the selected row. A click on a row selects it, and so
+does the focus. Setting the state from code selects too.</p>
 <p>The selected row has LVGL's <code>checked</code> state, so
 <code>.style_checked</code> styles it.
 <code>.state_trickle = true</code> hands that state to the children of a
@@ -338,74 +338,74 @@ node.</p>
 selection. A row that goes leaves the selection as it was.</p>
 <h3 id="start-work-for-a-row">Start work for a row</h3>
 <p><code>.on_row = &amp;start</code> in the options of
-<code>lv::each</code> is called with each row that is built, and its
-value. A task started there with <code>lv::spawn(work, row)</code> ends
-when the row goes.
-<code>lv::row_view&lt;track_row&gt;{row}.get&lt;"title"&gt;()</code>
+<code>crui::each</code> is called with each row that is built, and its
+value. A task started there with <code>crui::spawn(work, row)</code>
+ends when the row goes.
+<code>crui::row_view&lt;track_row&gt;{row}.get&lt;"title"&gt;()</code>
 finds a widget of the row by an id of its template, with no memory of
 its own. The printer's queue starts a task for each card,
-<code>lv::each(queue, &amp;job::id, {.on_row = &amp;start_card}, card)</code>,
+<code>crui::each(queue, &amp;job::id, {.on_row = &amp;start_card}, card)</code>,
 that waits for a tap on the card's delete button:</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/print_page.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">void</span> start_card(<span class="t">lv::obj</span> row, <span class="k">const</span> job&amp; j) {
-  <span class="t">lv::spawn</span>(delete_on_tap(<span class="t">lv::obj</span>{<span class="t">lv::row_view</span>&lt;card&gt;{row}.get&lt;<span class="s">&quot;delete&quot;</span>&gt;().raw()}, j.id), row);
+<pre tabindex="0"><code><span class="k">void</span> start_card(<span class="t">crui::obj</span> row, <span class="k">const</span> job&amp; j) {
+  <span class="t">crui::spawn</span>(delete_on_tap(<span class="t">crui::obj</span>{<span class="t">crui::row_view</span>&lt;card&gt;{row}.get&lt;<span class="s">&quot;delete&quot;</span>&gt;().raw()}, j.id), row);
 }
 </code></pre>
 </figure>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>A key must say what it is. A plain <code>int</code> is refused:</p>
 <figure class="code"><figcaption><span>tests/fail/each_plain_key.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/list.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/list.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
 <span class="k">struct</span> track {
   <span class="k">int</span> id;
   <span class="k">const</span> <span class="k">char</span>* title;
 };
-<span class="k">constinit</span> <span class="t">lv::list</span>&lt;track, <span class="n">4</span>&gt; tracks;
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(<span class="t">lv::each</span>(tracks, &amp;track::id, <span class="t">lv::label</span>()));
+<span class="k">constinit</span> <span class="t">crui::list</span>&lt;track, <span class="n">4</span>&gt; tracks;
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(<span class="t">crui::each</span>(tracks, &amp;track::id, <span class="t">crui::label</span>()));
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: a key names one row, and is compared as a state compares its value. Give it a named type, `struct track_id { int value; };`, or an enum. To allow plain integers, set rules.raw_integer_state in the settings.
+<pre tabindex="0"><code>error: static assertion failed: crui: a key names one row, and is compared as a state compares its value. Give it a named type, `struct track_id { int value; };`, or an enum. To allow plain integers, set rules.raw_integer_state in the settings.
 </code></pre>
 </figure>
-<p>A widget holds one <code>lv::each</code> at most:</p>
+<p>A widget holds one <code>crui::each</code> at most:</p>
 <figure class="code"><figcaption><span>tests/fail/each_twice_in_one_widget.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/list.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/list.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
 <span class="k">struct</span> track_id {
   <span class="k">int</span> value;
 };
 <span class="k">struct</span> track {
   track_id id;
 };
-<span class="k">constinit</span> <span class="t">lv::list</span>&lt;track, <span class="n">4</span>&gt; tracks;
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(<span class="t">lv::each</span>(tracks, &amp;track::id, <span class="t">lv::label</span>()), <span class="t">lv::each</span>(tracks, &amp;track::id, <span class="t">lv::label</span>()));
+<span class="k">constinit</span> <span class="t">crui::list</span>&lt;track, <span class="n">4</span>&gt; tracks;
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(<span class="t">crui::each</span>(tracks, &amp;track::id, <span class="t">crui::label</span>()), <span class="t">crui::each</span>(tracks, &amp;track::id, <span class="t">crui::label</span>()));
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: a widget holds at most one lv::each. Put each one in a widget of its own: lv::column(lv::each(a, &amp;row::id, row)), lv::column(lv::each(b, &amp;row::id, row)).
+<pre tabindex="0"><code>error: static assertion failed: crui: a widget holds at most one crui::each. Put each one in a widget of its own: crui::column(crui::each(a, &amp;row::id, row)), crui::column(crui::each(b, &amp;row::id, row)).
 </code></pre>
 </figure>
 <p>A field binding belongs in a row template:</p>
 <figure class="code"><figcaption><span>tests/fail/row_field_outside_each.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/list.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/list.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
 <span class="k">struct</span> track {
   <span class="k">const</span> <span class="k">char</span>* title;
 };
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(<span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(&amp;track::title)}));
-<span class="k">void</span> f(<span class="t">lv::obj</span> screen) { <span class="t">lv::mount</span>&lt;ui&gt;(screen); }
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(<span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(&amp;track::title)}));
+<span class="k">void</span> f(<span class="t">crui::obj</span> screen) { <span class="t">crui::mount</span>&lt;ui&gt;(screen); }
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: lv::bind(&amp;T::field) follows a field of a row, and this node is not in a row. Use it in the row template of lv::each: lv::each(tracks, &amp;track::id, lv::label({.text = lv::bind(&amp;track::title)})).
+<pre tabindex="0"><code>error: static assertion failed: crui: crui::bind(&amp;T::field) follows a field of a row, and this node is not in a row. Use it in the row template of crui::each: crui::each(tracks, &amp;track::id, crui::label({.text = crui::bind(&amp;track::title)})).
 </code></pre>
 </figure>
 <p>These mistakes stop the build too, each with a test of its own in
 <code>tests/fail/</code>:</p>
 <ul>
-<li>two row templates in one <code>lv::each</code>
+<li>two row templates in one <code>crui::each</code>
 (<code>each_two_rows</code>), or none
 (<code>each_without_row</code>);</li>
 <li>a key that is a member of another row type
@@ -436,7 +436,7 @@ that waits for a tap on the card's delete button:</p>
 <td>Processor time</td>
 <td>A change builds, moves or deletes the widgets of one row. When a job
 was added to the printer's queue of six, the port's own loop built all
-six cards again and <code>lv::each</code> built none.</td>
+six cards again and <code>crui::each</code> built none.</td>
 <td><a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/lists.md">lists.md</a>,
 measured 2026-11-17</td>
@@ -452,7 +452,7 @@ measured 2026-11-17</td>
 </tr>
 <tr>
 <td>ROM</td>
-<td>One list with <code>lv::each</code> and five kinds of change: 4260
+<td>One list with <code>crui::each</code> and five kinds of change: 4260
 bytes of code at <code>-Os</code> on a 64-bit host. A second list in the
 same file: 1384 bytes more.</td>
 <td><a
@@ -466,9 +466,9 @@ measured 2026-11-17</td>
 </tr>
 <tr>
 <td>Compile time</td>
-<td><code>&lt;lv/list.hpp&gt;</code> adds 0.17 G instructions to a file,
-against 9.01 G for the core alone. A row template costs what the same
-widgets cost written out.</td>
+<td><code>&lt;crui/list.hpp&gt;</code> adds 0.17 G instructions to a
+file, against 9.01 G for the core alone. A row template costs what the
+same widgets cost written out.</td>
 <td><a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/header-structure.md">header-structure.md</a>,
 measured 2026-11-20</td>
@@ -479,8 +479,8 @@ measured 2026-11-20</td>
 <ul>
 <li><a
 href="rules.html#no-boilerplate-4"><code>no-boilerplate-4</code></a>: Show
-rows that change with <code>lv::each</code> over an
-<code>lv::list</code>, and change the list, never the widgets.</li>
+rows that change with <code>crui::each</code> over a
+<code>crui::list</code>, and change the list, never the widgets.</li>
 <li><a href="rules.html#fast-run-1"><code>fast-run-1</code></a>: Keep
 states, lists and mounted trees in <code>constinit</code> globals or in
 variables: CppReflectUI takes no heap for them.</li>
@@ -489,16 +489,16 @@ one row with <code>insert</code>, <code>erase</code>, <code>move</code>
 or <code>update</code>; never clear and fill a list again to change
 it.</li>
 <li><a href="rules.html#fast-run-3"><code>fast-run-3</code></a>: Show a
-text field of a row through <code>lv::bind</code>; do not copy it into a
-buffer of your own.</li>
+text field of a row through <code>crui::bind</code>; do not copy it into
+a buffer of your own.</li>
 <li><a href="rules.html#checked-5"><code>checked-5</code></a>: Handle the
-<code>std::expected</code> that <code>lv::mount</code>,
+<code>std::expected</code> that <code>crui::mount</code>,
 <code>insert</code> and <code>assign</code> return: a full list or a
 heap without room is a value, not a crash.</li>
 <li><a href="rules.html#fast-build-1"><code>fast-build-1</code></a>:
-Include <code>&lt;lv/lv.hpp&gt;</code> and the header of each feature
-the file uses; include <code>&lt;lv/all.hpp&gt;</code> only in a first
-program.</li>
+Include <code>&lt;crui/crui.hpp&gt;</code> and the header of each
+feature the file uses; include <code>&lt;crui/all.hpp&gt;</code> only in
+a first program.</li>
 </ul>
 <h2 id="limits">Limits</h2>
 <ul>
@@ -507,7 +507,7 @@ also of rows scrolled out of sight.</li>
 <li>A view cannot sort or filter a list: it shows the rows in the list's
 order.</li>
 <li>A row template cannot hold a node that keeps run-time storage, such
-as an <code>lv::one_of</code> (<code>each_row_storage</code>).</li>
+as a <code>crui::one_of</code> (<code>each_row_storage</code>).</li>
 <li>The keys move the focus in the order the rows were built, which an
 insert or a move does not change.</li>
 <li>A row template that follows <code>.selected</code> cannot set
@@ -517,10 +517,10 @@ insert or a move does not change.</li>
 <p>What is planned for lists is on the <a
 href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <h2 id="names">Names</h2>
-<p><code>&lt;lv/list.hpp&gt;</code> declares <code>lv::list</code>,
-<code>lv::list_error</code>, <code>lv::each</code>,
-<code>lv::row_view</code> and the <code>lv::bind</code> of a field, as
-<a
+<p><code>&lt;crui/list.hpp&gt;</code> declares <code>crui::list</code>,
+<code>crui::list_error</code>, <code>crui::each</code>,
+<code>crui::row_view</code> and the <code>crui::bind</code> of a field,
+as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
 lists them. The properties a row template can set, and the names in
 quotes they take, are in the reference data: <a

@@ -142,41 +142,41 @@ checks. The printer demo of Slint is ported as an example:
 <tr>
 <td><code>export component App inherits Window { ... }</code></td>
 <td>A <code>constexpr</code> tree:
-<code>lv::column({...}, children...)</code></td>
+<code>crui::column({...}, children...)</code></td>
 </tr>
 <tr>
 <td><code>VerticalLayout</code>, <code>HorizontalLayout</code></td>
-<td><code>lv::column</code>, <code>lv::row</code></td>
+<td><code>crui::column</code>, <code>crui::row</code></td>
 </tr>
 <tr>
 <td><code>Rectangle</code></td>
-<td><code>lv::box</code>, or <code>lv::group</code> for a box with no
-padding of its own</td>
+<td><code>crui::box</code>, or <code>crui::group</code> for a box with
+no padding of its own</td>
 </tr>
 <tr>
 <td><code>Text { text: ...; }</code></td>
-<td><code>lv::label({.text = ...})</code></td>
+<td><code>crui::label({.text = ...})</code></td>
 </tr>
 <tr>
 <td><code>Button { clicked =&gt; { ... } }</code></td>
-<td><code>lv::button({.on_clicked = &amp;handler})</code></td>
+<td><code>crui::button({.on_clicked = &amp;handler})</code></td>
 </tr>
 <tr>
 <td><code>in-out property &lt;int&gt; speed</code></td>
-<td>An <code>lv::state</code>. A measure has a unit in its type</td>
+<td>A <code>crui::state</code>. A measure has a unit in its type</td>
 </tr>
 <tr>
 <td><code>text: root.speed</code></td>
-<td><code>.text = lv::bind(speed)</code></td>
+<td><code>.text = crui::bind(speed)</code></td>
 </tr>
 <tr>
 <td><code>value &lt;=&gt; root.speed</code> (two-way)</td>
-<td><code>.value = lv::bind(speed)</code> on an arc or a slider: the
+<td><code>.value = crui::bind(speed)</code> on an arc or a slider: the
 widget follows the state and writes back</td>
 </tr>
 <tr>
 <td><code>property &lt;bool&gt; over: speed &gt; limit</code></td>
-<td>An <code>lv::computed</code>, bound like a state</td>
+<td>A <code>crui::computed</code>, bound like a state</td>
 </tr>
 <tr>
 <td><code>callback clicked()</code></td>
@@ -185,39 +185,40 @@ coroutine that waits for the event</td>
 </tr>
 <tr>
 <td><code>animate x { duration: 200ms; easing: ease-in; }</code></td>
-<td><code>lv::animate(widget, {.x = {0 * px, 80 * px}}, 200 * ms, lv::ease::in_quad)</code></td>
+<td><code>crui::animate(widget, {.x = {0 * px, 80 * px}}, 200 * ms, crui::ease::in_quad)</code></td>
 </tr>
 <tr>
 <td><code>states [ ... ]</code> and <code>transitions</code></td>
-<td><code>lv::shown</code> on a state, with <code>.enter</code> and
+<td><code>crui::shown</code> on a state, with <code>.enter</code> and
 <code>.leave</code> transitions and <code>.enter_back</code> and
-<code>.leave_back</code> for the way back; <code>lv::match</code> on a
-value; <code>lv::animate</code> for the rest</td>
+<code>.leave_back</code> for the way back; <code>crui::match</code> on a
+value; <code>crui::animate</code> for the rest</td>
 </tr>
 <tr>
 <td><code>Timer { interval: 1s; }</code></td>
-<td><code>co_await lv::sleep(1 * sec)</code> in an
-<code>lv::task</code></td>
+<td><code>co_await crui::sleep(1 * sec)</code> in a
+<code>crui::task</code></td>
 </tr>
 <tr>
 <td><code>@image-url("a.png")</code></td>
-<td><code>lv::image_file&lt;a_png&gt;</code>, decoded by the compiler. A
-photo may stay a file: <code>lv::encoded_image</code></td>
+<td><code>crui::image_file&lt;a_png&gt;</code>, decoded by the compiler.
+A photo may stay a file: <code>crui::encoded_image</code></td>
 </tr>
 <tr>
 <td><code>Palette</code>, a global <code>Theme</code></td>
-<td>A theme, <code>lv::theme({...})</code>, and a W3C Design Tokens
+<td>A theme, <code>crui::theme({...})</code>, and a W3C Design Tokens
 file</td>
 </tr>
 <tr>
 <td>A font in a <code>Text</code></td>
-<td>A <code>lv::typeface</code> that the compiler makes from a TrueType
-file</td>
+<td>A <code>crui::typeface</code> that the compiler makes from a
+TrueType file</td>
 </tr>
 <tr>
 <td><code>for item in model</code></td>
-<td><code>lv::each(tracks, &amp;track::id, row)</code>, a row template,
-over an <code>lv::list</code>. See <a href="lists.html">Lists</a></td>
+<td><code>crui::each(tracks, &amp;track::id, row)</code>, a row
+template, over a <code>crui::list</code>. See <a
+href="lists.html">Lists</a></td>
 </tr>
 <tr>
 <td><code>@tr("...")</code></td>
@@ -225,7 +226,7 @@ over an <code>lv::list</code>. See <a href="lists.html">Lists</a></td>
 </tr>
 <tr>
 <td>The Slint viewer and live preview</td>
-<td>Screenshots: <code>lv::write_png</code>, and the agent tools</td>
+<td>Screenshots: <code>crui::write_png</code>, and the agent tools</td>
 </tr>
 </tbody>
 </table></div>
@@ -272,17 +273,18 @@ is one constant tree and one function that mounts it. Start with the
 page that needs the fewest other parts. A <code>component</code> becomes
 a C++ function that returns a piece of tree.</li>
 <li><strong>Bind state.</strong> A property that several places read
-becomes an <code>lv::state</code>. A property made from others becomes
-an <code>lv::computed</code>. Keep a page's own state in the page's
+becomes a <code>crui::state</code>. A property made from others becomes
+a <code>crui::computed</code>. Keep a page's own state in the page's
 file, and shared state in one header.</li>
 <li><strong>Add behaviour.</strong> A <code>clicked =&gt; { ... }</code>
 handler becomes a function, named as
 <code>.on_clicked = &amp;handler</code>. A <code>Timer</code> becomes a
 coroutine that sleeps. An <code>animate</code> block or a transition
-becomes <code>lv::animate</code> in a task.</li>
+becomes <code>crui::animate</code> in a task.</li>
 <li><strong>Build and run.</strong> Build a page as soon as it is
-written. Write each page as a PNG file with <code>lv::write_png</code>,
-so that you and an agent can look at the result without a display.</li>
+written. Write each page as a PNG file with
+<code>crui::write_png</code>, so that you and an agent can look at the
+result without a display.</li>
 <li><strong>Compare a screenshot.</strong> Take a screenshot of the
 Slint app at the same size, and put it beside the port. Keep the port's
 picture as a reference, and let a test compare every page on each push,
@@ -309,14 +311,14 @@ name.</li>
 <td>Reusable parts</td>
 <td>C++ functions now, or wait for components with state and slots</td>
 <td>Write functions, and pass the state in as an argument. A part that
-takes children takes them as <code>lv::tree_node auto</code> parameters
-(<a href="concepts.html">Concepts</a>)</td>
+takes children takes them as <code>crui::tree_node auto</code>
+parameters (<a href="concepts.html">Concepts</a>)</td>
 </tr>
 <tr>
 <td>Lists</td>
-<td>Fixed children, <code>lv::each</code> over an <code>lv::list</code>,
-or wait for a list that recycles its rows</td>
-<td><code>lv::each</code> for a list of up to a few dozen rows that
+<td>Fixed children, <code>crui::each</code> over a
+<code>crui::list</code>, or wait for a list that recycles its rows</td>
+<td><code>crui::each</code> for a list of up to a few dozen rows that
 changes. A long scrolling list that recycles its rows is a gap: decide
 before you start</td>
 </tr>
@@ -329,16 +331,16 @@ one header. A switch at run time is a gap</td>
 </tr>
 <tr>
 <td>Fonts, sizes and glyphs</td>
-<td>Compile-time fonts with <code>lv::typeface</code>, or
-<code>lv::scaled_font</code> for a size known at run time</td>
+<td>Compile-time fonts with <code>crui::typeface</code>, or
+<code>crui::scaled_font</code> for a size known at run time</td>
 <td>List the sizes the design uses, and the characters it shows. Each
 size costs compile time and flash: see <a href="fonts.html">Fonts</a>.
-<code>lv::scaled_font</code> needs <code>CPPREFLECTUI_TTF</code></td>
+<code>crui::scaled_font</code> needs <code>CPPREFLECTUI_TTF</code></td>
 </tr>
 <tr>
 <td>Images</td>
-<td>Compile-time pictures with <code>lv::image_file</code>, or files
-decoded on the device with <code>lv::encoded_image</code></td>
+<td>Compile-time pictures with <code>crui::image_file</code>, or files
+decoded on the device with <code>crui::encoded_image</code></td>
 <td>Icons and small art at compile time. Photos stay files, and a
 decoder is a CMake option: <code>CPPREFLECTUI_PNG</code> or
 <code>CPPREFLECTUI_JPEG</code>. Convert SVG to PNG at the size
@@ -355,12 +357,12 @@ about 200 bytes of heap on a Cortex-M4</td>
 <td>Page switching</td>
 <td>Mount a page when shown and delete it when it goes, or mount all
 pages and hide them</td>
-<td><code>lv::shown(state, arms...)</code>: a page that is not shown has
-no widgets, and <code>.alive</code> keeps the pages shown last built and
-hidden. <code>.enter</code> and <code>.leave</code> animate the change,
-in the direction it goes. See <a
+<td><code>crui::shown(state, arms...)</code>: a page that is not shown
+has no widgets, and <code>.alive</code> keeps the pages shown last built
+and hidden. <code>.enter</code> and <code>.leave</code> animate the
+change, in the direction it goes. See <a
 href="mounting.html#pages-that-follow-a-state">Where a tree lives</a>.
-Slint's <code>if</code> does the same. <code>lv::one_of</code> does it
+Slint's <code>if</code> does the same. <code>crui::one_of</code> does it
 for a root, in one memory. A page moved off screen keeps its widgets on
 the heap</td>
 </tr>
@@ -370,7 +372,7 @@ the heap</td>
 <td>Several, if the design has them:
 <code>display.follow(mode, {day, dark})</code> restyles every widget in
 place when a state changes, and
-<code>.look = lv::mode_look&lt;"tile"&gt;</code> gives a look a token
+<code>.look = crui::mode_look&lt;"tile"&gt;</code> gives a look a token
 file for each mode. See <a
 href="themes.html#a-display-that-follows-a-state">Themes</a> and <a
 href="looks.html#a-look-that-follows-the-mode">Looks</a>. The printer port
@@ -384,10 +386,10 @@ A font's licence must allow its glyphs in a device</td>
 </tr>
 <tr>
 <td>Something is missing</td>
-<td>Change the design, leave it out, use <code>lv::raw(...)</code>, or
+<td>Change the design, leave it out, use <code>crui::raw(...)</code>, or
 wait</td>
 <td>Look it up first. Then change the design, or leave it out and record
-it. Use <code>lv::raw(...)</code> for one reasoned exception</td>
+it. Use <code>crui::raw(...)</code> for one reasoned exception</td>
 </tr>
 </tbody>
 </table></div>
@@ -396,19 +398,20 @@ it. Use <code>lv::raw(...)</code> for one reasoned exception</td>
 <h2 id="not-there-yet">Not there yet</h2>
 <ul>
 <li><strong>A <code>ListView</code> over a long model.</strong>
-<code>lv::each</code> builds a row for each row of an
-<code>lv::list</code>, up to its capacity. A list that recycles its rows
-while it scrolls is planned. The printer port shows its queue with
-<code>lv::each</code>: a change of a job touches the widgets of that job
-only.</li>
+<code>crui::each</code> builds a row for each row of a
+<code>crui::list</code>, up to its capacity. A list that recycles its
+rows while it scrolls is planned. The printer port shows its queue with
+<code>crui::each</code>: a change of a job touches the widgets of that
+job only.</li>
 <li><strong>Components with their own state and slots.</strong>
-<code>@children</code> becomes <code>lv::tree_node auto</code>
+<code>@children</code> becomes <code>crui::tree_node auto</code>
 parameters of a part; a part with state of its own is planned.</li>
 <li><strong>A style that follows a color state.</strong> A display
 follows a state of an enum through its themes
 (<code>display.follow</code>), and a look follows the mode
-(<code>lv::mode_look</code>), but a style property bound to a state of a
-colour is missing. The printer port has one of Slint's four themes.</li>
+(<code>crui::mode_look</code>), but a style property bound to a state of
+a colour is missing. The printer port has one of Slint's four
+themes.</li>
 <li><strong>Gradients.</strong> A gradient is vertical or horizontal.
 Diagonal and multi-stop gradients are missing.</li>
 <li><strong>Translations.</strong> <code>@tr</code> has no counterpart

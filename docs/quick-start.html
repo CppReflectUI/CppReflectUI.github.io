@@ -133,65 +133,65 @@ alt="The finished screen: a title, a dial at half its range with &quot;120 km/h&
 writes a PNG file.</p>
 <h2 id="the-program">The program</h2>
 <p>This is all of <code>main.cpp</code>, in three parts.</p>
-<p><strong>A value.</strong> <code>lv::state</code> holds a value that
+<p><strong>A value.</strong> <code>crui::state</code> holds a value that
 widgets follow. The speed has a unit, so <code>speed = 3 * m</code> does
 not compile.</p>
 <figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::state</span> speed{<span class="n">0</span> * km / h};
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::state</span> speed{<span class="n">0</span> * km / h};
 
 <span class="k">void</span> reset() { speed = <span class="n">0</span> * km / h; }
 </code></pre>
 </figure>
 <p><strong>A screen.</strong> It is a tree, written as one constant.
 Each widget takes its properties in braces, then its children.
-<code>lv::bind(speed)</code> ties a property to the value.</p>
+<code>crui::bind(speed)</code> ties a property to the value.</p>
 <figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
-  <span class="t">lv::label</span>({.text = <span class="s">&quot;Speed&quot;</span>}),
-  <span class="t">lv::arc</span>(
+  <span class="t">crui::label</span>({.text = <span class="s">&quot;Speed&quot;</span>}),
+  <span class="t">crui::arc</span>(
     {
       .range = {<span class="n">0</span>, <span class="n">240</span>},
       .size  = {<span class="n">120</span> * px, <span class="n">120</span> * px},
-      .value = <span class="t">lv::bind</span>(speed),
+      .value = <span class="t">crui::bind</span>(speed),
     },
-    <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="t">lv::bind</span>(speed)})
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="t">crui::bind</span>(speed)})
   ),
-  <span class="t">lv::button</span>({.on_clicked = &amp;reset}, <span class="t">lv::label</span>({.text = <span class="s">&quot;Reset&quot;</span>}))
+  <span class="t">crui::button</span>({.on_clicked = &amp;reset}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Reset&quot;</span>}))
 );
 </code></pre>
 </figure>
 <p><strong>A main.</strong> Two objects start LVGL and give it a
 display. The display takes a theme: Signal, which comes with
-CppReflectUI. <code>lv::mount</code> creates the widgets.</p>
+CppReflectUI. <code>crui::mount</code> creates the widgets.</p>
 <figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
 
 <span class="k">int</span> main() {
-  <span class="t">lv::application</span> app;  <span class="c">// LVGL starts; it stops when app goes out of scope</span>
-  <span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark</span>};  <span class="c">// no panel; Signal is the look</span>
+  <span class="t">crui::application</span> app;  <span class="c">// LVGL starts; it stops when app goes out of scope</span>
+  <span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::dark</span>};  <span class="c">// no panel; Signal is the look</span>
 
-  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());  <span class="c">// creates the widgets, and owns them</span>
+  <span class="k">auto</span> root = <span class="t">crui::mount</span>&lt;ui&gt;(display.screen());  <span class="c">// creates the widgets, and owns them</span>
   <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
 
   speed = <span class="n">120</span> * km / h;  <span class="c">// the dial and the text follow</span>
-  <span class="k">return</span> <span class="t">lv::write_png</span>(display.screen(), <span class="s">&quot;quick_start.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
+  <span class="k">return</span> <span class="t">crui::write_png</span>(display.screen(), <span class="s">&quot;quick_start.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
 }
 </code></pre>
 </figure>
 <p>Above them go the includes and two <code>using</code> lines for the
-units. <code>&lt;lv/all.hpp&gt;</code> is the whole library; a program
-that wants a shorter build includes <code>&lt;lv/lv.hpp&gt;</code> and
-the headers of what it uses (<a href="which-header.html">Which
+units. <code>&lt;crui/all.hpp&gt;</code> is the whole library; a program
+that wants a shorter build includes <code>&lt;crui/crui.hpp&gt;</code>
+and the headers of what it uses (<a href="which-header.html">Which
 header</a>):</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/all.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/png.hpp&gt;</span>
-<span class="k">#include</span> <span class="s">&lt;lv/signal.hpp&gt;</span>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/all.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/png.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/signal.hpp&gt;</span>
 
 <span class="k">#include</span> <span class="s">&lt;mp-units/systems/si.h&gt;</span>
 
-<span class="k">using</span> <span class="k">namespace</span> <span class="t">lv::units</span>;
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
 <span class="k">using</span> <span class="k">namespace</span> <span class="t">mp_units::si::unit_symbols</span>;
 </code></pre>
 </figure>
@@ -258,7 +258,7 @@ first build takes a minute or two, because it compiles LVGL. Then open
 <tbody>
 <tr>
 <td>The tree</td>
-<td><code>constexpr auto ui = lv::column({...}, children...)</code></td>
+<td><code>constexpr auto ui = crui::column({...}, children...)</code></td>
 <td>The compiler reads the screen. A wrong property or a missing unit
 stops the build.</td>
 </tr>
@@ -269,7 +269,7 @@ stops the build.</td>
 </tr>
 <tr>
 <td>State and binding</td>
-<td><code>lv::state</code>, <code>lv::bind(speed)</code></td>
+<td><code>crui::state</code>, <code>crui::bind(speed)</code></td>
 <td>Change the value; the dial and the text follow.</td>
 </tr>
 <tr>
@@ -280,12 +280,12 @@ ones.</td>
 </tr>
 <tr>
 <td>A theme</td>
-<td><code>lv::signal::dark</code></td>
+<td><code>crui::signal::dark</code></td>
 <td>One look for every widget. The screen has no style in it.</td>
 </tr>
 <tr>
 <td>Objects own things</td>
-<td><code>lv::application</code>, <code>lv::display</code>,
+<td><code>crui::application</code>, <code>crui::display</code>,
 <code>root</code></td>
 <td>Nothing to shut down or delete by hand.</td>
 </tr>
@@ -293,11 +293,11 @@ ones.</td>
 </table></div>
 <h2 id="try-a-mistake">Try a mistake</h2>
 <p>Give the title a width without a unit:
-<code>lv::label({.text = "Speed", .width = 120})</code>. The build stops
-and says what the property takes:</p>
+<code>crui::label({.text = "Speed", .width = 120})</code>. The build
+stops and says what the property takes:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv: wrong value for this property. It takes a width or x
-(120 * lv::px, 50 * lv::pct or lv::size_content, not a vertical length). You gave int.
+<pre tabindex="0"><code>error: static assertion failed: crui: wrong value for this property. It takes a width or x
+(120 * crui::px, 50 * crui::pct or crui::size_content, not a vertical length). You gave int.
 </code></pre>
 </figure>
 <h2 id="if-you-come-from-another-framework">If you come from another
@@ -317,7 +317,7 @@ code generator</td>
 </tr>
 <tr>
 <td>A property binding</td>
-<td><code>lv::bind(state)</code></td>
+<td><code>crui::bind(state)</code></td>
 </tr>
 <tr>
 <td>A signal handler or callback</td>
@@ -326,7 +326,7 @@ the event</td>
 </tr>
 <tr>
 <td><code>QApplication</code> and <code>exec()</code></td>
-<td><code>lv::application</code> and <code>run()</code></td>
+<td><code>crui::application</code> and <code>run()</code></td>
 </tr>
 </tbody>
 </table></div>

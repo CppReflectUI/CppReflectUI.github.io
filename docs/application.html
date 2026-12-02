@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Application and loop: CppReflectUI</title>
-<meta name="description" content="A program starts LVGL with two objects, lv::application and lv::display, and calls no C function of LVGL.">
+<meta name="description" content="A program starts LVGL with two objects, crui::application and crui::display, and calls no C function of LVGL.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/application.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="Application and loop: CppReflectUI">
-<meta property="og:description" content="A program starts LVGL with two objects, lv::application and lv::display, and calls no C function of LVGL.">
+<meta property="og:description" content="A program starts LVGL with two objects, crui::application and crui::display, and calls no C function of LVGL.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/application.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Application and loop: CppReflectUI", "description": "A program starts LVGL with two objects, lv::application and lv::display, and calls no C function of LVGL.", "url": "https://cppreflectui.github.io/docs/application.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Application and loop: CppReflectUI", "description": "A program starts LVGL with two objects, crui::application and crui::display, and calls no C function of LVGL.", "url": "https://cppreflectui.github.io/docs/application.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="application.md">
@@ -124,31 +124,32 @@
   </nav>
   <main id="main" class="doc-body">
 <h1 id="application-and-loop">Application and loop</h1>
-<p>A program starts LVGL with two objects, <code>lv::application</code>
-and <code>lv::display</code>, and calls no C function of LVGL.</p>
-<p>Header: <code>&lt;lv/lv.hpp&gt;</code>, the core;
-<code>&lt;lv/host.hpp&gt;</code> for the system's clock;
-<code>&lt;lv/pointer.hpp&gt;</code> for a mouse.</p>
+<p>A program starts LVGL with two objects,
+<code>crui::application</code> and <code>crui::display</code>, and calls
+no C function of LVGL.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core;
+<code>&lt;crui/host.hpp&gt;</code> for the system's clock;
+<code>&lt;crui/pointer.hpp&gt;</code> for a mouse.</p>
 <h2 id="the-smallest-example">The smallest example</h2>
 <p>This is the <code>main</code> of the <a href="quick-start.html">quick
 start</a>. It draws one picture into memory and writes it to a file:</p>
 <figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">lv::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
 
 <span class="k">int</span> main() {
-  <span class="t">lv::application</span> app;  <span class="c">// LVGL starts; it stops when app goes out of scope</span>
-  <span class="t">lv::display</span> display{app, frame, <span class="t">lv::signal::dark</span>};  <span class="c">// no panel; Signal is the look</span>
+  <span class="t">crui::application</span> app;  <span class="c">// LVGL starts; it stops when app goes out of scope</span>
+  <span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::dark</span>};  <span class="c">// no panel; Signal is the look</span>
 
-  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;ui&gt;(display.screen());  <span class="c">// creates the widgets, and owns them</span>
+  <span class="k">auto</span> root = <span class="t">crui::mount</span>&lt;ui&gt;(display.screen());  <span class="c">// creates the widgets, and owns them</span>
   <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
 
   speed = <span class="n">120</span> * km / h;  <span class="c">// the dial and the text follow</span>
-  <span class="k">return</span> <span class="t">lv::write_png</span>(display.screen(), <span class="s">&quot;quick_start.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
+  <span class="k">return</span> <span class="t">crui::write_png</span>(display.screen(), <span class="s">&quot;quick_start.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
 }
 </code></pre>
 </figure>
-<p><code>lv::application</code> starts LVGL, and stops it when it goes
-out of scope. <code>lv::display</code> draws into the frame; its last
+<p><code>crui::application</code> starts LVGL, and stops it when it goes
+out of scope. <code>crui::display</code> draws into the frame; its last
 argument is the <a href="themes.html">theme</a>.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>The application owns LVGL's start and end, its clock and its loop. A
@@ -159,7 +160,7 @@ gives the size and the alignment that LVGL asks for, so LVGL never
 refuses it. LVGL ignores a buffer that is not aligned, and the screen
 stays empty.</p>
 <p><code>app.run()</code> is the program's loop. A platform object, such
-as a window, joins it with a member <code>lv::in_loop</code> and is
+as a window, joins it with a member <code>crui::in_loop</code> and is
 polled before each step. A closed window ends <code>run()</code>, unless
 the program takes the request.</p>
 <h2 id="what-you-can-do">What you can do</h2>
@@ -168,35 +169,35 @@ the program takes the request.</p>
 <code>main</code> with <code>return app.run();</code>:</p>
 <figure class="code"><figcaption><span>examples/window/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">int</span> main() {
-  <span class="t">lv::application</span> app{<span class="t">lv::host</span>};
+  <span class="t">crui::application</span> app{<span class="t">crui::host</span>};
   platform::sdl_window window{app, <span class="s">&quot;CppReflectUI&quot;</span>, frame};
   <span class="k">if</span> (!window) <span class="k">return</span> <span class="n">1</span>;
-  <span class="t">lv::display</span> display{app, frame, window};  <span class="c">// LVGL draws into the frame; the window shows it</span>
-  <span class="t">lv::pointer</span> mouse{display, window};       <span class="c">// the window&#x27;s mouse feeds it</span>
+  <span class="t">crui::display</span> display{app, frame, window};  <span class="c">// LVGL draws into the frame; the window shows it</span>
+  <span class="t">crui::pointer</span> mouse{display, window};       <span class="c">// the window&#x27;s mouse feeds it</span>
 
-  <span class="k">auto</span> root = <span class="t">lv::mount</span>&lt;app::ui&gt;(display.screen());
+  <span class="k">auto</span> root = <span class="t">crui::mount</span>&lt;app::ui&gt;(display.screen());
   <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">2</span>;
   app::start(root);  <span class="c">// the application&#x27;s task, on the mounted tree</span>
   <span class="k">return</span> app.run();  <span class="c">// until the window is closed</span>
 }
 </code></pre>
 </figure>
-<p><code>lv::application app{lv::host}</code> takes the operating
+<p><code>crui::application app{crui::host}</code> takes the operating
 system's clock. The window is the one file that knows SDL: <a
 href="input.html">A pointer</a> says how a platform feeds the display and
 the pointer.</p>
 <h3 id="tell-the-time-on-a-device">Tell the time on a device</h3>
 <p>A device passes its own clock,
-<code>lv::application app{{.clock = &amp;since_start}}</code>. Or it
+<code>crui::application app{{.clock = &amp;since_start}}</code>. Or it
 tells the time from a timer interrupt, <code>app.advance(5 * ms)</code>.
 A host that owns the loop, such as a browser page, calls
 <code>app.step()</code> once a frame.</p>
 <h3 id="send-the-picture-to-a-panel">Send the picture to a panel</h3>
-<p><code>lv::display display{app, frame, &amp;changed}</code> calls
-<code>void changed(lv::area)</code> with the part of the frame that is
-new. An <code>lv::band&lt;320, 240, 24&gt;</code> holds 24 lines instead
-of the whole screen, and its panel function gets each piece:
-<code>void send(lv::area, std::span&lt;const std::byte&gt;)</code>.</p>
+<p><code>crui::display display{app, frame, &amp;changed}</code> calls
+<code>void changed(crui::area)</code> with the part of the frame that is
+new. A <code>crui::band&lt;320, 240, 24&gt;</code> holds 24 lines
+instead of the whole screen, and its panel function gets each piece:
+<code>void send(crui::area, std::span&lt;const std::byte&gt;)</code>.</p>
 <h3 id="stop-drawing-what-nobody-sees">Stop drawing what nobody
 sees</h3>
 <p><code>display.hide()</code> stops the drawing until
@@ -210,25 +211,25 @@ microcontroller.</p>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>A frame needs a size:</p>
 <figure class="code"><figcaption><span>tests/fail/frame_without_size.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
-<span class="t">lv::frame</span>&lt;<span class="n">0</span>, <span class="n">240</span>&gt; frame;
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+<span class="t">crui::frame</span>&lt;<span class="n">0</span>, <span class="n">240</span>&gt; frame;
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: static assertion failed: lv::frame&lt;Width, Height&gt;: both must be greater than 0
+<pre tabindex="0"><code>error: static assertion failed: crui::frame&lt;Width, Height&gt;: both must be greater than 0
 </code></pre>
 </figure>
 <p>A source of the loop joins an application that outlives it:</p>
 <figure class="code"><figcaption><span>tests/fail/loop_temporary_application.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;lv/lv.hpp&gt;</span>
+<pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
 <span class="k">struct</span> source {
   <span class="k">void</span> poll() {}
 };
-<span class="k">void</span> run(source&amp; s) { <span class="t">lv::in_loop</span>&lt;source&gt; loop{<span class="t">lv::application</span>{}, s}; }
+<span class="k">void</span> run(source&amp; s) { <span class="t">crui::in_loop</span>&lt;source&gt; loop{<span class="t">crui::application</span>{}, s}; }
 </code></pre>
 </figure>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>tests/fail/loop_temporary_application.cpp:5:68: error: use of deleted function &#x27;lv::in_loop&lt;Source&gt;::in_loop(lv::application&amp;&amp;, Source&amp;) [with Source = source]&#x27;: a source joins an application that outlives it: declare the application first, then the source
+<pre tabindex="0"><code>tests/fail/loop_temporary_application.cpp:5:68: error: use of deleted function &#x27;crui::in_loop&lt;Source&gt;::in_loop(crui::application&amp;&amp;, Source&amp;) [with Source = source]&#x27;: a source joins an application that outlives it: declare the application first, then the source
 </code></pre>
 </figure>
 <p>These stop the build too, each with a test of its own in
@@ -267,7 +268,7 @@ measured 2026-11-19</td>
 <td>The frame or the band is the program's own memory, of the size its
 type gives.</td>
 <td><a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/lv/display.hpp">display.hpp</a>,
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/display.hpp">display.hpp</a>,
 from the code</td>
 </tr>
 <tr>
@@ -291,8 +292,8 @@ from the code</td>
 <ul>
 <li><a
 href="rules.html#no-boilerplate-8"><code>no-boilerplate-8</code></a>:
-Start the program with <code>lv::application</code>, take the screen
-from an <code>lv::display</code>, and end <code>main</code> with
+Start the program with <code>crui::application</code>, take the screen
+from a <code>crui::display</code>, and end <code>main</code> with
 <code>return app.run();</code>.</li>
 <li><a href="rules.html#fast-run-8"><code>fast-run-8</code></a>: When
 nobody sees the screen, say so with <code>display.hide()</code>: a
@@ -306,13 +307,14 @@ second window's events are read at the next step.</li>
 <p>What is planned is on the <a
 href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <h2 id="names">Names</h2>
-<p><code>&lt;lv/lv.hpp&gt;</code> declares <code>lv::application</code>,
-<code>lv::display</code>, <code>lv::frame</code>, <code>lv::band</code>,
-<code>lv::area</code> and <code>lv::in_loop</code>, as <a
+<p><code>&lt;crui/crui.hpp&gt;</code> declares
+<code>crui::application</code>, <code>crui::display</code>,
+<code>crui::frame</code>, <code>crui::band</code>,
+<code>crui::area</code> and <code>crui::in_loop</code>, as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
-lists them; <code>&lt;lv/host.hpp&gt;</code> declares
-<code>lv::host</code>. The widgets and properties of a screen are in the
-reference data: <a
+lists them; <code>&lt;crui/host.hpp&gt;</code> declares
+<code>crui::host</code>. The widgets and properties of a screen are in
+the reference data: <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json">lvgl-v9.6.0.json</a>.</p>
 
     <p class="doc-source"><a href="application.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/application.md">Source on GitHub</a></p>

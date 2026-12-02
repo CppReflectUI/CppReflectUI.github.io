@@ -206,7 +206,7 @@ tree</td>
 </tr>
 <tr>
 <td><code>if page == ...</code> in the window</td>
-<td><code>lv::shown</code> in <code>shell.cpp</code></td>
+<td><code>crui::shown</code> in <code>shell.cpp</code></td>
 </tr>
 <tr>
 <td>The global <code>PrinterQueue</code></td>
@@ -228,7 +228,7 @@ finds the file.</p>
 <span class="k">#embed</span> <span class="s">&quot;tokens.json&quot;</span>
   , <span class="n">0</span>
 };
-<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">lv::tokens</span>&lt;tokens_json&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> tok = <span class="t">crui::tokens</span>&lt;tokens_json&gt;;
 </code></pre>
 </figure>
 <p>A style takes tokens only. A page writes
@@ -237,13 +237,13 @@ name stops the build.</p>
 <h3 id="state">State</h3>
 <p><code>PrinterState</code> of the original holds the page and the
 sub-page that are shown. The port keeps them in two
-<code>lv::state</code> objects.</p>
+<code>crui::state</code> objects.</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/state.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code>enum class page { home, settings, ink };
 enum class subpage { none, print, scan, copy, usb };
 
-inline <span class="k">constinit</span> <span class="t">lv::state</span>&lt;page&gt; active_page{page::home};
-inline <span class="k">constinit</span> <span class="t">lv::state</span>&lt;subpage&gt; active_subpage{subpage::none};
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;page&gt; active_page{page::home};
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;subpage&gt; active_subpage{subpage::none};
 
 inline <span class="k">void</span> open_print() { active_subpage = subpage::print; }
 inline <span class="k">void</span> open_scan() { active_subpage = subpage::scan; }
@@ -259,7 +259,7 @@ owns, such as the number of copies, lives in
 is away.</p>
 <h3 id="one-file-for-each-page">One file for each page</h3>
 <p>A page is a constant tree in its own <code>.cpp</code> file. The file
-gives the shell one <code>lv::page</code>, which says how to build the
+gives the shell one <code>crui::page</code>, which says how to build the
 page and how much memory it needs.</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/copy.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constexpr</span> page_fonts fonts{type(tok.text.title), type(tok.text.label), type(tok.text.body)};
@@ -269,11 +269,11 @@ page and how much memory it needs.</p>
 
 }  <span class="c">// namespace</span>
 
-<span class="k">constinit</span> <span class="k">const</span> <span class="t">lv::page</span> copy_page = <span class="t">lv::page_of</span>&lt;ui&gt;;
+<span class="k">constinit</span> <span class="k">const</span> <span class="t">crui::page</span> copy_page = <span class="t">crui::page_of</span>&lt;ui&gt;;
 </code></pre>
 </figure>
 <p><code>pages.hpp</code> declares every page as
-<code>extern const lv::page copy_page;</code>, so the shell compiles
+<code>extern const crui::page copy_page;</code>, so the shell compiles
 none of their trees. The page's widgets live while the page is shown.
 Copy and Scan share <code>job_page</code> in <code>job_page.hpp</code>,
 and differ in a few texts. Their state is
@@ -291,8 +291,8 @@ if PrinterState.active-page == Page.settings: settings-page := SettingsPage { }
 </code></pre>
 </figure>
 <p>In Slint, such an element exists only while its condition holds. In
-the port <code>lv::shown</code> follows the state and shows the page of
-its value, with an arm for every page, so a new page without an arm
+the port <code>crui::shown</code> follows the state and shows the page
+of its value, with an arm for every page, so a new page without an arm
 stops the build. The sub-pages slide in over the page and out again:
 <code>.enter</code> and <code>.leave</code> are transitions of the
 page's root. The holder of the sub-pages takes no clicks itself, so with
@@ -300,33 +300,33 @@ no sub-page shown a tap reaches the page below.</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/shell.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// A sub-page slides in from the right over the page, and out again.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> slide_in =
-  <span class="t">lv::transition</span>({.x = {page_width * px, <span class="n">0</span> * px}}, tok.motion.slide_time, tok.motion.slide);
+  <span class="t">crui::transition</span>({.x = {page_width * px, <span class="n">0</span> * px}}, tok.motion.slide_time, tok.motion.slide);
 <span class="k">constexpr</span> <span class="k">auto</span> slide_out =
-  <span class="t">lv::transition</span>({.x = {<span class="n">0</span> * px, page_width * px}}, tok.motion.slide_time, tok.motion.slide);
+  <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, page_width * px}}, tok.motion.slide_time, tok.motion.slide);
 
-<span class="k">constexpr</span> <span class="k">auto</span> pages = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> pages = <span class="t">crui::group</span>(
   {.size = {page_width * px, <span class="n">100</span> * pct}, .x = sidebar_width * px},
-  <span class="t">lv::shown</span>(
-    active_page, <span class="t">lv::is</span>&lt;page::home&gt;(home_page), <span class="t">lv::is</span>&lt;page::settings&gt;(settings_page),
-    <span class="t">lv::is</span>&lt;page::ink&gt;(ink_page)
+  <span class="t">crui::shown</span>(
+    active_page, <span class="t">crui::is</span>&lt;page::home&gt;(home_page), <span class="t">crui::is</span>&lt;page::settings&gt;(settings_page),
+    <span class="t">crui::is</span>&lt;page::ink&gt;(ink_page)
   )
 );
 
 <span class="c">// Over the page, and not clickable itself: with no sub-page shown, taps reach the page below.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> subpages = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> subpages = <span class="t">crui::group</span>(
   {
     .clickable = false,
     .size      = {page_width * px, <span class="n">100</span> * pct},
     .x         = sidebar_width * px,
   },
-  <span class="t">lv::shown</span>(
-    active_subpage, {.enter = slide_in, .leave = slide_out}, <span class="t">lv::is</span>&lt;subpage::none&gt;(),
-    <span class="t">lv::is</span>&lt;subpage::print&gt;(print_page), <span class="t">lv::is</span>&lt;subpage::scan&gt;(scan_page),
-    <span class="t">lv::is</span>&lt;subpage::copy&gt;(copy_page), <span class="t">lv::is</span>&lt;subpage::usb&gt;(usb_page)
+  <span class="t">crui::shown</span>(
+    active_subpage, {.enter = slide_in, .leave = slide_out}, <span class="t">crui::is</span>&lt;subpage::none&gt;(),
+    <span class="t">crui::is</span>&lt;subpage::print&gt;(print_page), <span class="t">crui::is</span>&lt;subpage::scan&gt;(scan_page),
+    <span class="t">crui::is</span>&lt;subpage::copy&gt;(copy_page), <span class="t">crui::is</span>&lt;subpage::usb&gt;(usb_page)
   )
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> sidebar = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> sidebar = <span class="t">crui::group</span>(
   {
     .flex_align = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow  = <span class="s">&quot;column&quot;</span>,
@@ -343,7 +343,7 @@ no sub-page shown a tap reaches the page below.</p>
   side_icon&lt;icons::ink&gt;(is_ink, &amp;go&lt;page::ink&gt;)
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
   {
     .size = {window_width * px, window_height * px},
     .style = {
@@ -361,11 +361,11 @@ no sub-page shown a tap reaches the page below.</p>
 transition needs both. The test <code>printer_cost</code> switches from
 the home page to the settings page this way, and builds both pages at
 once for comparison. The peak heap is 102592 bytes with
-<code>lv::shown</code>, and 132312 bytes with both pages. One page is
+<code>crui::shown</code>, and 132312 bytes with both pages. One page is
 left after the switch. During a slide the leaving and the entering
 sub-page are both alive, in two slots of the size of the largest page,
-which <code>lv::shown</code> takes once from LVGL's heap when the window
-is mounted.</p>
+which <code>crui::shown</code> takes once from LVGL's heap when the
+window is mounted.</p>
 <h3 id="the-queue">The queue</h3>
 <p>The original shows the queue with a <code>for</code> over a
 model:</p>
@@ -373,18 +373,18 @@ model:</p>
 <pre tabindex="0"><code>for queue-item[idx] in PrinterQueue.printer-queue: NarrowPrintQueueElement {
 </code></pre>
 </figure>
-<p>The port keeps the jobs in an <code>lv::list</code> in
+<p>The port keeps the jobs in a <code>crui::list</code> in
 <code>queue.hpp</code>, and both views of the queue are
-<code>lv::each</code> over it. A job is one row: its title and details
-are text that the row points to, and its progress is an
-<code>lv::counter</code>. A change of a job touches the widgets of that
-job only. A second of printing sets the status line of the first job and
-moves nothing else.</p>
+<code>crui::each</code> over it. A job is one row: its title and details
+are text that the row points to, and its progress is a
+<code>crui::counter</code>. A change of a job touches the widgets of
+that job only. A second of printing sets the status line of the first
+job and moves nothing else.</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/queue_column.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// One card for every job. The dot and the words are blue while the job prints and gray while it</span>
 <span class="c">// waits. A tap checks the card, and the checked card shows the details under its title.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> printing_dot = <span class="t">lv::group</span>({
-  .checked = <span class="t">lv::bind</span>(&amp;job::printing),
+<span class="k">constexpr</span> <span class="k">auto</span> printing_dot = <span class="t">crui::group</span>({
+  .checked = <span class="t">crui::bind</span>(&amp;job::printing),
   .size    = {<span class="n">8</span> * px, <span class="n">8</span> * px},
   .style = {
     .bg_color = tok.label.tertiary,
@@ -394,56 +394,56 @@ moves nothing else.</p>
   .style_checked = {.bg_color = tok.label.secondary},
 });
 
-<span class="k">constexpr</span> <span class="k">auto</span> status_line = <span class="t">lv::label</span>({
-  .checked       = <span class="t">lv::bind</span>(&amp;job::printing),
-  .text          = <span class="t">lv::bind</span>(&amp;job::status),
+<span class="k">constexpr</span> <span class="k">auto</span> status_line = <span class="t">crui::label</span>({
+  .checked       = <span class="t">crui::bind</span>(&amp;job::printing),
+  .text          = <span class="t">crui::bind</span>(&amp;job::status),
   .style         = {.text_color = tok.label.tertiary, .text_font = status_font},
   .style_checked = {.text_color = tok.label.secondary},
 });
 
-<span class="k">constexpr</span> <span class="k">auto</span> status_row = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> status_row = <span class="t">crui::group</span>(
   {
     .flex_align = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow  = <span class="s">&quot;row&quot;</span>,
-    .size       = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .size       = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .style      = {.pad_gap = tok.space.gap},
   },
   printing_dot, status_line
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> title_line = <span class="t">lv::label</span>({
-  .size  = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
-  .text  = <span class="t">lv::bind</span>(&amp;job::title),
+<span class="k">constexpr</span> <span class="k">auto</span> title_line = <span class="t">crui::label</span>({
+  .size  = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
+  .text  = <span class="t">crui::bind</span>(&amp;job::title),
   .style = {.text_color = tok.label.primary, .text_font = small_font},
 });
 
 <span class="c">// The details are folded away until the card is checked.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> details = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> details = <span class="t">crui::group</span>(
   {
     .flex_flow     = <span class="s">&quot;column&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .style         = {.max_height = tok.space.none},
-    .style_checked = {.max_height = <span class="t">lv::raw</span>(window_height * px), .pad_top = tok.space.gap},
+    .style_checked = {.max_height = <span class="t">crui::raw</span>(window_height * px), .pad_top = tok.space.gap},
   },
-  detail_line(<span class="s">&quot;Job Owner&quot;</span>, <span class="t">lv::bind</span>(&amp;job::owner)),
-  detail_line(<span class="s">&quot;Pages&quot;</span>, <span class="t">lv::bind</span>(&amp;job::pages, <span class="s">&quot;{}&quot;</span>)), detail_line(<span class="s">&quot;Size&quot;</span>, <span class="t">lv::bind</span>(&amp;job::size)),
-  detail_line(<span class="s">&quot;Submitted&quot;</span>, <span class="t">lv::bind</span>(&amp;job::submitted))
+  detail_line(<span class="s">&quot;Job Owner&quot;</span>, <span class="t">crui::bind</span>(&amp;job::owner)),
+  detail_line(<span class="s">&quot;Pages&quot;</span>, <span class="t">crui::bind</span>(&amp;job::pages, <span class="s">&quot;{}&quot;</span>)), detail_line(<span class="s">&quot;Size&quot;</span>, <span class="t">crui::bind</span>(&amp;job::size)),
+  detail_line(<span class="s">&quot;Submitted&quot;</span>, <span class="t">crui::bind</span>(&amp;job::submitted))
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> title_and_details = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> title_and_details = <span class="t">crui::group</span>(
   {
     .flex_flow     = <span class="s">&quot;column&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>},
+    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
   },
   title_line, details
 );
 
-<span class="k">constexpr</span> <span class="k">auto</span> card = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> card = <span class="t">crui::group</span>(
   {
     .checkable     = true,
     .flex_flow     = <span class="s">&quot;column&quot;</span>,
-    .size          = {card_width * px, <span class="t">lv::size_content</span>},
+    .size          = {card_width * px, <span class="t">crui::size_content</span>},
     .state_trickle = true,
     .style = {
       .bg_color     = tok.queue.card,
@@ -491,29 +491,29 @@ and the limits are two small functions.</p>
 <span class="k">constexpr</span> <span class="k">auto</span> spin_box(
   <span class="k">const</span> <span class="k">char</span>* name, <span class="k">const</span> Count&amp; count, <span class="k">void</span> (*fewer)(), <span class="k">void</span> (*more)(), <span class="k">const</span> <span class="k">auto</span>&amp; font
 ) {
-  <span class="k">return</span> <span class="t">lv::group</span>(
+  <span class="k">return</span> <span class="t">crui::group</span>(
     {
       .flex_align = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
       .flex_flow  = <span class="s">&quot;row&quot;</span>,
       .size       = {item_width * px, control_height * px},
     },
-    <span class="t">lv::group</span>(
+    <span class="t">crui::group</span>(
       {.size = {spin_name_width * px, control_height * px}},
-      <span class="t">lv::label</span>({
+      <span class="t">crui::label</span>({
         .align = <span class="s">&quot;left_mid&quot;</span>,
         .text  = name,
         .style = {.text_color = tok.label.primary, .text_font = font},
       })
     ),
     icon_button&lt;icons::minus&gt;(control_height, tok.spinbox.button, tok.spinbox.text, fewer),
-    <span class="t">lv::group</span>(
+    <span class="t">crui::group</span>(
       {
         .size  = {spin_value_width * px, control_height * px},
         .style = {.pad_left = tok.space.card},
       },
-      <span class="t">lv::label</span>({
+      <span class="t">crui::label</span>({
         .align = <span class="s">&quot;left_mid&quot;</span>,
-        .text  = <span class="t">lv::bind</span>(count, <span class="s">&quot;{}&quot;</span>),
+        .text  = <span class="t">crui::bind</span>(count, <span class="s">&quot;{}&quot;</span>),
         .style = {.text_color = tok.label.primary, .text_font = font},
       })
     ),
@@ -523,11 +523,11 @@ and the limits are two small functions.</p>
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/state.hpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="t">lv::counter</span> one_fewer(<span class="t">lv::counter</span> n) {
-  <span class="k">return</span> n.value &gt; <span class="n">1</span> ? <span class="t">lv::counter</span>{n.value - <span class="n">1</span>} : n;
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="t">crui::counter</span> one_fewer(<span class="t">crui::counter</span> n) {
+  <span class="k">return</span> n.value &gt; <span class="n">1</span> ? <span class="t">crui::counter</span>{n.value - <span class="n">1</span>} : n;
 }
-<span class="k">constexpr</span> <span class="t">lv::counter</span> one_more(<span class="t">lv::counter</span> n) {
-  <span class="k">return</span> n.value &lt; <span class="n">100</span> ? <span class="t">lv::counter</span>{n.value + <span class="n">1</span>} : n;
+<span class="k">constexpr</span> <span class="t">crui::counter</span> one_more(<span class="t">crui::counter</span> n) {
+  <span class="k">return</span> n.value &lt; <span class="n">100</span> ? <span class="t">crui::counter</span>{n.value + <span class="n">1</span>} : n;
 }
 </code></pre>
 </figure>
@@ -549,13 +549,13 @@ button follows <code>is-color</code>:</p>
 }
 </code></pre>
 </figure>
-<p>In the port the flag is a state, and a <code>lv::computed</code>
+<p>In the port the flag is a state, and a <code>crui::computed</code>
 makes the word from it. A label's
-<code>.text = lv::bind(color_label)</code> follows the computed.</p>
+<code>.text = crui::bind(color_label)</code> follows the computed.</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/job_options.hpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code>  static inline <span class="k">constinit</span> <span class="t">lv::state</span>&lt;<span class="t">lv::counter</span>&gt; count{<span class="t">lv::counter</span>{<span class="n">1</span>}};
-  static inline <span class="k">constinit</span> <span class="t">lv::state</span>&lt;<span class="k">bool</span>&gt; in_color{true};
-  static inline <span class="k">constinit</span> <span class="t">lv::computed</span> color_label{&amp;color_name, in_color};
+<pre tabindex="0"><code>  static inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::counter</span>&gt; count{<span class="t">crui::counter</span>{<span class="n">1</span>}};
+  static inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; in_color{true};
+  static inline <span class="k">constinit</span> <span class="t">crui::computed</span> color_label{&amp;color_name, in_color};
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/state.hpp</span><span>C++26</span></figcaption>
@@ -621,18 +621,18 @@ The page is the owner of the task, so the task ends when the page is
 deleted.</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/ink_page.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// The ink rises to its level, a moment after the page appears.</span>
-<span class="t">lv::task</span>&lt;&gt; fill(<span class="t">lv::obj</span> ink, <span class="k">int</span> level) {
-  <span class="k">co_await</span> <span class="t">lv::animate</span>(
+<span class="t">crui::task</span>&lt;&gt; fill(<span class="t">crui::obj</span> ink, <span class="k">int</span> level) {
+  <span class="k">co_await</span> <span class="t">crui::animate</span>(
     ink, {.height = {<span class="n">0</span> * px, tube_height * level / <span class="n">100</span> * px}}, tok.motion.ink_time, tok.motion.ink
   );
 }
 
-<span class="t">lv::task</span>&lt;&gt; rise(<span class="t">lv::obj</span> a, <span class="t">lv::obj</span> b, <span class="t">lv::obj</span> c, <span class="t">lv::obj</span> d) {
-  <span class="k">co_await</span> <span class="t">lv::sleep</span>(tok.motion.ink_delay);
-  <span class="t">lv::spawn</span>(fill(a, levels[<span class="n">0</span>]), a);
-  <span class="t">lv::spawn</span>(fill(b, levels[<span class="n">1</span>]), b);
-  <span class="t">lv::spawn</span>(fill(c, levels[<span class="n">2</span>]), c);
-  <span class="t">lv::spawn</span>(fill(d, levels[<span class="n">3</span>]), d);
+<span class="t">crui::task</span>&lt;&gt; rise(<span class="t">crui::obj</span> a, <span class="t">crui::obj</span> b, <span class="t">crui::obj</span> c, <span class="t">crui::obj</span> d) {
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(tok.motion.ink_delay);
+  <span class="t">crui::spawn</span>(fill(a, levels[<span class="n">0</span>]), a);
+  <span class="t">crui::spawn</span>(fill(b, levels[<span class="n">1</span>]), b);
+  <span class="t">crui::spawn</span>(fill(c, levels[<span class="n">2</span>]), c);
+  <span class="t">crui::spawn</span>(fill(d, levels[<span class="n">3</span>]), d);
 }
 </code></pre>
 </figure>
@@ -666,7 +666,7 @@ other themes are not ported yet.</td>
 <tr>
 <td>Every sub-page slides in. In the original source only the Print page
 animates its position.</td>
-<td>One <code>lv::shown</code> serves all four sub-pages.</td>
+<td>One <code>crui::shown</code> serves all four sub-pages.</td>
 </tr>
 <tr>
 <td>The ink tubes have no line at the surface of the ink.</td>
@@ -744,8 +744,8 @@ build machine memory for the largest page. Several jobs at once multiply
 the memory.</p>
 <h2 id="what-it-costs">What it costs</h2>
 <p>The first column is the port at commit <code>747c741</code>, before
-it used <code>lv::list</code> and <code>lv::each</code>. The second is
-the port at commit <code>d0df2dd</code>, as it was then. Both were
+it used <code>crui::list</code> and <code>crui::each</code>. The second
+is the port at commit <code>d0df2dd</code>, as it was then. Both were
 measured on 2026-11-17 on one machine in one sitting, with LVGL v9.6.0
 and GCC 16.2, with the same test and the same four jobs in the queue.
 Nothing else was compiling during the compile measurements.</p>
@@ -897,14 +897,15 @@ while the page is away</td>
 </tr>
 <tr>
 <td>The queue</td>
-<td>An <code>lv::list</code> of jobs, shown by
-<code>lv::each</code></td>
+<td>A <code>crui::list</code> of jobs, shown by
+<code>crui::each</code></td>
 <td>Mount a card for each job again on a change</td>
 <td>A change touches the widgets of its own job</td>
 </tr>
 <tr>
 <td>Fonts</td>
-<td>Made in the file that uses them, with <code>lv::typeface</code></td>
+<td>Made in the file that uses them, with
+<code>crui::typeface</code></td>
 <td>One file that makes every size</td>
 <td>A page pays compile time only for the sizes it shows, and a size is
 one font in memory</td>
@@ -914,13 +915,13 @@ one font in memory</td>
 <td>PNG files decoded by the compiler, tinted by a token</td>
 <td>SVG on the device, one picture for each color, an icon font (<a
 href="icons.html">Icons</a>), or an A8 mask that a style tints
-(<code>lv::mask_file</code>)</td>
+(<code>crui::mask_file</code>)</td>
 <td>The device needs no decoder, and one picture serves every color</td>
 </tr>
 <tr>
 <td>Photos</td>
-<td><code>lv::encoded_image</code>: the JPEG stays a file</td>
-<td><code>lv::image_file</code>: decoded by the compiler</td>
+<td><code>crui::encoded_image</code>: the JPEG stays a file</td>
+<td><code>crui::image_file</code>: decoded by the compiler</td>
 <td>A photo of 314 x 362 pixels is far above the compiler's limit of
 16384 pixels</td>
 </tr>

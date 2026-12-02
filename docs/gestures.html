@@ -128,46 +128,47 @@
 a widget is a hold. A swipe gives its direction as a value, to a handler
 or to a task that waits for it. A hold gives its progress in a
 state.</p>
-<p>Header: <code>&lt;lv/gesture.hpp&gt;</code>;
-<code>&lt;lv/pointer.hpp&gt;</code> for the limits.</p>
-<p>Both are in <code>#include &lt;lv/gesture.hpp&gt;</code>, and the
-pointer is in <code>#include &lt;lv/pointer.hpp&gt;</code> (see <a
+<p>Header: <code>&lt;crui/gesture.hpp&gt;</code>;
+<code>&lt;crui/pointer.hpp&gt;</code> for the limits.</p>
+<p>Both are in <code>#include &lt;crui/gesture.hpp&gt;</code>, and the
+pointer is in <code>#include &lt;crui/pointer.hpp&gt;</code> (see <a
 href="which-header.html">Which header</a> and <a
 href="input.html">Input</a>). Neither is part of
-<code>&lt;lv/lv.hpp&gt;</code>.</p>
+<code>&lt;crui/crui.hpp&gt;</code>.</p>
 <h2 id="the-smallest-example">The smallest example</h2>
 <p>A page that takes a swipe with a handler, and a task that waits for
 one:</p>
 <figure class="code"><figcaption><span>tests/gesture.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::column</span>(
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
     {.id = <span class="s">&quot;page&quot;</span>, .scroll_dir = <span class="s">&quot;none&quot;</span>, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}, .on_swiped = &amp;on_swipe},
-    <span class="t">lv::button</span>({.id = <span class="s">&quot;ring&quot;</span>, .size = {<span class="n">100</span> * px, <span class="n">40</span> * px}}),
-    <span class="t">lv::box</span>({.id = <span class="s">&quot;scroller&quot;</span>, .scroll_dir = <span class="s">&quot;ver&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">100</span> * px}},
-            <span class="t">lv::box</span>({.id = <span class="s">&quot;tall&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">400</span> * px}})),
-    <span class="t">lv::box</span>({.id = <span class="s">&quot;quiet&quot;</span>, .align = <span class="s">&quot;bottom_right&quot;</span>, .gesture_bubble = false, .size = {<span class="n">80</span> * px, <span class="n">20</span> * px}}));
+    <span class="t">crui::button</span>({.id = <span class="s">&quot;ring&quot;</span>, .size = {<span class="n">100</span> * px, <span class="n">40</span> * px}}),
+    <span class="t">crui::box</span>({.id = <span class="s">&quot;scroller&quot;</span>, .scroll_dir = <span class="s">&quot;ver&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">100</span> * px}},
+            <span class="t">crui::box</span>({.id = <span class="s">&quot;tall&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">400</span> * px}})),
+    <span class="t">crui::box</span>({.id = <span class="s">&quot;quiet&quot;</span>, .align = <span class="s">&quot;bottom_right&quot;</span>, .gesture_bubble = false, .size = {<span class="n">80</span> * px, <span class="n">20</span> * px}}));
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>tests/gesture.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">int</span> waited = <span class="n">0</span>;
-<span class="t">lv::swipe</span> waited_for = <span class="t">lv::swipe::left</span>;
-<span class="t">lv::task</span>&lt;&gt; wait_for_a_swipe(<span class="t">lv::obj</span> page) {
-  waited_for = <span class="k">co_await</span> <span class="t">lv::swiped</span>(page);
+<span class="t">crui::swipe</span> waited_for = <span class="t">crui::swipe::left</span>;
+<span class="t">crui::task</span>&lt;&gt; wait_for_a_swipe(<span class="t">crui::obj</span> page) {
+  waited_for = <span class="k">co_await</span> <span class="t">crui::swiped</span>(page);
   ++waited;
 }
-<span class="t">lv::task</span>&lt;&gt; wait_for_left_or_right(<span class="t">lv::obj</span> page) {
-  waited_for = <span class="k">co_await</span> <span class="t">lv::swiped</span>&lt;<span class="t">lv::swipe::left</span>, <span class="t">lv::swipe::right</span>&gt;(page);
+<span class="t">crui::task</span>&lt;&gt; wait_for_left_or_right(<span class="t">crui::obj</span> page) {
+  waited_for = <span class="k">co_await</span> <span class="t">crui::swiped</span>&lt;<span class="t">crui::swipe::left</span>, <span class="t">crui::swipe::right</span>&gt;(page);
   ++waited;
 }
 </code></pre>
 </figure>
 <p><code>.on_swiped = &amp;on_swipe</code> is called with the direction,
-<code>lv::swipe::left</code>, <code>right</code>, <code>up</code> or
+<code>crui::swipe::left</code>, <code>right</code>, <code>up</code> or
 <code>down</code>: the way the finger moved.
-<code>co_await lv::swiped(page)</code> gives the same value. The filter
-<code>lv::swiped&lt;lv::swipe::left, lv::swipe::right&gt;(page)</code>
+<code>co_await crui::swiped(page)</code> gives the same value. The
+filter
+<code>crui::swiped&lt;crui::swipe::left, crui::swipe::right&gt;(page)</code>
 ignores the other directions and goes on waiting. As an arm of
-<code>lv::first</code> it is
-<code>lv::swiped(page).then([](lv::swipe d) { ... })</code>.</p>
+<code>crui::first</code> it is
+<code>crui::swiped(page).then([](crui::swipe d) { ... })</code>.</p>
 <h2 id="how-it-works">How it works</h2>
 <ul>
 <li>LVGL sends a swipe while the finger is still down, when it has moved
@@ -189,20 +190,20 @@ wait for other directions leaves the press alone.</li>
 </ul>
 <h2 id="hold">Hold</h2>
 <figure class="code"><figcaption><span>tests/gesture.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="t">lv::state</span>&lt;<span class="t">lv::percent</span>&gt; progress{<span class="t">lv::percent</span>{<span class="n">0</span>}};
+<pre tabindex="0"><code><span class="t">crui::state</span>&lt;<span class="t">crui::percent</span>&gt; progress{<span class="t">crui::percent</span>{<span class="n">0</span>}};
 <span class="k">int</span> hold_result = -<span class="n">1</span>;  <span class="c">// -1: not done, 0: false, 1: true</span>
-<span class="t">lv::task</span>&lt;&gt; hold_the_ring(<span class="t">lv::obj</span> ring, <span class="t">lv::duration</span> time) {
-  hold_result = <span class="k">co_await</span> <span class="t">lv::hold</span>(ring, time, progress) ? <span class="n">1</span> : <span class="n">0</span>;
+<span class="t">crui::task</span>&lt;&gt; hold_the_ring(<span class="t">crui::obj</span> ring, <span class="t">crui::duration</span> time) {
+  hold_result = <span class="k">co_await</span> <span class="t">crui::hold</span>(ring, time, progress) ? <span class="n">1</span> : <span class="n">0</span>;
 }
 </code></pre>
 </figure>
-<p><code>co_await lv::hold(ring, 1 * sec, progress)</code> gives
+<p><code>co_await crui::hold(ring, 1 * sec, progress)</code> gives
 <code>true</code> when the finger stayed on the widget for the whole
 time, and <code>false</code> when it was lifted before, or the drag
 became a scroll. While it stays, <code>progress</code> goes from 0 to
 100; when it leaves, it goes back to 0. A bar or an arc follows the
-state through <code>lv::computed</code>. If the finger is down when the
-wait begins, the time runs from then. The state must outlive the
+state through <code>crui::computed</code>. If the finger is down when
+the wait begins, the time runs from then. The state must outlive the
 wait.</p>
 <h2 id="the-limits">The limits</h2>
 <p>The thresholds belong to the pointer. The defaults are LVGL's:</p>
@@ -240,9 +241,9 @@ its own time</td>
 </tbody>
 </table></div>
 <p>A design keeps them as a token group <code>gesture</code>, and the
-pointer takes it: <code>lv::pointer mouse{display, tok.gesture}</code>.
-Without a group,
-<code>lv::gesture_limits{.swipe_distance = 30 * px}</code> is one with
+pointer takes it:
+<code>crui::pointer mouse{display, tok.gesture}</code>. Without a group,
+<code>crui::gesture_limits{.swipe_distance = 30 * px}</code> is one with
 the other members at their defaults. Signal's design has the group with
 these values.</p>
 <h2 id="what-you-can-do">What you can do</h2>
@@ -260,7 +261,7 @@ swipe. A page that is no scroll container needs
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>The progress of a hold is a state of percents:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
-<pre tabindex="0"><code>error: use of deleted function &#x27;void lv::hold(const V&amp;, lv::duration, lv::state&lt;T&gt;&amp;) [with V = lv::view&lt;lv::detail::fixed&lt;4&gt;{&quot;obj&quot;}&gt;; T = int]&#x27;: lv: the progress of lv::hold is an lv::state&lt;lv::percent&gt;: lv::state&lt;lv::percent&gt; progress{lv::percent{0}}. It goes from 0 to 100 while the finger stays.
+<pre tabindex="0"><code>error: use of deleted function &#x27;void crui::hold(const V&amp;, crui::duration, crui::state&lt;T&gt;&amp;) [with V = crui::view&lt;crui::detail::fixed&lt;4&gt;{&quot;obj&quot;}&gt;; T = int]&#x27;: crui: the progress of crui::hold is a crui::state&lt;crui::percent&gt;: crui::state&lt;crui::percent&gt; progress{crui::percent{0}}. It goes from 0 to 100 while the finger stays.
 </code></pre>
 </figure>
 <h2 id="what-it-costs">What it costs</h2>

@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Repetition: CppReflectUI</title>
-<meta name="description" content="lv::for_each writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the lv::for_each. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.">
+<meta name="description" content="crui::for_each writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the crui::for_each. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/repetition.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="Repetition: CppReflectUI">
-<meta property="og:description" content="lv::for_each writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the lv::for_each. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.">
+<meta property="og:description" content="crui::for_each writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the crui::for_each. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/repetition.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Repetition: CppReflectUI", "description": "lv::for_each writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the lv::for_each. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.", "url": "https://cppreflectui.github.io/docs/repetition.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Repetition: CppReflectUI", "description": "crui::for_each writes the repeated widgets of a tree. The compiler calls a part once for each element and puts what it returns among the children of the widget that holds the crui::for_each. The tree is the one that would have been written by hand: no list at run time, no memory from CppReflectUI.", "url": "https://cppreflectui.github.io/docs/repetition.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="repetition.md">
@@ -124,26 +124,26 @@
   </nav>
   <main id="main" class="doc-body">
 <h1 id="repetition">Repetition</h1>
-<p><code>lv::for_each</code> writes the repeated widgets of a tree. The
-compiler calls a part once for each element and puts what it returns
+<p><code>crui::for_each</code> writes the repeated widgets of a tree.
+The compiler calls a part once for each element and puts what it returns
 among the children of the widget that holds the
-<code>lv::for_each</code>. The tree is the one that would have been
+<code>crui::for_each</code>. The tree is the one that would have been
 written by hand: no list at run time, no memory from CppReflectUI.</p>
-<p>Header: <code>&lt;lv/repeat.hpp&gt;</code>;
-<code>&lt;lv/list.hpp&gt;</code> for the rows of a list.</p>
-<p><code>lv::for_each</code> and <code>lv::for_each_field</code> are in
-their own header: <code>#include &lt;lv/repeat.hpp&gt;</code> (see <a
-href="which-header.html">Which header</a>).</p>
+<p>Header: <code>&lt;crui/repeat.hpp&gt;</code>;
+<code>&lt;crui/list.hpp&gt;</code> for the rows of a list.</p>
+<p><code>crui::for_each</code> and <code>crui::for_each_field</code> are
+in their own header: <code>#include &lt;crui/repeat.hpp&gt;</code> (see
+<a href="which-header.html">Which header</a>).</p>
 <p>Use it for a set that is fixed when the program is written: the tiles
 of a home screen, the lines of a detail view, the tubes of a gauge. For
 rows that change while the program runs, use <a
 href="lists.html">lists</a>.</p>
 <h2 id="one-tile-for-each-enumerator">One tile for each enumerator</h2>
 <p>The part is a generic lambda that takes the enumerator as a template
-argument. <code>lv::but</code> leaves enumerators out.</p>
+argument. <code>crui::but</code> leaves enumerators out.</p>
 <figure class="code"><figcaption><span>examples/repeat/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code>enum class page { none, print, scan, copy, usb };
-<span class="k">constinit</span> <span class="t">lv::state</span>&lt;page&gt; shown{page::none};
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;page&gt; shown{page::none};
 
 <span class="c">// The label of a tile is a member of `labels` with the name of the enumerator.</span>
 <span class="k">struct</span> labels {
@@ -154,26 +154,27 @@ argument. <code>lv::but</code> leaves enumerators out.</p>
 };
 
 <span class="k">constexpr</span> <span class="k">auto</span> tile = []&lt;page Page&gt; {
-  <span class="k">return</span> <span class="t">lv::button</span>(
+  <span class="k">return</span> <span class="t">crui::button</span>(
     {.size = {<span class="n">80</span> * px, <span class="n">60</span> * px}, .on_clicked = [] { shown = Page; }},
-    <span class="t">lv::label</span>({.text = <span class="t">lv::like</span>&lt;Page, labels&gt;})
+    <span class="t">crui::label</span>({.text = <span class="t">crui::like</span>&lt;Page, labels&gt;})
   );
 };
 
-<span class="k">constexpr</span> <span class="k">auto</span> home =
-  <span class="t">lv::row</span>({.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}}, <span class="t">lv::for_each</span>&lt;page, <span class="t">lv::but</span>&lt;page::none&gt;&gt;(tile));
+<span class="k">constexpr</span> <span class="k">auto</span> home = <span class="t">crui::row</span>(
+  {.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}}, <span class="t">crui::for_each</span>&lt;page, <span class="t">crui::but</span>&lt;page::none&gt;&gt;(tile)
+);
 </code></pre>
 </figure>
 <p>Each tile has its own handler: <code>shown = Page</code> is a
 different function for each enumerator, so nothing looks the enumerator
-up at run time. <code>lv::for_each</code> can stand among other
+up at run time. <code>crui::for_each</code> can stand among other
 children:
-<code>lv::column(header, lv::for_each&lt;page&gt;(tile), footer)</code>.</p>
+<code>crui::column(header, crui::for_each&lt;page&gt;(tile), footer)</code>.</p>
 <p>Two helpers derive something from the name of the enumerator:</p>
 <ul>
-<li><code>lv::name_of&lt;Page&gt;</code> is the name as a constant text:
-<code>"print"</code>.</li>
-<li><code>lv::like&lt;Page, labels&gt;</code> is the member of the
+<li><code>crui::name_of&lt;Page&gt;</code> is the name as a constant
+text: <code>"print"</code>.</li>
+<li><code>crui::like&lt;Page, labels&gt;</code> is the member of the
 struct or enum <code>labels</code> that has the same name. A name that
 <code>labels</code> lacks is a compile error that names it.</li>
 </ul>
@@ -189,35 +190,35 @@ caption is an annotation whose text is a key of the strings.</p>
 <span class="k">struct</span> job {
   job_id id;
   <span class="k">const</span> <span class="k">char</span>* title;
-  [[= <span class="t">lv::caption</span>{<span class="s">&quot;Owner&quot;</span>}]] <span class="k">const</span> <span class="k">char</span>* owner;
-  [[= <span class="t">lv::caption</span>{<span class="s">&quot;Pages&quot;</span>}]] <span class="t">lv::counter</span> pages;
-  [[= <span class="t">lv::caption</span>{<span class="s">&quot;Size&quot;</span>}]] <span class="k">const</span> <span class="k">char</span>* size;
+  [[= <span class="t">crui::caption</span>{<span class="s">&quot;Owner&quot;</span>}]] <span class="k">const</span> <span class="k">char</span>* owner;
+  [[= <span class="t">crui::caption</span>{<span class="s">&quot;Pages&quot;</span>}]] <span class="t">crui::counter</span> pages;
+  [[= <span class="t">crui::caption</span>{<span class="s">&quot;Size&quot;</span>}]] <span class="k">const</span> <span class="k">char</span>* size;
 };
 
-<span class="k">constexpr</span> <span class="k">auto</span> line = []&lt;<span class="t">lv::field</span> F&gt; {
-  <span class="k">return</span> <span class="t">lv::row</span>(<span class="t">lv::label</span>({.text = F.caption}), <span class="t">lv::label</span>({.text = F.text()}));
+<span class="k">constexpr</span> <span class="k">auto</span> line = []&lt;<span class="t">crui::field</span> F&gt; {
+  <span class="k">return</span> <span class="t">crui::row</span>(<span class="t">crui::label</span>({.text = F.caption}), <span class="t">crui::label</span>({.text = F.text()}));
 };
 
-<span class="k">constinit</span> <span class="t">lv::list</span>&lt;job, <span class="n">4</span>&gt; queue;
-<span class="k">constexpr</span> <span class="k">auto</span> details = <span class="t">lv::column</span>(
-  {.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}},
-  <span class="t">lv::each</span>(queue, &amp;job::id, <span class="t">lv::column</span>(<span class="t">lv::for_each_field</span>&lt;job&gt;(line)))
+<span class="k">constinit</span> <span class="t">crui::list</span>&lt;job, <span class="n">4</span>&gt; queue;
+<span class="k">constexpr</span> <span class="k">auto</span> details = <span class="t">crui::column</span>(
+  {.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}},
+  <span class="t">crui::each</span>(queue, &amp;job::id, <span class="t">crui::column</span>(<span class="t">crui::for_each_field</span>&lt;job&gt;(line)))
 );
 </code></pre>
 </figure>
-<p>An <code>lv::field</code> holds <code>F.caption</code> (the key),
+<p>A <code>crui::field</code> holds <code>F.caption</code> (the key),
 <code>F.name</code> (the member's name) and <code>F.member</code> (the
-pointer to the member, for <code>lv::bind(F.member)</code>).
+pointer to the member, for <code>crui::bind(F.member)</code>).
 <code>F.text()</code> is the binding that shows the member as a text:
-<code>lv::bind(F.member)</code> for a text, a number through
+<code>crui::bind(F.member)</code> for a text, a number through
 <code>"{}"</code> for anything else.</p>
 <p>A member without a caption is not repeated, here <code>id</code> and
 <code>title</code>. A type with no captioned member is a compile error,
 so a forgotten annotation does not give an empty list. A caption is a
 string literal, because an annotation holds a structural type, which
 <code>std::string_view</code> is not.</p>
-<p><code>lv::for_each_field</code> works inside the row template of
-<code>lv::each</code>, as above, and outside it.</p>
+<p><code>crui::for_each_field</code> works inside the row template of
+<code>crui::each</code>, as above, and outside it.</p>
 <h2 id="one-element-for-each-record">One element for each record</h2>
 <p>A constant array of records works the same way. A record that is a
 structural type is a template argument. Any other record, such as one
@@ -229,13 +230,13 @@ with a text literal, is taken by reference.</p>
 <span class="k">constexpr</span> tube levels[] = {{<span class="n">90</span>}, {<span class="n">50</span>}, {<span class="n">80</span>}, {<span class="n">10</span>}};
 
 <span class="k">constexpr</span> <span class="k">auto</span> gauges =
-  <span class="t">lv::row</span>({.size = {<span class="n">100</span> * pct, <span class="t">lv::size_content</span>}}, <span class="t">lv::for_each</span>&lt;levels&gt;([]&lt;tube T&gt; {
-            <span class="k">return</span> <span class="t">lv::bar</span>({
-              .range = {<span class="n">0</span>, <span class="n">100</span>},
-              .size  = {<span class="n">20</span> * px, <span class="n">80</span> * px},
-              .value = {T.percent, false},
-            });
-          }));
+  <span class="t">crui::row</span>({.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}}, <span class="t">crui::for_each</span>&lt;levels&gt;([]&lt;tube T&gt; {
+              <span class="k">return</span> <span class="t">crui::bar</span>({
+                .range = {<span class="n">0</span>, <span class="n">100</span>},
+                .size  = {<span class="n">20</span> * px, <span class="n">80</span> * px},
+                .value = {T.percent, false},
+              });
+            }));
 </code></pre>
 </figure>
 <p>For a record that holds a text, write
@@ -249,14 +250,14 @@ repeated would be used twice.</li>
 <li>A part that does not accept the element, such as
 <code>[]&lt;other_enum E&gt;</code> for a <code>page</code>, is a
 compile error that says how to write it.</li>
-<li><code>lv::but</code> names enumerators of the enum. Naming another
+<li><code>crui::but</code> names enumerators of the enum. Naming another
 is a compile error, and so is leaving no enumerator.</li>
 <li>A part is a captureless generic lambda, the concept
-<code>lv::repeat_part</code> of <a href="concepts.html">Concepts for
+<code>crui::repeat_part</code> of <a href="concepts.html">Concepts for
 parts</a>. A capture is refused at the call. What a part needs it names
 as a template argument or reads from a constant.</li>
-<li>The widget a part returns satisfies <code>lv::tree_node</code>, and
-a part that returns anything else is refused.</li>
+<li>The widget a part returns satisfies <code>crui::tree_node</code>,
+and a part that returns anything else is refused.</li>
 <li>Compile time grows with the number of repeated widgets as it does
 for widgets written by hand. <code>tests/large_tree.cpp</code> shows
 that a tree that does not repeat is no dearer.</li>

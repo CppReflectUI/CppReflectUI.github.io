@@ -135,17 +135,17 @@ screen. This is the click counter of the button examples.</p>
 <span class="c">// The C example writes the label&#x27;s text in its event handler. One difference: built</span>
 <span class="c">// a second time, the C example starts at &quot;Clicks: 0&quot; again while its count goes on;</span>
 <span class="c">// here the label always shows the count.</span>
-<span class="k">constinit</span> <span class="t">lv::state</span> clicks{<span class="t">lv::counter</span>{}};
+<span class="k">constinit</span> <span class="t">crui::state</span> clicks{<span class="t">crui::counter</span>{}};
 
 <span class="k">void</span> count_click() { ++clicks; }
 
-<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">lv::group</span>(
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
   {
     .flex_flow = <span class="s">&quot;column&quot;</span>,
     .style     = {.flex_cross_place = <span class="s">&quot;center&quot;</span>, .pad_row = tok.gap.md},
   },
-  <span class="t">lv::button</span>({.on_clicked = &amp;count_click}, <span class="t">lv::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Click me&quot;</span>})),
-  <span class="t">lv::label</span>({.text = <span class="t">lv::bind</span>(clicks, <span class="s">&quot;Clicks: {}&quot;</span>)})
+  <span class="t">crui::button</span>({.on_clicked = &amp;count_click}, <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Click me&quot;</span>})),
+  <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(clicks, <span class="s">&quot;Clicks: {}&quot;</span>)})
 );
 </code></pre>
 </figure>
@@ -226,7 +226,7 @@ says what each example that waits needs.</p>
 <li>Styles use design tokens, and each example group has its own
 <code>tokens.json</code>.</li>
 <li>States are strongly typed: a measure has a unit, and a count is
-<code>lv::counter</code>.</li>
+<code>crui::counter</code>.</li>
 <li>An example calls no C function of LVGL, and
 <code>tools/check_examples.py</code> fails when it does.</li>
 <li>A port names, in the comment at its top, each call of the C example
