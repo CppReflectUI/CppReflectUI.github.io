@@ -1703,7 +1703,7 @@ The [tutorial](tutorial.md) builds the touch panel of a coffee machine, 480 x 32
 | Day and Dark on the service page | `display.follow(mode, {day, dark})` | #265 |
 | Swipes between the steps, a hold to cancel | `crui::swiped`, `crui::hold`, the pointer's limits as tokens | #266 |
 | Pages that slide the way they go | back transitions of `crui::shown` | #269 |
-| A page that follows the finger | not built: on the [roadmap](https://cppreflectui.github.io/status.html#roadmap) for 0.3 | |
+| A page that follows the finger | not built: on the [roadmap](https://cppreflectui.github.io/status.html#roadmap) for 1.0 | |
 
 A ninth came up while the screens were built: looks whose colours follow the mode, `.look = crui::mode_look<"tile">` (#276).
 
@@ -8171,25 +8171,35 @@ A good start is an issue labelled [good first issue](https://github.com/CppRefle
 
 <!-- roadmap:start (written by tools/roadmap.py from docs/roadmap.json: do not edit) -->
 
-**0.3.** The next release: the children that a widget makes itself, a page that follows the finger, and two more ports.
+**0.3.** The next release: a rotary encoder, a size gate for the microcontroller build, and the first screens of a watch on a round display.
 
-- [Children that a widget makes itself](https://cppreflectui.github.io/status.html#gap-add-calls) (M): Tabs, menu pages, chart series and list items as nodes of a tree: crui::tab, crui::menu_page, crui::series, crui::list_item. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=child-nodes&title=Fund+or+build%3A+Children+that+a+widget+makes+itself).
-- [A page that follows the finger](https://cppreflectui.github.io/status.html#gap-input-vectors) (M): A sideways drag moves the page and its neighbour with the finger; on release the page settles with the transitions it already has. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=finger-page&title=Fund+or+build%3A+A+page+that+follows+the+finger).
-- [Media player port](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-media-player.md) (M): Qt Quick's Media Player demo, audio only: player, playlist, metadata, tracks and settings. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=port-media-player&title=Fund+or+build%3A+Media+player+port).
-- [Thermostat port](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-thermostat.md) (M): Qt Quick's Thermostat demo at 800 x 480: rooms, a dial, a schedule, statistics and settings. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=port-thermostat&title=Fund+or+build%3A+Thermostat+port).
+- [A rotary encoder and a focus order](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md) (M): crui::encoder: a knob or a bezel as an object of the program, fed turn by turn, with the focus order of its display. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=encoder&title=Fund+or+build%3A+A+rotary+encoder+and+a+focus+order).
+- [A size budget for the microcontroller build](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/size-vs-c.md) (S): The flash, the RAM and the heap of the Cortex-M4 slice, and its distance to the same screen in C, judged every night: a rise fails the run. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=size-gate&title=Fund+or+build%3A+A+size+budget+for+the+microcontroller+build).
+- A watch: the first three screens (M): A watch face with complications, quick settings and a volume ring turned by the bezel, on a round screen, from a mock-up in Signal. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=watch-first-cut&title=Fund+or+build%3A+A+watch%3A+the+first+three+screens).
 - [Clean a Penpot export](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/design-tools.md) (S): tools/dtcg_fix.py also removes the null group $type members and the root $themes and $metadata that Penpot writes, so an export is a valid Design Tokens Format file again. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=dtcg-fix-penpot&title=Fund+or+build%3A+Clean+a+Penpot+export).
+
+**1.0.** What a product team needs before it ships on a microcontroller. Every item here is done before 1.0, and the stability promise starts with it.
+
+- [A real board](https://cppreflectui.github.io/status.html#gap-real-board) (M): The watch on a microcontroller board with a round display: a display driver whose transfer ends later, a hardware tick and a touch controller. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=real-board&title=Fund+or+build%3A+A+real+board).
+- A watch: every screen (L): The launcher that zooms, the gallery of faces, the agenda, navigation, cards, the media player and a game. Each gap a screen meets is closed in the library first. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=watch&title=Fund+or+build%3A+A+watch%3A+every+screen).
+- [A keypad and hardware buttons](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md) (S): crui::keypad over the queue and the focus order of the encoder, and input fed from an interrupt. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=keypad&title=Fund+or+build%3A+A+keypad+and+hardware+buttons).
+- [A fixed memory region for a screen](https://cppreflectui.github.io/status.html#gap-memory-region) (M): A screen that takes its memory from a region the program names, with its size known when it compiles. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=memory-region&title=Fund+or+build%3A+A+fixed+memory+region+for+a+screen).
+- [Components](https://cppreflectui.github.io/status.html#gap-components) (L): Reusable parts with their own state, parameters and slots, used several times in a tree. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=components&title=Fund+or+build%3A+Components).
+- [Children that a widget makes itself](https://cppreflectui.github.io/status.html#gap-add-calls) (M): Tabs, menu pages, chart series and list items as nodes of a tree: crui::tab, crui::menu_page, crui::series, crui::list_item. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=child-nodes&title=Fund+or+build%3A+Children+that+a+widget+makes+itself).
+- [Long lists](https://cppreflectui.github.io/status.html#gap-lists) (M): A list that keeps only the rows that fit and refills them as they scroll in, and views that sort or filter a list without copying a row. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=long-lists&title=Fund+or+build%3A+Long+lists).
+- [Translations](https://cppreflectui.github.io/status.html#gap-translations) (M): Text per language, plural forms and a switch of language at run time. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=translations&title=Fund+or+build%3A+Translations).
+- [Position and size that follow a state](https://cppreflectui.github.io/status.html#gap-bind-layout) (S): x, y, width and height bound to a state, and a text that formats several values. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=bind-layout&title=Fund+or+build%3A+Position+and+size+that+follow+a+state).
+- [A page that follows the finger](https://cppreflectui.github.io/status.html#gap-input-vectors) (M): A sideways drag moves the page and its neighbour with the finger; on release the page settles with the transitions it already has. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=finger-page&title=Fund+or+build%3A+A+page+that+follows+the+finger).
+- [An installed package](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/install-and-export.md) (S): find_package(cppreflectui) beside FetchContent, and a released tag to fetch instead of main. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=install&title=Fund+or+build%3A+An+installed+package).
+- [The stability promise](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/stability.md) (S): From 1.0 a public name is removed only after a release that marks it deprecated. Until then names can change, and the changelog lists each one. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=stability&title=Fund+or+build%3A+The+stability+promise).
 
 **Later.** Not scheduled. The order follows what users and funders need, and may change.
 
-- [Components](https://cppreflectui.github.io/status.html#gap-components) (L): Reusable parts with their own state, parameters and slots, used several times in a tree. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=components&title=Fund+or+build%3A+Components).
-- [Long lists](https://cppreflectui.github.io/status.html#gap-lists) (M): A list that keeps only the rows that fit and refills them as they scroll in, and views that sort or filter a list without copying a row. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=long-lists&title=Fund+or+build%3A+Long+lists).
-- [Translations](https://cppreflectui.github.io/status.html#gap-translations) (M): Text per language, plural forms and a switch of language at run time. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=translations&title=Fund+or+build%3A+Translations).
+- [Media player port](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-media-player.md) (M): Qt Quick's Media Player demo, audio only: player, playlist, metadata, tracks and settings. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=port-media-player&title=Fund+or+build%3A+Media+player+port).
+- [Thermostat port](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-thermostat.md) (M): Qt Quick's Thermostat demo at 800 x 480: rooms, a dial, a schedule, statistics and settings. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=port-thermostat&title=Fund+or+build%3A+Thermostat+port).
 - [A style that follows any state](https://cppreflectui.github.io/status.html#gap-runtime-theming) (M): A style property bound to any state. Today a theme and a look follow the mode of a display. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=style-follows-state&title=Fund+or+build%3A+A+style+that+follows+any+state).
 - [More gradients](https://cppreflectui.github.io/status.html#gap-gradients) (S): Diagonal gradients and gradients with several stops. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=gradients&title=Fund+or+build%3A+More+gradients).
-- [Position and size that follow a state](https://cppreflectui.github.io/status.html#gap-bind-layout) (S): x, y, width and height bound to a state, and a text that formats several values. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=bind-layout&title=Fund+or+build%3A+Position+and+size+that+follow+a+state).
 - [LVGL's symbols with a drawn font](https://cppreflectui.github.io/status.html#gap-font-symbols) (S): A drop-down list's arrow and LVGL's other symbols beside a font that the compiler draws. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=font-symbols&title=Fund+or+build%3A+LVGL%27s+symbols+with+a+drawn+font).
-- [A real board and a size budget](https://cppreflectui.github.io/status.html#gap-real-board) (M): The slice on a microcontroller board with a display, and flash and RAM numbers that a test keeps from growing. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=real-board&title=Fund+or+build%3A+A+real+board+and+a+size+budget).
-- [A fixed memory region for a screen](https://cppreflectui.github.io/status.html#gap-memory-region) (M): A screen that takes its memory from a region the program names, with its size known when it compiles. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=memory-region&title=Fund+or+build%3A+A+fixed+memory+region+for+a+screen).
 - [Several windows, and a close request a task awaits](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md) (M): One wait over every source of the application's loop, so that each window waits on its own events, and a close request that a task can co_await. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=windows&title=Fund+or+build%3A+Several+windows%2C+and+a+close+request+a+task+awaits).
 - The library as a C++ module (M): import crui; next to the headers. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=module&title=Fund+or+build%3A+The+library+as+a+C%2B%2B+module).
 - [More of LVGL's examples](https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/README.md) (M): LVGL's remaining widget, layout, style, event, animation and scroll examples, each compared pixel for pixel with the C original, then the larger demos. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=lvgl-examples&title=Fund+or+build%3A+More+of+LVGL%27s+examples).
@@ -8207,3 +8217,40 @@ A good start is an issue labelled [good first issue](https://github.com/CppRefle
 <!-- roadmap:end -->
 
 The [status page](https://cppreflectui.github.io/status.html) shows what works today, with the header and the test behind each feature.
+
+<!-- https://cppreflectui.github.io/docs/stability.md -->
+
+# Stability and versions
+
+What may change between two releases of CppReflectUI, and what the project promises from 1.0.
+
+## Today: a preview
+
+CppReflectUI is at 0.2.0, a public preview. A name, a signature or a file form can change in any release.
+
+- Every change of a public name is in the [changelog](https://github.com/CppReflectUI/CppReflectUI/blob/main/CHANGELOG.md), with the new name beside the old one.
+- A release that breaks a program raises the second number: 0.2.0 followed 0.1.0 because names changed.
+- No old name is kept as an alias before 1.0.
+- A program that needs a fixed state fetches a release tag, such as `v0.2.0`, and not `main`.
+
+## What 1.0 needs
+
+The [roadmap](https://cppreflectui.github.io/status.html#roadmap-1-0) lists every item of the milestone 1.0. In short: an application of product grade on a real board, a size budget, input without a touch screen, memory that a program can bound, components, lists that keep only the rows that fit, translations, and a package that a build can pin.
+
+1.0 is released when each of them is done. It has no date.
+
+## From 1.0: the promise
+
+- A public name is removed only after one minor release in which it is marked `[[deprecated]]`, with a message that names its replacement.
+- A patch release (1.0.1) changes no public name and no file form.
+- A minor release (1.1.0) adds names and may deprecate some. A program that compiled without a deprecation warning keeps compiling.
+- A major release (2.0.0) may remove what was deprecated.
+- A public name is one that [Which header](which-header.md) lists, written from [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json). Everything in `crui::detail` is private and can change in any release.
+
+## What the promise does not cover
+
+- **The compiler.** CppReflectUI needs GCC 16.2 or newer. A newer GCC can refuse code that an older one took.
+- **LVGL.** CppReflectUI follows LVGL's releases. The v10 line is a pinned commit until LVGL releases it.
+- **The text of a compile error.** A message can get clearer in any release.
+- **Size and compile time.** They are measured every night and guarded against a rise, and they are no part of the interface.
+- **Parts marked experimental** on the [status page](https://cppreflectui.github.io/status.html), such as the browser target.

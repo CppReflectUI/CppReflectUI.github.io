@@ -120,6 +120,7 @@
 <p class="group">Contributing and funding</p>
 <ul>
 <li><a href="../docs/contributing.html" aria-current="page">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
 </ul>
   </nav>
   <main id="main" class="doc-body">
@@ -232,34 +233,28 @@ contribution too: <a
 href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=bug.yml">report
 a bug</a>.</p>
 <h2 id="the-roadmap">The roadmap</h2>
-<p><strong>0.3.</strong> The next release: the children that a widget
-makes itself, a page that follows the finger, and two more ports.</p>
+<p><strong>0.3.</strong> The next release: a rotary encoder, a size gate
+for the microcontroller build, and the first screens of a watch on a
+round display.</p>
 <ul>
 <li><a
-href="https://cppreflectui.github.io/status.html#gap-add-calls">Children
-that a widget makes itself</a> (M): Tabs, menu pages, chart series and
-list items as nodes of a tree: crui::tab, crui::menu_page, crui::series,
-crui::list_item. <a
-href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=child-nodes&amp;title=Fund+or+build%3A+Children+that+a+widget+makes+itself">Fund
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md">A
+rotary encoder and a focus order</a> (M): crui::encoder: a knob or a
+bezel as an object of the program, fed turn by turn, with the focus
+order of its display. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=encoder&amp;title=Fund+or+build%3A+A+rotary+encoder+and+a+focus+order">Fund
 or build this</a>.</li>
 <li><a
-href="https://cppreflectui.github.io/status.html#gap-input-vectors">A
-page that follows the finger</a> (M): A sideways drag moves the page and
-its neighbour with the finger; on release the page settles with the
-transitions it already has. <a
-href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=finger-page&amp;title=Fund+or+build%3A+A+page+that+follows+the+finger">Fund
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/size-vs-c.md">A
+size budget for the microcontroller build</a> (S): The flash, the RAM
+and the heap of the Cortex-M4 slice, and its distance to the same screen
+in C, judged every night: a rise fails the run. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=size-gate&amp;title=Fund+or+build%3A+A+size+budget+for+the+microcontroller+build">Fund
 or build this</a>.</li>
-<li><a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-media-player.md">Media
-player port</a> (M): Qt Quick's Media Player demo, audio only: player,
-playlist, metadata, tracks and settings. <a
-href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=port-media-player&amp;title=Fund+or+build%3A+Media+player+port">Fund
-or build this</a>.</li>
-<li><a
-href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-thermostat.md">Thermostat
-port</a> (M): Qt Quick's Thermostat demo at 800 x 480: rooms, a dial, a
-schedule, statistics and settings. <a
-href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=port-thermostat&amp;title=Fund+or+build%3A+Thermostat+port">Fund
+<li>A watch: the first three screens (M): A watch face with
+complications, quick settings and a volume ring turned by the bezel, on
+a round screen, from a mock-up in Signal. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=watch-first-cut&amp;title=Fund+or+build%3A+A+watch%3A+the+first+three+screens">Fund
 or build this</a>.</li>
 <li><a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/design-tools.md">Clean
@@ -269,14 +264,47 @@ an export is a valid Design Tokens Format file again. <a
 href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=dtcg-fix-penpot&amp;title=Fund+or+build%3A+Clean+a+Penpot+export">Fund
 or build this</a>.</li>
 </ul>
-<p><strong>Later.</strong> Not scheduled. The order follows what users
-and funders need, and may change.</p>
+<p><strong>1.0.</strong> What a product team needs before it ships on a
+microcontroller. Every item here is done before 1.0, and the stability
+promise starts with it.</p>
 <ul>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-real-board">A real
+board</a> (M): The watch on a microcontroller board with a round
+display: a display driver whose transfer ends later, a hardware tick and
+a touch controller. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=real-board&amp;title=Fund+or+build%3A+A+real+board">Fund
+or build this</a>.</li>
+<li>A watch: every screen (L): The launcher that zooms, the gallery of
+faces, the agenda, navigation, cards, the media player and a game. Each
+gap a screen meets is closed in the library first. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=watch&amp;title=Fund+or+build%3A+A+watch%3A+every+screen">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md">A
+keypad and hardware buttons</a> (S): crui::keypad over the queue and the
+focus order of the encoder, and input fed from an interrupt. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=keypad&amp;title=Fund+or+build%3A+A+keypad+and+hardware+buttons">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-memory-region">A
+fixed memory region for a screen</a> (M): A screen that takes its memory
+from a region the program names, with its size known when it compiles.
+<a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=memory-region&amp;title=Fund+or+build%3A+A+fixed+memory+region+for+a+screen">Fund
+or build this</a>.</li>
 <li><a
 href="https://cppreflectui.github.io/status.html#gap-components">Components</a>
 (L): Reusable parts with their own state, parameters and slots, used
 several times in a tree. <a
 href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=components&amp;title=Fund+or+build%3A+Components">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-add-calls">Children
+that a widget makes itself</a> (M): Tabs, menu pages, chart series and
+list items as nodes of a tree: crui::tab, crui::menu_page, crui::series,
+crui::list_item. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=child-nodes&amp;title=Fund+or+build%3A+Children+that+a+widget+makes+itself">Fund
 or build this</a>.</li>
 <li><a href="https://cppreflectui.github.io/status.html#gap-lists">Long
 lists</a> (M): A list that keeps only the rows that fit and refills them
@@ -291,6 +319,48 @@ time. <a
 href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=translations&amp;title=Fund+or+build%3A+Translations">Fund
 or build this</a>.</li>
 <li><a
+href="https://cppreflectui.github.io/status.html#gap-bind-layout">Position
+and size that follow a state</a> (S): x, y, width and height bound to a
+state, and a text that formats several values. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=bind-layout&amp;title=Fund+or+build%3A+Position+and+size+that+follow+a+state">Fund
+or build this</a>.</li>
+<li><a
+href="https://cppreflectui.github.io/status.html#gap-input-vectors">A
+page that follows the finger</a> (M): A sideways drag moves the page and
+its neighbour with the finger; on release the page settles with the
+transitions it already has. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=finger-page&amp;title=Fund+or+build%3A+A+page+that+follows+the+finger">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/install-and-export.md">An
+installed package</a> (S): find_package(cppreflectui) beside
+FetchContent, and a released tag to fetch instead of main. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=install&amp;title=Fund+or+build%3A+An+installed+package">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/stability.md">The
+stability promise</a> (S): From 1.0 a public name is removed only after
+a release that marks it deprecated. Until then names can change, and the
+changelog lists each one. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=stability&amp;title=Fund+or+build%3A+The+stability+promise">Fund
+or build this</a>.</li>
+</ul>
+<p><strong>Later.</strong> Not scheduled. The order follows what users
+and funders need, and may change.</p>
+<ul>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-media-player.md">Media
+player port</a> (M): Qt Quick's Media Player demo, audio only: player,
+playlist, metadata, tracks and settings. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=port-media-player&amp;title=Fund+or+build%3A+Media+player+port">Fund
+or build this</a>.</li>
+<li><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/port-thermostat.md">Thermostat
+port</a> (M): Qt Quick's Thermostat demo at 800 x 480: rooms, a dial, a
+schedule, statistics and settings. <a
+href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=port-thermostat&amp;title=Fund+or+build%3A+Thermostat+port">Fund
+or build this</a>.</li>
+<li><a
 href="https://cppreflectui.github.io/status.html#gap-runtime-theming">A
 style that follows any state</a> (M): A style property bound to any
 state. Today a theme and a look follow the mode of a display. <a
@@ -303,30 +373,10 @@ gradients</a> (S): Diagonal gradients and gradients with several stops.
 href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=gradients&amp;title=Fund+or+build%3A+More+gradients">Fund
 or build this</a>.</li>
 <li><a
-href="https://cppreflectui.github.io/status.html#gap-bind-layout">Position
-and size that follow a state</a> (S): x, y, width and height bound to a
-state, and a text that formats several values. <a
-href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=bind-layout&amp;title=Fund+or+build%3A+Position+and+size+that+follow+a+state">Fund
-or build this</a>.</li>
-<li><a
 href="https://cppreflectui.github.io/status.html#gap-font-symbols">LVGL's
 symbols with a drawn font</a> (S): A drop-down list's arrow and LVGL's
 other symbols beside a font that the compiler draws. <a
 href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=font-symbols&amp;title=Fund+or+build%3A+LVGL%27s+symbols+with+a+drawn+font">Fund
-or build this</a>.</li>
-<li><a
-href="https://cppreflectui.github.io/status.html#gap-real-board">A real
-board and a size budget</a> (M): The slice on a microcontroller board
-with a display, and flash and RAM numbers that a test keeps from
-growing. <a
-href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=real-board&amp;title=Fund+or+build%3A+A+real+board+and+a+size+budget">Fund
-or build this</a>.</li>
-<li><a
-href="https://cppreflectui.github.io/status.html#gap-memory-region">A
-fixed memory region for a screen</a> (M): A screen that takes its memory
-from a region the program names, with its size known when it compiles.
-<a
-href="https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&amp;item=memory-region&amp;title=Fund+or+build%3A+A+fixed+memory+region+for+a+screen">Fund
 or build this</a>.</li>
 <li><a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md">Several

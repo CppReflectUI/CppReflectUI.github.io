@@ -110,6 +110,7 @@ Every page below is Markdown. Most code blocks come from files that the project'
 ## Contributing and funding
 
 - [Contributing and funding](https://cppreflectui.github.io/docs/contributing.md): How to help CppReflectUI grow: fund an item of the roadmap, sponsor the work, ask the author for support, or contribute code and pages.
+- [Stability and versions](https://cppreflectui.github.io/docs/stability.md): What may change between two releases of CppReflectUI, and what the project promises from 1.0.
 
 ## The site
 
