@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>A rotary encoder: CppReflectUI</title>
+<meta name="description" content="A knob, a jog wheel or the bezel of a watch is a crui::encoder: an object of the program, tied to a display, that the platform feeds turn by turn. A turn moves the focus. A widget that takes turns gets them instead, as a value.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/encoder.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="A rotary encoder: CppReflectUI">
+<meta property="og:description" content="A knob, a jog wheel or the bezel of a watch is a crui::encoder: an object of the program, tied to a display, that the platform feeds turn by turn. A turn moves the focus. A widget that takes turns gets them instead, as a value.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/encoder.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A rotary encoder: CppReflectUI", "description": "A knob, a jog wheel or the bezel of a watch is a crui::encoder: an object of the program, tied to a display, that the platform feeds turn by turn. A turn moves the focus. A widget that takes turns gets them instead, as a value.", "url": "https://cppreflectui.github.io/docs/encoder.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="encoder.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html" aria-current="page">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="a-rotary-encoder">A rotary encoder</h1>
+<p>A knob, a jog wheel or the bezel of a watch is a
+<code>crui::encoder</code>: an object of the program, tied to a display,
+that the platform feeds turn by turn. A turn moves the focus. A widget
+that takes turns gets them instead, as a value.</p>
+<p>Header: <code>&lt;crui/encoder.hpp&gt;</code>.</p>
+<p>It is in <code>#include &lt;crui/encoder.hpp&gt;</code> (see <a
+href="which-header.html">Which header</a>), and it is not part of
+<code>&lt;crui/crui.hpp&gt;</code>.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>Declare the encoder after its display and before the widgets:</p>
+<figure class="code"><figcaption><span>tests/encoder.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="t">crui::encoder</span> knob{display};  <span class="c">// before the widgets: they join its focus order as they are made</span>
+  <span class="k">auto</span> root = <span class="t">crui::mount</span>&lt;ui&gt;(display.screen());
+</code></pre>
+</figure>
+<p>The platform pushes what happened, and LVGL reads it at the next
+step:</p>
+<ul>
+<li><code>knob.turn(crui::counter{2})</code>: two steps clockwise. A
+negative count is the other way.</li>
+<li><code>knob.press()</code> and <code>knob.release()</code>: the
+button of the knob.</li>
+</ul>
+<h2 id="what-a-turn-does">What a turn does</h2>
+<p><strong>It moves the focus.</strong> A turn moves the focus to the
+next or the previous widget, and a press clicks the focused widget. A
+press on a widget with a value (a slider, an arc, a roller) starts its
+edit: turns then change the value, and a press ends the edit. This is
+LVGL's encoder, unchanged, and a device with a knob and no touch screen
+reaches every button with it.</p>
+<p><strong>A widget takes the turns.</strong> A widget with
+<code>.on_turned</code> gets the turns as a <code>crui::counter</code>,
+signed by the direction, and the focus stays where it is:</p>
+<figure class="code"><figcaption><span>tests/encoder.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The steps a ring got: clockwise is positive.</span>
+<span class="t">crui::state</span>&lt;<span class="t">crui::counter</span>&gt; volume{<span class="t">crui::counter</span>{<span class="n">40</span>}};
+<span class="k">void</span> ring_turned(<span class="t">crui::counter</span> steps) {
+  volume.update([&amp;](<span class="t">crui::counter</span> v) { <span class="k">return</span> <span class="t">crui::counter</span>{v.value + <span class="n">5</span> * steps.value}; });
+}
+</code></pre>
+</figure>
+<p>A task waits for the next turn of a widget with
+<code>co_await crui::turned(widget)</code>. The widget takes turns while
+the task waits:</p>
+<figure class="code"><figcaption><span>tests/encoder.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A task that waits for the next turn of a widget.</span>
+<span class="k">int</span> waited = <span class="n">0</span>;
+<span class="t">crui::counter</span> waited_for{};
+<span class="t">crui::task</span>&lt;&gt; wait_for_a_turn(<span class="t">crui::obj</span> dial) {
+  waited_for = <span class="k">co_await</span> <span class="t">crui::turned</span>(dial);
+  ++waited;
+}
+</code></pre>
+</figure>
+<p>As an arm of <code>crui::first</code> it is
+<code>crui::turned(dial).then([](crui::counter steps) { ... })</code>.</p>
+<h2 id="which-widget-gets-a-turn">Which widget gets a turn</h2>
+<p>Of several widgets that take turns, the one drawn last gets it: a
+widget of the top layers before one of the screen, and a later child
+before an earlier one. A hidden widget takes none, and neither does a
+widget inside a hidden one. So a page that listens gets the turns while
+it is shown, and the focus gets them on a page that does not listen.</p>
+<h2 id="the-focus-order">The focus order</h2>
+<p>The first encoder of a program makes the focus order, and every
+focusable widget made after it joins it: buttons, sliders, arcs and the
+other widgets that LVGL lets a key reach. A widget made before the
+encoder is not in the order, which is why the encoder is declared before
+the tree is mounted.</p>
+<h2 id="what-a-platform-feeds">What a platform feeds</h2>
+<p>A platform object, such as a window with a mouse wheel, is given to
+the encoder: <code>crui::encoder wheel{display, window}</code>. The
+encoder calls <code>window.attach(feed)</code> with a
+<code>crui::encoder_feed</code>, and <code>window.detach(feed)</code>
+when it ends; the window calls <code>turn</code>, <code>press</code> and
+<code>release</code> on the feed. <code>knob.handle()</code> gives the
+same feed to code that keeps it another way. Feed the encoder from the
+code that steps the application, not from an interrupt.</p>
+<h2 id="limits-and-costs">Limits and costs</h2>
+<ul>
+<li>The queue holds 8 samples; <code>crui::encoder&lt;4&gt;</code> names
+another size, up to <code>crui::most_encoder_samples</code>, 64.</li>
+<li>A full queue adds a turn to its newest sample. It refuses a press or
+a release it cannot keep: <code>press()</code> and
+<code>release()</code> then return false.</li>
+<li>LVGL keeps the device and its read timer on its heap, 488 bytes on a
+64-bit host (test <code>encoder</code>, 2026-12-10). CppReflectUI
+allocates nothing.</li>
+<li>Finding the widget that takes a turn walks the widgets of the
+display once for each turn.</li>
+<li>A keypad and hardware buttons are not built yet: see the <a
+href="https://cppreflectui.github.io/status.html#roadmap">roadmap</a>.</li>
+</ul>
+<h2 id="the-compilers-messages">The compiler's messages</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mistake</th>
+<th scope="col">Message</th>
+<th scope="col">Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crui::encoder</code> without its header</td>
+<td><code>crui::encoder is in &lt;crui/encoder.hpp&gt;: add #include &lt;crui/encoder.hpp&gt;</code></td>
+<td><code>missing_header_encoder</code></td>
+</tr>
+<tr>
+<td><code>crui::turned</code> without its header</td>
+<td><code>crui::turned is in &lt;crui/encoder.hpp&gt;: add #include &lt;crui/encoder.hpp&gt;</code></td>
+<td><code>missing_header_turned</code></td>
+</tr>
+<tr>
+<td>An encoder of a temporary display</td>
+<td><code>the encoder keeps a pointer to its display: declare the display first, then the encoder</code></td>
+<td><code>encoder_temporary_display</code></td>
+</tr>
+</tbody>
+</table></div>
+
+    <p class="doc-source"><a href="encoder.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/encoder.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
