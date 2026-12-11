@@ -176,6 +176,47 @@ LVGL's default configuration, where every widget and feature is on:</p>
 </tr>
 </tbody>
 </table></div>
+<h3 id="the-size-budget">The size budget</h3>
+<p>The nightly run judges five sizes of this build in bytes, and fails
+when one grows past its limit (<code>tools/metrics/probes.json</code>,
+kind <code>size</code>):</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Size</th>
+<th scope="col">Fails the night above its baseline by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flash of the slice (text and data)</td>
+<td>1,024 bytes</td>
+</tr>
+<tr>
+<td>Static RAM of the slice (data and bss)</td>
+<td>1,024 bytes</td>
+</tr>
+<tr>
+<td>Flash of the slice minus flash of the same screen in plain C</td>
+<td>512 bytes</td>
+</tr>
+<tr>
+<td>LVGL's heap for the screen</td>
+<td>any rise</td>
+</tr>
+<tr>
+<td>LVGL's heap for the task</td>
+<td>any rise</td>
+</tr>
+</tbody>
+</table></div>
+<p>The limits are bytes, not percent, because the build is
+deterministic: one percent of the slice is 2.4 KB. The distance to the C
+program keeps a change of LVGL or of the toolchain out of the account,
+since both programs take it. A flash or RAM size that fell by more than
+256 bytes becomes the new baseline, and a heap size that fell at all, so
+a gain cannot be spent again without notice. The baseline never rises by
+itself: a rise that the owner accepts is recorded with its reason.</p>
 <h3 id="the-same-screen-in-plain-c">The same screen in plain C</h3>
 <p><code>tools/arm_slice_c.c</code> makes the screen of the slice with
 LVGL's C API alone: the same widgets, the label bound to an LVGL

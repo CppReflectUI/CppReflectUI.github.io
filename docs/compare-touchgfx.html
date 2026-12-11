@@ -237,8 +237,9 @@ preview</a> is on the roadmap.</li>
 <li><strong>Vendor-tuned graphics.</strong> TouchGFX is optimised for
 STM32. CppReflectUI draws through LVGL, and has not been measured on a
 board.</li>
-<li><strong>A real board and a size budget.</strong> The slice runs on a
-Cortex-M4 in QEMU; no hardware has been tried.</li>
+<li><strong>A real board.</strong> The slice runs on a Cortex-M4 in
+QEMU, and the nightly run fails when its flash, RAM or heap grows; no
+hardware has been tried.</li>
 <li><strong>A broad compiler choice.</strong> GCC 16.2 or newer, for
 C++26 reflection. A generated-C tool such as Embedded Wizard needs only
 a C compiler.</li>
