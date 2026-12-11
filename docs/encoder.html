@@ -186,8 +186,10 @@ the task waits:</p>
 <p>Of several widgets that take turns, the one drawn last gets it: a
 widget of the top layers before one of the screen, and a later child
 before an earlier one. A hidden widget takes none, and neither does a
-widget inside a hidden one. So a page that listens gets the turns while
-it is shown, and the focus gets them on a page that does not listen.</p>
+widget inside a hidden one. A page of <code>crui::shown</code> that
+leaves takes none either, from the moment the next page starts to come
+in. So a page that listens gets the turns while it is shown, and the
+focus gets them on a page that does not listen.</p>
 <h2 id="the-focus-order">The focus order</h2>
 <p>The first encoder of a program makes the focus order, and every
 focusable widget made after it joins it: buttons, sliders, arcs and the
