@@ -211,6 +211,10 @@ integer does not say what it counts, so it is refused.</p>
 <td><code>bool</code></td>
 </tr>
 <tr>
+<td>A position or a size</td>
+<td>a length: <code>10 * px</code>, <code>50 * pct</code></td>
+</tr>
+<tr>
 <td>A text</td>
 <td><code>const char*</code></td>
 </tr>
@@ -245,6 +249,60 @@ with one <code>{}</code> for the number.</p>
 <p>The dropdown lists the enumerators of <code>drink</code> and follows
 <code>chosen</code> both ways. The slider follows <code>bold</code> and
 writes the user's choice into it.</p>
+<h3 id="make-a-position-a-size-or-a-style-value-follow-it">Make a
+position, a size or a style value follow it</h3>
+<p><code>.x</code>, <code>.y</code>, <code>.width</code> and
+<code>.height</code> follow a state of a length. A value of the widget's
+own style follows a state of exactly what it holds: a length for an
+offset, tenths of a degree for a rotation, a colour for a colour, an
+LVGL value such as the side of a text. An opacity follows a state of
+<code>crui::percent</code>, and a whole number, such as a scale, follows
+a count or a named number.</p>
+<figure class="code"><figcaption><span>examples/follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// How far along the track the dot is, in percent: the slider writes it.</span>
+<span class="k">constinit</span> <span class="t">crui::state</span> along{<span class="t">crui::percent</span>{<span class="n">25</span>}};
+
+<span class="k">constexpr</span> <span class="k">int</span> track = <span class="n">240</span>;  <span class="c">// px, the way the dot can go</span>
+<span class="k">constexpr</span> <span class="k">int</span> dot   = <span class="n">24</span>;   <span class="c">// px across</span>
+
+<span class="c">// Where the dot stands, and how well it is seen: the further, the fainter.</span>
+<span class="k">constinit</span> <span class="t">crui::computed</span> dot_x{
+  [](<span class="t">crui::percent</span> p) { <span class="k">return</span> p.value * (track - dot) / <span class="n">100</span> * px; }, along
+};
+<span class="k">constinit</span> <span class="t">crui::computed</span> dot_seen{
+  [](<span class="t">crui::percent</span> p) { <span class="k">return</span> <span class="t">crui::percent</span>{<span class="n">100</span> - p.value / <span class="n">2</span>}; }, along
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">160</span> * px}},
+  <span class="t">crui::group</span>(
+    {.size = {track * px, dot * px}},
+    <span class="t">crui::group</span>({
+      .id    = <span class="s">&quot;dot&quot;</span>,
+      .size  = {dot * px, dot * px},
+      .x     = <span class="t">crui::bind</span>(dot_x),  <span class="c">// a position follows a state of a length</span>
+      .style = <span class="t">crui::style</span>({
+        .bg_color = sig.color.active,
+        .bg_opa   = <span class="t">crui::raw</span>(<span class="t">crui::opa::cover</span>),
+        .opa      = <span class="t">crui::bind</span>(dot_seen),  <span class="c">// a value of the widget&#x27;s own style follows a state too</span>
+        .radius   = sig.space._3,
+      }),
+    })
+  ),
+  <span class="t">crui::slider</span>({
+    .range = {<span class="n">0</span>, <span class="n">100</span>},
+    .value = <span class="t">crui::bind</span>(along),
+    .width = track * px,
+  })
+);
+</code></pre>
+</figure>
+<p>The slider writes <code>along</code>; the dot's place and its opacity
+are computed from it, and both follow. A value that follows a state is
+set as the widget's local style, so it wins over a theme, a look and the
+constants beside it in <code>.style</code>. A shorthand that follows a
+state is its long forms that follow it: <code>.pad_left</code> written
+beside a bound <code>.pad_all</code> still wins.</p>
 <h3 id="change-it">Change it</h3>
 <p>A state takes <code>=</code>, <code>++</code>, <code>--</code>,
 <code>+=</code> and <code>-=</code>, as its value does.
@@ -387,6 +445,15 @@ dependencies:</p>
 <li>a property bound to a state of a type it cannot take
 (<code>bind_wrong_type</code>, <code>bind_computed_wrong_type</code>),
 or one that takes several values (<code>bind_two_values</code>);</li>
+<li>a style value bound to a state of a type it cannot hold
+(<code>bind_style_wrong_type</code>), of another unit
+(<code>bind_style_percent_length</code>,
+<code>bind_style_degrees</code>) or of a font
+(<code>bind_style_font_state</code>);</li>
+<li>a style value bound in a theme or a <code>crui::on</code>, which are
+constants (<code>on_bound_value</code>,
+<code>on_bound_shorthand</code>), or bound to a field of a row
+(<code>each_style_row_field</code>);</li>
 <li>a format on a property that is not a text
 (<code>bind_format_not_text</code>), or a format without exactly one
 <code>{}</code> (<code>bind_printf_format</code>);</li>
@@ -484,11 +551,14 @@ an id or a property costs little to compile.</li>
 <ul>
 <li>A quantity in a state has an integer number:
 <code>0 * km / h</code>, not <code>0.0 * km / h</code>.</li>
-<li>A style property, a position and a size do not follow a state; a
-<code>set</code> at run time changes them. A display's theme follows a
-state with <code>display.follow</code>, and a look follows the mode with
+<li>A style value follows a state in the <code>.style</code> of a tree
+only: not in a theme, a look or a <code>crui::on</code>, and not in a
+<code>set</code> at run time. A display's theme follows a state with
+<code>display.follow</code>, and a look follows the mode with
 <code>crui::mode_look</code> (<a
 href="themes.html#a-display-that-follows-a-state">Themes</a>).</li>
+<li>A scale that follows a state is LVGL's number, where 256 is the
+widget's own size.</li>
 <li>A text binding shows one value. A text made of two values is not a
 binding.</li>
 <li>A format shows the number of a quantity without its unit, so the
