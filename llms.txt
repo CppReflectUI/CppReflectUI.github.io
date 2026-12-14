@@ -47,6 +47,10 @@ Every page below is Markdown. Most code blocks come from files that the project'
 
 - [Build a coffee machine in seven steps](https://cppreflectui.github.io/docs/tutorial.md): This tutorial builds the touch panel of a coffee machine, 480 x 320, in seven programs. Each step adds one idea, and the page shows only what changed. The design is the mock-up in `design/coffee`: every step has its layout from the first one, and grows richer.
 
+## A whole application
+
+- [A watch on a round display](https://cppreflectui.github.io/docs/watch.md): A whole application to read before you start your own: eight screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.
+
 ## Core ideas
 
 - [The tree and its widgets](https://cppreflectui.github.io/docs/tree.md): A screen is one constant: a tree of widgets that the compiler checks and crui::mount builds.

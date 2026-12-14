@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>A watch on a round display: CppReflectUI</title>
+<meta name="description" content="A whole application to read before you start your own: eight screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/watch.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="A watch on a round display: CppReflectUI">
+<meta property="og:description" content="A whole application to read before you start your own: eight screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/watch.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A watch on a round display: CppReflectUI", "description": "A whole application to read before you start your own: eight screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.", "url": "https://cppreflectui.github.io/docs/watch.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="watch.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html" aria-current="page">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="a-watch-on-a-round-display">A watch on a round display</h1>
+<p>A whole application to read before you start your own: eight screens
+of a watch on a round display, turned by a bezel and moved by a finger.
+It lives in <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">examples/watch</a>,
+and every picture on this page is written by its test.</p>
+<p>Header: none of its own. It uses <code>&lt;crui/crui.hpp&gt;</code>,
+<code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>
+and <code>&lt;crui/icons.hpp&gt;</code> in the code of this page.</p>
+<p><img src="media/watch-face.png"
+alt="The watch face: the time, the date and three complications" /></p>
+<p><img src="media/watch-applications.png"
+alt="The launcher: thirty-five applications on a grid, the one at the centre chosen" /></p>
+<h2 id="what-it-shows">What it shows</h2>
+<p>The watch is built from a mock-up in Signal, the built-in design
+system (<a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/design/watch/README.md">design/watch</a>). A rotary
+encoder is the bezel, and a pointer is the finger.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Screen</th>
+<th scope="col">Picture</th>
+<th scope="col">What the bezel does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watch face</td>
+<td><img src="media/watch-face.png" alt="The watch face" /></td>
+<td>A turn shows the next screen, or the one before</td>
+</tr>
+<tr>
+<td>Quick settings</td>
+<td><img src="media/watch-quick-settings.png"
+alt="The quick settings" /></td>
+<td>A turn moves the focus among the tiles, a press switches the focused
+one</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td><img src="media/watch-volume.png" alt="The volume ring" /></td>
+<td>A turn is one step of the volume</td>
+</tr>
+<tr>
+<td>Launcher</td>
+<td><img src="media/watch-applications.png" alt="The launcher" /></td>
+<td>A turn brings the next application to the centre, a press opens
+it</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td><img src="media/watch-navigation.png" alt="The navigation" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Map options</td>
+<td><img src="media/watch-map-options.png"
+alt="The options of the route" /></td>
+<td>A turn moves the focus, a press switches the focused choice</td>
+</tr>
+<tr>
+<td>Notification</td>
+<td><img src="media/watch-notification.png" alt="A message" /></td>
+<td>A turn moves the focus between the two answers</td>
+</tr>
+<tr>
+<td>Media player</td>
+<td><img src="media/watch-media.png" alt="The player" /></td>
+<td>A turn is the next track, or the one before</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first four lie side by side: a swipe to the left or to the right
+changes the screen too. The other four are opened from the launcher,
+come up from below, and leave by a swipe down.</p>
+<p>What a device would measure stands still here: the time of day, the
+distance to the turn, how far a track has played.</p>
+<h2 id="the-screens-are-an-enum-and-a-state">The screens are an enum and
+a state</h2>
+<p>Which screen the watch shows is one <code>crui::state</code> of an
+enum. A turn, a swipe and a tap all write that state, and nothing else
+knows how a screen changes.</p>
+<figure class="code"><figcaption><span>examples/watch/state.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The screens. The first four lie side by side, in the order a turn or a swipe goes through them;</span>
+<span class="c">// the others are opened from the applications and left by a swipe down.</span>
+enum class screen {
+  face,
+  quick_settings,
+  volume,
+  applications,
+  navigation,
+  map_options,
+  notification,
+  media
+};
+
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;screen&gt; current{screen::face};
+
+<span class="c">// The screens from the face to this one lie side by side; the ones after it are opened from the</span>
+<span class="c">// applications, and no swipe to the side or turn reaches them.</span>
+inline <span class="k">constexpr</span> screen last_beside = screen::applications;
+
+<span class="c">// Goes `by` screens on, or back when it is negative, and stays at the first and the last.</span>
+inline <span class="k">void</span> go_on(<span class="k">int</span> by) {
+  <span class="k">const</span> <span class="k">int</span> last = <span class="t">std::to_underlying</span>(last_beside);
+  <span class="k">const</span> <span class="k">int</span> to   = <span class="t">std::to_underlying</span>(current.get()) + by;
+  current        = static_cast&lt;screen&gt;(to &lt; <span class="n">0</span> ? <span class="n">0</span> : to &gt; last ? last : to);
+}
+
+<span class="c">// A swipe to the left shows the next screen, as a page that is pushed away; one to the right the</span>
+<span class="c">// screen before.</span>
+inline <span class="k">void</span> swiped(<span class="t">crui::swipe</span> way) {
+  <span class="k">if</span> (way == <span class="t">crui::swipe::left</span>) go_on(<span class="n">1</span>);
+  <span class="k">if</span> (way == <span class="t">crui::swipe::right</span>) go_on(-<span class="n">1</span>);
+}
+
+<span class="c">// A swipe down leaves a screen that was opened from the applications. Such a screen may use a</span>
+<span class="c">// swipe to the side for itself, so that is not its way out.</span>
+inline <span class="k">void</span> swiped_down(<span class="t">crui::swipe</span> way) {
+  <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>) current = screen::applications;
+}
+</code></pre>
+</figure>
+<p><a href="state.html">State and bindings</a> explains a state, and <a
+href="gestures.html">Swipes, holds</a> the swipe that <code>swiped</code>
+takes.</p>
+<h2 id="pages-that-follow-the-state">Pages that follow the state</h2>
+<p>The frame of the watch is one <code>crui::shown</code> over that
+state. Each arm names a page that is defined in a file of its own, so
+the frame compiles none of their trees. The order of the enumerators is
+the direction: going on, a page slides in from the right, and going
+back, from the left. A screen opened from the launcher names its own
+transitions in its arm.</p>
+<figure class="code"><figcaption><span>examples/watch/shell.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Going on, the new page slides in from the right and the old one out to the left; going back, to</span>
+<span class="c">// an earlier screen of the enum, the other way. The time and the curve are the token file&#x27;s.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> slide_in =
+  <span class="t">crui::transition</span>({.x = {across * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> slide_out =
+  <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, -across * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> back_in =
+  <span class="t">crui::transition</span>({.x = {-across * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> back_out =
+  <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, across * px}}, *tok.duration.enter, *tok.ease.out);
+
+<span class="c">// A screen opened from the applications comes up from below and pushes them away upward; a swipe</span>
+<span class="c">// down sends it back the way it came. The applications themselves still leave to the right when</span>
+<span class="c">// the volume comes back: an arm&#x27;s way back is its own way forward unless it names one.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> from_below =
+  <span class="t">crui::transition</span>({.y = {across * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> to_below =
+  <span class="t">crui::transition</span>({.y = {<span class="n">0</span> * px, across * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> to_above =
+  <span class="t">crui::transition</span>({.y = {<span class="n">0</span> * px, -across * px}}, *tok.duration.enter, *tok.ease.out);
+<span class="k">constexpr</span> <span class="k">auto</span> from_above =
+  <span class="t">crui::transition</span>({.y = {-across * px, <span class="n">0</span> * px}}, *tok.duration.enter, *tok.ease.out);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
+  <span class="t">crui::shown</span>(
+    current, {.enter = slide_in, .leave = slide_out, .enter_back = back_in, .leave_back = back_out},
+    <span class="t">crui::is</span>&lt;screen::face&gt;(face_page), <span class="t">crui::is</span>&lt;screen::quick_settings&gt;(quick_settings_page),
+    <span class="t">crui::is</span>&lt;screen::volume&gt;(volume_page),
+    <span class="t">crui::is</span>&lt;screen::applications&gt;(
+      applications_page, {.leave = to_above, .enter_back = from_above, .leave_back = back_out}
+    ),
+    <span class="t">crui::is</span>&lt;screen::navigation&gt;(navigation_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::map_options&gt;(map_options_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::notification&gt;(
+      notification_page, {.enter = from_below, .leave_back = to_below}
+    ),
+    <span class="t">crui::is</span>&lt;screen::media&gt;(media_page, {.enter = from_below, .leave_back = to_below})
+  )
+);
+</code></pre>
+</figure>
+<p><a href="mounting.html">Where a tree lives</a> has the details of
+<code>crui::shown</code>, its pages and its transitions.</p>
+<h2 id="one-screen-the-volume">One screen: the volume</h2>
+<p>A screen is a constant tree, and its look comes from the token file
+by name. The ring follows the volume, and the page takes the turns of
+the bezel with <code>.on_turned</code>: one step of the volume for each.
+The two buttons call the same function, so touch and bezel cannot
+disagree.</p>
+<p><img src="media/watch-volume.png"
+alt="The volume: a ring, the number and two buttons" /></p>
+<figure class="code"><figcaption><span>examples/watch/screens/volume.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A square with an icon: one step of the volume.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> square(<span class="t">crui::tree_node</span> <span class="k">auto</span> icon, <span class="t">crui::tree_handler</span> <span class="k">auto</span> pressed) {
+  <span class="k">return</span> <span class="t">crui::button</span>({.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = pressed}, icon);
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> volume_screen = <span class="t">crui::group</span>(
+  {
+    .scroll_dir = <span class="s">&quot;none&quot;</span>,
+    .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;,
+    .on_swiped  = &amp;swiped,
+    .on_turned  = &amp;turn_volume,
+  },
+  <span class="t">crui::arc</span>({
+    .id        = <span class="s">&quot;ring&quot;</span>,
+    .bg_angles = {<span class="n">0</span> * <span class="t">crui::deg</span>, <span class="n">360</span> * <span class="t">crui::deg</span>},
+    .clickable = false,
+    .range     = {<span class="n">0</span>, loudest.value},
+    .rotation  = <span class="n">270</span> * <span class="t">crui::deg</span>,
+    .value     = <span class="t">crui::bind</span>(volume),
+    .style     = <span class="t">crui::look</span>&lt;<span class="s">&quot;ring&quot;</span>&gt; | <span class="t">crui::style</span>({.arc_rounded = false}) |
+             <span class="t">crui::on</span>(<span class="s">&quot;indicator&quot;</span>, {.arc_rounded = false}),
+  }),
+  now,
+  <span class="t">crui::group</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;safe&quot;</span>&gt;},
+    <span class="t">crui::label</span>({.text = <span class="s">&quot;VOLUME&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;muted&quot;</span>&gt; | label_text}),
+    <span class="t">crui::group</span>(
+      {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;reading-row&quot;</span>&gt;},
+      <span class="t">crui::label</span>({.id = <span class="s">&quot;value&quot;</span>, .text = <span class="t">crui::bind</span>(volume, <span class="s">&quot;{}&quot;</span>), .style = reading_text}),
+      <span class="t">crui::label</span>({.text = <span class="s">&quot;%&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | unit_text})
+    ),
+    <span class="t">crui::group</span>(
+      {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;buttons&quot;</span>&gt;},
+      square(<span class="t">crui::icon</span>&lt;<span class="s">&quot;minus&quot;</span>&gt;({.style = control_icons}), [] { turn_volume(<span class="t">crui::counter</span>{-<span class="n">1</span>}); }),
+      square(<span class="t">crui::icon</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;({.style = control_icons}), [] { turn_volume(<span class="t">crui::counter</span>{<span class="n">1</span>}); })
+    )
+  )
+);
+</code></pre>
+</figure>
+<p>What the turn changes is ordinary state:</p>
+<figure class="code"><figcaption><span>examples/watch/state.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The time of day, as the watch shows it. The platform&#x27;s clock writes it; here it stands still.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; clock{<span class="s">&quot;10:09&quot;</span>};
+
+<span class="c">// The volume, in percent of the loudest.</span>
+inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
+inline <span class="k">constexpr</span> <span class="t">crui::counter</span> volume_step{<span class="n">5</span>};
+
+inline <span class="k">constinit</span> <span class="t">crui::state</span> volume{<span class="t">crui::counter</span>{<span class="n">40</span>}};
+
+<span class="c">// Louder by `steps` steps, or quieter when it is negative, between silence and the loudest.</span>
+inline <span class="k">void</span> turn_volume(<span class="t">crui::counter</span> steps) {
+  volume.update([&amp;](<span class="t">crui::counter</span> v) {
+    <span class="k">const</span> <span class="k">int</span> to = v.value + steps.value * volume_step.value;
+    <span class="k">return</span> <span class="t">crui::counter</span>{to &lt; <span class="n">0</span> ? <span class="n">0</span> : to &gt; loudest.value ? loudest.value : to};
+  });
+}
+</code></pre>
+</figure>
+<p><a href="encoder.html">A rotary encoder</a> explains which widget takes
+a turn, and <a href="looks.html">Looks</a> a look.</p>
+<h2 id="the-launcher-positions-that-follow-a-state">The launcher:
+positions that follow a state</h2>
+<p>Thirty-five applications stand like bricks on a grid larger than the
+face. The grid stands at one place, held by two states, and where a tile
+is and how large it is drawn are computed from them. An animation moves
+the two states to the choice, so a newer move takes over from where the
+grid stands.</p>
+<p><img src="media/watch-launcher-moving.png"
+alt="The grid on its way to the next application" /></p>
+<figure class="code"><figcaption><span>examples/watch/screens/launcher.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The grid comes to rest with the choice at the centre. A newer move takes over from where the</span>
+<span class="c">// grid stands. Both belong to the whole program: they end when the grid is there.</span>
+<span class="t">crui::task</span>&lt;&gt; rest_x(<span class="k">int</span> to) {
+  <span class="k">co_await</span> <span class="t">crui::animate</span>(pan_x, to * px, *tok.duration.settle, *tok.ease.out);
+}
+<span class="t">crui::task</span>&lt;&gt; rest_y(<span class="k">int</span> to) {
+  <span class="k">co_await</span> <span class="t">crui::animate</span>(pan_y, to * px, *tok.duration.settle, *tok.ease.out);
+}
+
+<span class="k">void</span> choose(<span class="k">int</span> at) {
+  <span class="k">if</span> (at &lt; <span class="n">0</span> || at &gt; last) <span class="k">return</span>;
+  chosen = application{at};
+  <span class="t">crui::spawn</span>(rest_x(grid_x(at)));
+  <span class="t">crui::spawn</span>(rest_y(grid_y(at)));
+}
+
+<span class="c">// A turn of the bezel goes to the next application, in reading order.</span>
+<span class="k">void</span> turned(<span class="t">crui::counter</span> steps) {
+  <span class="k">const</span> <span class="k">int</span> to = chosen.get().value + steps.value;
+  choose(to &lt; <span class="n">0</span> ? <span class="n">0</span> : to &gt; last ? last : to);
+}
+
+<span class="c">// A swipe moves the grid by one tile, and stops at its edges.</span>
+<span class="k">void</span> moved(<span class="t">crui::swipe</span> way) {
+  <span class="k">const</span> <span class="k">int</span> at     = chosen.get().value;
+  <span class="k">const</span> <span class="k">int</span> column = at % columns;
+  <span class="k">if</span> (way == <span class="t">crui::swipe::left</span> &amp;&amp; column &lt; columns - <span class="n">1</span>) choose(at + <span class="n">1</span>);
+  <span class="k">if</span> (way == <span class="t">crui::swipe::right</span> &amp;&amp; column &gt; <span class="n">0</span>) choose(at - <span class="n">1</span>);
+  <span class="k">if</span> (way == <span class="t">crui::swipe::up</span>) choose(at + columns);
+  <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>) choose(at - columns);
+}
+
+<span class="c">// A swipe down that starts at the top edge leaves the launcher for the face. Any other swipe</span>
+<span class="c">// that starts there moves the grid, as one that starts lower does.</span>
+<span class="k">void</span> swiped_at_the_top(<span class="t">crui::swipe</span> way) {
+  <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>)
+    current = screen::face;
+  <span class="k">else</span>
+    moved(way);
+}
+</code></pre>
+</figure>
+<p>The tiles themselves are in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/launcher.cpp">screens/launcher.cpp</a>:
+<code>.x</code> and <code>.y</code> of a tile are bound to its computed
+place. <a href="animation.html">Animation</a> explains an animation that
+moves a state.</p>
+<h2 id="the-design">The design</h2>
+<p>The watch has one token file, <code>design/tokens.json</code>, read
+over Signal's dark file: its looks name Signal's colours, so the file
+holds none of its own. Every size, distance and time on a screen is a
+token, and a screen names a look, never a number. Each font is drawn by
+the compiler in one file of its own, with only the characters the watch
+shows (<a href="fonts.html">Fonts</a>).</p>
+<h2 id="how-it-is-checked">How it is checked</h2>
+<p><code>examples/watch/main.cpp</code> is the test
+<code>example_watch</code>: it turns a knob and swipes a finger through
+every screen, checks what each one shows, and writes the pictures. A
+second test for each picture compares it with the one on this page, so a
+page cannot show what the program no longer draws. The same pages run in
+a desktop window, where the mouse is the finger and the wheel is the
+bezel (<code>platform/window.cpp</code>).</p>
+<h2 id="run-it">Run it</h2>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>cmake --preset host-v96 &amp;&amp; cmake --build --preset host-v96 --target watch
+ctest --preset host-v96 -R example_watch
+</code></pre>
+</figure>
+<p>The window needs SDL2: configure with
+<code>-DCPPREFLECTUI_BUILD_WINDOW_EXAMPLES=ON</code> and build the
+target <code>watch_window</code>.</p>
+<h2 id="what-is-not-here-yet">What is not here yet</h2>
+<ul>
+<li>The grid of the launcher does not follow the finger: a swipe moves
+it by one tile.</li>
+<li>Four screens of the mock-up are not built: the gallery of faces, the
+agenda, the game and the animated face.</li>
+<li>A reply to a message: REPLY puts the message away, as DISMISS
+does.</li>
+<li>The browser page and a board with a round display.</li>
+</ul>
+<p>The <a href="https://cppreflectui.github.io/status.html">status
+page</a> lists what is planned, and the example's <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">readme</a> what each missing screen
+waits for.</p>
+
+    <p class="doc-source"><a href="watch.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/watch.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
