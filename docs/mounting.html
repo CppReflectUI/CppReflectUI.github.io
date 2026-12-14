@@ -397,6 +397,14 @@ widget. It lets go of what the nodes keep and is not mounted any more:
 <code>!root</code>, and <code>root()</code> is empty. Deleting a single
 widget of a mounted tree through the C API is not supported: a widget of
 a tree goes with its tree.</p>
+<p>This holds while the tree is still being mounted too. A handler of
+the program can run then: a text area that passes its events on tells a
+handler above it of its first text. When that handler deletes the tree
+or a widget above it, <code>mount(parent)</code> returns
+<code>crui::mount_error::not_mounted</code>, nothing of the tree is
+touched afterwards, and the object can be mounted again. Such a handler
+does not call <code>unmount()</code> on the tree that is being mounted:
+that breaks a precondition.</p>
 <h2 id="giving-the-widgets-away">Giving the widgets away</h2>
 <p><code>detach()</code> and <code>crui::place</code> leave the widgets
 to their parent, as the C API does. They work for a tree whose nodes
