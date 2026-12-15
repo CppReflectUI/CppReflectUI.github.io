@@ -204,6 +204,31 @@ A host that owns the loop, such as a browser page, calls
 new. A <code>crui::band&lt;320, 240, 24&gt;</code> holds 24 lines
 instead of the whole screen, and its panel function gets each piece:
 <code>void send(crui::area, std::span&lt;const std::byte&gt;)</code>.</p>
+<h3 id="slide-pages-as-pictures">Slide pages as pictures</h3>
+<p>A page that slides is drawn again for every frame, all of it, and a
+small chip does not draw a full screen 60 times a second. Give the
+display room for two pictures,
+<code>crui::pictures&lt;466, 466, 2&gt; room;</code> and
+<code>display.slide_with(room);</code>, and a panel that can show
+pictures: an object with
+<code>void operator()(std::span&lt;const crui::placed_picture&gt;)</code>
+beside its other call. The pages of a <code>crui::shown</code> that
+fills the screen then slide as pictures of themselves. When a slide
+starts the display takes a picture of the page that leaves and of the
+one that enters, and for each frame it hands the panel the pictures and
+where each stands; LVGL draws nothing until the slide ends, and then the
+pages are back. No tree changes for it.</p>
+<p>What is on a page stands still while it slides. The pictures are in
+the display's color format, so the panel copies lines; where no picture
+covers the screen it is black. A transition that changes something else
+than <code>.x</code>, <code>.y</code>, <code>.translate_x</code> or
+<code>.translate_y</code>, a screen that shows more than the pages, and
+a panel without the call all slide the pages themselves, as before. A
+page whose root has no background of its own has a black one in its
+picture.</p>
+<p>The room has no initializer, so a board can place it in memory that
+is not loaded with the program. A picture of 466 x 466 pixels of 16 bits
+is 434 KB.</p>
 <h3 id="stop-drawing-what-nobody-sees">Stop drawing what nobody
 sees</h3>
 <p><code>display.hide()</code> stops the drawing until
@@ -244,6 +269,9 @@ microcontroller.</p>
 <li>a band with no screen, or taller than its screen
 (<code>band_without_screen</code>,
 <code>band_taller_than_screen</code>);</li>
+<li>room for pictures with no size, or for fewer than two
+(<code>pictures_without_size</code>,
+<code>pictures_for_one_page</code>);</li>
 <li>a panel function of the wrong shape for a frame or a band
 (<code>display_frame_temporary_panel</code>,
 <code>display_band_panel_without_pixels</code>);</li>
@@ -273,7 +301,7 @@ nightly probes</a> <code>visibility_visible</code> and
 <tr>
 <td>RAM</td>
 <td>The frame or the band is the program's own memory, of the size its
-type gives.</td>
+type gives, and so is the room for pictures.</td>
 <td><a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/display.hpp">display.hpp</a>,
 from the code</td>
@@ -317,7 +345,9 @@ href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <p><code>&lt;crui/crui.hpp&gt;</code> declares
 <code>crui::application</code>, <code>crui::display</code>,
 <code>crui::frame</code>, <code>crui::band</code>,
-<code>crui::area</code> and <code>crui::in_loop</code>, as <a
+<code>crui::pictures</code>, <code>crui::placed_picture</code>,
+<code>crui::picture_panel</code>, <code>crui::area</code> and
+<code>crui::in_loop</code>, as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
 lists them; <code>&lt;crui/host.hpp&gt;</code> declares
 <code>crui::host</code>. The widgets and properties of a screen are in

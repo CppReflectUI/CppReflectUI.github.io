@@ -276,7 +276,10 @@ the patterns of <a href="match.html">crui::match</a>, and
 <code>crui::otherwise()</code> takes the values left.</li>
 <li>With <code>{.enter = slide_in, .leave = slide_out}</code> the pages
 slide, through <code>crui::transition</code>. The new page is built
-before the old one leaves.</li>
+before the old one leaves. On a display with room for pictures they
+slide as pictures of themselves: <a
+href="application.html#slide-pages-as-pictures">Slide pages as
+pictures</a>.</li>
 <li>A change to a value that comes before the one shown, in the order
 the enum declares them, goes back: <code>.enter_back</code> and
 <code>.leave_back</code> slide the new page in from the left and the old
