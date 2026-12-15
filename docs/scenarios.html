@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Scenarios: tests as the user meets the program: CppReflectUI</title>
+<meta name="description" content="A scenario is a test of a program from its user&#x27;s side: a finger goes down, a page comes in from the right, a tile follows the finger and never jumps back. It is written as a task whose steps each carry a sentence, so a person can read the test, and the report made from it, without reading code.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/scenarios.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Scenarios: tests as the user meets the program: CppReflectUI">
+<meta property="og:description" content="A scenario is a test of a program from its user&#x27;s side: a finger goes down, a page comes in from the right, a tile follows the finger and never jumps back. It is written as a task whose steps each carry a sentence, so a person can read the test, and the report made from it, without reading code.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/scenarios.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Scenarios: tests as the user meets the program: CppReflectUI", "description": "A scenario is a test of a program from its user's side: a finger goes down, a page comes in from the right, a tile follows the finger and never jumps back. It is written as a task whose steps each carry a sentence, so a person can read the test, and the report made from it, without reading code.", "url": "https://cppreflectui.github.io/docs/scenarios.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="scenarios.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/scenarios.html" aria-current="page">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="scenarios-tests-as-the-user-meets-the-program">Scenarios: tests
+as the user meets the program</h1>
+<p>A scenario is a test of a program from its user's side: a finger goes
+down, a page comes in from the right, a tile follows the finger and
+never jumps back. It is written as a task whose steps each carry a
+sentence, so a person can read the test, and the report made from it,
+without reading code.</p>
+<p>Header: <code>&lt;crui/scenario.hpp&gt;</code>;
+<code>&lt;crui/pointer.hpp&gt;</code> for the finger of the
+examples.</p>
+<h2 id="a-scenario-is-a-task">A scenario is a task</h2>
+<p>A program's tests include <code>&lt;crui/scenario.hpp&gt;</code>
+themselves: it is not part of <code>&lt;crui/all.hpp&gt;</code>.</p>
+<p><code>crui::scenario s{"a tap", &amp;print};</code> names the
+scenario and takes a function that gets each line of its report.
+<code>s.step(sentence)</code> says what the user does next, and
+<code>s.expect(sentence, holds)</code> what the user must see now.
+Between them stands ordinary code: the scenario feeds a
+<code>crui::pointer</code> or a <code>crui::encoder</code>, waits with
+<code>co_await crui::sleep(...)</code> as any <a
+href="tasks.html">task</a> does, and reads a state of the program where no
+widget shows it. <code>s.done()</code> ends it.</p>
+<figure class="code"><figcaption><span>tests/scenario.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="t">crui::task</span>&lt;&gt; a_tap(<span class="t">crui::scenario</span>&amp; s, <span class="t">crui::pointer</span>&lt;&gt;&amp; finger, <span class="t">crui::obj</span> button) {
+  s.step(<span class="s">&quot;Tap the button&quot;</span>);
+  finger.press(middle(button));
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(tick);
+  finger.release();
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(settled);
+  s.expect(<span class="s">&quot;The button heard one click&quot;</span>, clicks == <span class="n">1</span>);
+  s.expect(<span class="s">&quot;The button heard two clicks&quot;</span>, clicks == <span class="n">2</span>);
+  s.measure(<span class="s">&quot;clicks&quot;</span>, clicks, <span class="s">&quot;clicks&quot;</span>);
+  s.done();
+}
+</code></pre>
+</figure>
+<p>While the scenario waits, the application runs. So one source runs in
+two places:</p>
+<ul>
+<li>On a host the test moves the clock.
+<code>crui::play(app, s, tick, most)</code> advances the application by
+<code>tick</code> and steps it until the scenario is done, at most
+<code>most</code> times, and returns false if it did not end.</li>
+<li>On a device the clock is real: the program spawns the scenario
+beside <code>app.run()</code>, and the lines go to the console.</li>
+</ul>
+<figure class="code"><figcaption><span>tests/scenario.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  check(<span class="t">crui::spawn</span>(a_tap(s, finger, button)));
+  check(<span class="t">crui::play</span>(app, s, tick, most_steps));
+</code></pre>
+</figure>
+<h2 id="what-a-scenario-says">What a scenario says</h2>
+<p>Each line starts with a word that a tool can find among the other
+lines of a console:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>SCENARIO a tap
+STEP 1 Tap the button
+PASS The button heard one click
+FAIL The button heard two clicks
+MEASURE clicks 1 clicks
+RESULT a tap 1 passed 1 failed
+</code></pre>
+</figure>
+<p><code>s.measure(name, value, unit)</code> puts a number into the
+report, such as a delay or the bytes of a heap. A line is at most
+<code>crui::longest_scenario_line</code> characters, 160; a longer one
+is cut. <code>s.succeeded()</code> is true once the scenario is done and
+every expectation held.</p>
+<p><code>python3 tools/scenario_report.py run.txt</code> makes a
+Markdown report of the lines: a table of the scenarios, then each
+scenario's steps with what held and what did not. With
+<code>--check</code> it exits with 1 when an expectation failed, when a
+scenario did not say its result (a device that restarted in the middle),
+or when it found no scenario.</p>
+<h2 id="follow-a-widget-on-the-screen">Follow a widget on the
+screen</h2>
+<p><code>crui::track seen{widget};</code> follows a widget as the user
+sees it. Each time LVGL has drawn and the widget stands elsewhere, has
+another size, or was hidden or shown, the track keeps a
+<code>crui::sighting</code>: the time, the <code>crui::area</code> on
+the screen, and whether it is hidden. Expectations read the track:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Member</th>
+<th scope="col">What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>still()</code></td>
+<td>The widget was seen in one place only</td>
+</tr>
+<tr>
+<td><code>moved()</code></td>
+<td>The way from the first sighting to the last, a
+<code>crui::point</code></td>
+</tr>
+<tr>
+<td><code>one_way()</code></td>
+<td>It never turned round, along x and along y: a page that comes in
+from the wrong side and corrects itself fails here</td>
+</tr>
+<tr>
+<td><code>longest_step()</code></td>
+<td>The longest step between two sightings, along x and along y: a jump
+shows here</td>
+</tr>
+<tr>
+<td><code>size()</code>, <code>[i]</code>, <code>first()</code>,
+<code>last()</code></td>
+<td>The sightings themselves</td>
+</tr>
+<tr>
+<td><code>full()</code></td>
+<td>There were more sightings than places</td>
+</tr>
+<tr>
+<td><code>restart()</code></td>
+<td>Forgets what it saw and starts from where the widget stands now</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code"><figcaption><span>tests/scenario.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A box that the program moves to the right in steps, as an animation would: the track has a</span>
+<span class="c">// sighting for each place, says how far it went, its longest step, and that it never turned round.</span>
+<span class="t">crui::task</span>&lt;&gt; a_box_that_moves(<span class="t">crui::scenario</span>&amp; s, <span class="t">crui::obj</span> box) {
+  <span class="t">crui::track</span> seen{box};
+  s.step(<span class="s">&quot;Wait and watch&quot;</span>);
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(a_while);
+  s.expect(<span class="s">&quot;A box that nothing moves stands still&quot;</span>, seen.still() &amp;&amp; seen.size() == <span class="n">1</span>);
+  s.step(<span class="s">&quot;The box goes right&quot;</span>);
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">1</span>; i &lt;= reads; ++i) {
+    at.set((<span class="n">100</span> + i * a_read) * px);
+    <span class="k">co_await</span> <span class="t">crui::sleep</span>(a_while);
+  }
+  s.expect(<span class="s">&quot;It was seen in each place&quot;</span>, seen.size() == reads + <span class="n">1</span> &amp;&amp; !seen.full());
+  s.expect(<span class="s">&quot;It went right by the whole way&quot;</span>, seen.moved() == <span class="t">crui::point</span>{reads * a_read, <span class="n">0</span>});
+  s.expect(<span class="s">&quot;No step was longer than one read&quot;</span>, seen.longest_step() == <span class="t">crui::point</span>{a_read, <span class="n">0</span>});
+  s.expect(<span class="s">&quot;It never turned round&quot;</span>, seen.one_way());
+  s.expect(<span class="s">&quot;Its first place is where it stood&quot;</span>, seen.first().where == <span class="t">crui::area</span>{<span class="n">100</span>, <span class="n">0</span>, box_side, box_side});
+  s.expect(<span class="s">&quot;Its last place is where it stands&quot;</span>, seen[seen.size() - <span class="n">1</span>] == seen.last() &amp;&amp; seen.last().where.x == <span class="n">100</span> + reads * a_read);
+  s.expect(<span class="s">&quot;A later sighting has a later time&quot;</span>, seen.last().at.ms &gt; seen.first().at.ms);
+  s.step(<span class="s">&quot;The box jumps back&quot;</span>);
+  at.set(<span class="n">100</span> * px);
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(a_while);
+  s.expect(<span class="s">&quot;A jump back is a turn&quot;</span>, !seen.one_way());
+  s.expect(<span class="s">&quot;And a long step&quot;</span>, seen.longest_step().x == reads * a_read);
+  s.expect(<span class="s">&quot;It is back where it started&quot;</span>, seen.moved() == <span class="t">crui::point</span>{<span class="n">0</span>, <span class="n">0</span>});
+  s.step(<span class="s">&quot;Look again from here&quot;</span>);
+  seen.restart();
+  s.expect(<span class="s">&quot;A track that starts again has one sighting&quot;</span>, seen.still() &amp;&amp; seen.one_way() &amp;&amp; seen.longest_step() == <span class="t">crui::point</span>{});
+  s.done();
+}
+</code></pre>
+</figure>
+<p>A scenario needs no id in the program to find its widget:
+<code>crui::widget_at(display, point)</code> is the widget that a press
+at the point would reach, as LVGL's pointer finds it, so
+<code>crui::track seen{crui::widget_at(display, middle)};</code> follows
+what is under the finger. It is false where nothing takes a press.</p>
+<p>A track keeps 64 sightings in itself and allocates nothing;
+<code>crui::track&lt;200&gt; seen{widget};</code> keeps more. When it is
+full, its last place holds the newest sighting, so <code>moved()</code>
+stays true and <code>full()</code> says that steps are missing. A track
+of fewer than two places is a compile error. A track stops when its
+widget is deleted and keeps what it saw. It must not outlive the display
+of its widget.</p>
+<h2 id="checks">Checks</h2>
+<ul>
+<li><code>crui::track&lt;1&gt;</code> does not compile: "a track keeps
+at least 2 sightings, where the widget stood first and last".</li>
+<li>A scenario without a function for its lines, a track of no widget,
+and a sighting past <code>size()</code> break a precondition.</li>
+</ul>
+<h2 id="what-it-costs">What it costs</h2>
+<p>A scenario and a track allocate nothing of their own: a track is its
+sightings, 24 bytes each, and LVGL keeps two handlers for it on its heap
+while the track lives. Not measured yet on a device.</p>
+
+    <p class="doc-source"><a href="scenarios.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/scenarios.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
