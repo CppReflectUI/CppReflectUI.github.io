@@ -7470,6 +7470,20 @@ A program may link with `-flto`. GCC 16 cannot write a structured binding pack i
 
 CppReflectUI builds with LVGL's flex left out (`LV_USE_FLEX 0`, with LVGL's list and menu, which need it): only `crui::row` and `crui::column` need flex, and they say so at compile time. `tests/no_flex.cpp` is the check.
 
+## A real board
+
+`ports/esp32s3_amoled_175` runs the watch of `examples/watch`, its pages unchanged, on the [Waveshare ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75): a round AMOLED of 466 by 466 pixels with a touch panel, 8 MB of extra RAM and 16 MB of flash. `board/` is an ESP-IDF component that holds all the code that knows the chip. `watch/` is the ESP-IDF project, whose `main` is a page long.
+
+It needs ESP-IDF 6 with GCC 16.2; it was built and run with ESP-IDF `master` at `5b795ce6` (2026-12-14). With ESP-IDF's environment loaded:
+
+```sh
+idf.py -C ports/esp32s3_amoled_175/watch -B build/esp32s3-watch build flash monitor
+```
+
+LVGL's heap lies in the extra RAM, which keeps the chip's own RAM free for radios and audio; the pages slid no slower for it on the board (2026-12-16).
+
+The port starts no radio, no audio and no sensor yet: the face, the pages and touch.
+
 ## A browser
 
 `examples/wasm` is an interactive application built for WebAssembly every night, by GCC trunk with a third-party back end. It is an experiment, not a supported target.
@@ -8005,7 +8019,7 @@ Numbers for the memory row come from `docs/research/memory.md`.
 - **A designer.** There is no visual editor. A design comes from tokens and a screenshot.
 - **Text resources and languages.** A text in the tree is the text you write. Translations have no counterpart yet.
 - **A scroll list over an update callback.** `crui::each` builds every row of a `crui::list`. A list that keeps a few rows and refills them as they scroll in is planned.
-- **A real board.** The microcontroller slice runs on a Cortex-M4 in an emulator. No real board has run it yet.
+- **Your board.** The microcontroller slice runs on a Cortex-M4 in an emulator, and the watch example on one ESP32-S3 board ([Targets](targets.md)). Another board needs its own display and touch code.
 
 ## Next
 
@@ -8912,7 +8926,6 @@ A good start is an issue labelled [good first issue](https://github.com/CppRefle
 
 **1.0.** What a product team needs before it ships on a microcontroller. Every item here is done before 1.0, and the stability promise starts with it.
 
-- [A real board](https://cppreflectui.github.io/status.html#gap-real-board) (M): The watch on a microcontroller board with a round display: a display driver whose transfer ends later, a hardware tick and a touch controller. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=real-board&title=Fund+or+build%3A+A+real+board).
 - A watch: every screen (L): The gallery of faces, a game and an animated face. Nine screens already work: the face, quick settings, the volume ring, the launcher, navigation with its options, a notification, the media player and the agenda. Each gap a screen meets is closed in the library first. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=watch&title=Fund+or+build%3A+A+watch%3A+every+screen).
 - [A keypad and hardware buttons](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/input-devices.md) (S): crui::keypad over the queue and the focus order of the encoder, and input fed from an interrupt. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=keypad&title=Fund+or+build%3A+A+keypad+and+hardware+buttons).
 - [A fixed memory region for a screen](https://cppreflectui.github.io/status.html#gap-memory-region) (M): A screen that takes its memory from a region the program names, with its size known when it compiles. [Fund or build this](https://github.com/CppReflectUI/CppReflectUI/issues/new?template=partnership.yml&item=memory-region&title=Fund+or+build%3A+A+fixed+memory+region+for+a+screen).

@@ -328,6 +328,27 @@ without (2026-11-28,
 only <code>crui::row</code> and <code>crui::column</code> need flex, and
 they say so at compile time. <code>tests/no_flex.cpp</code> is the
 check.</p>
+<h2 id="a-real-board">A real board</h2>
+<p><code>ports/esp32s3_amoled_175</code> runs the watch of
+<code>examples/watch</code>, its pages unchanged, on the <a
+href="https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75">Waveshare
+ESP32-S3-Touch-AMOLED-1.75</a>: a round AMOLED of 466 by 466 pixels with
+a touch panel, 8 MB of extra RAM and 16 MB of flash. <code>board/</code>
+is an ESP-IDF component that holds all the code that knows the chip.
+<code>watch/</code> is the ESP-IDF project, whose <code>main</code> is a
+page long.</p>
+<p>It needs ESP-IDF 6 with GCC 16.2; it was built and run with ESP-IDF
+<code>master</code> at <code>5b795ce6</code> (2026-12-14). With
+ESP-IDF's environment loaded:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>idf.py -C ports/esp32s3_amoled_175/watch -B build/esp32s3-watch build flash monitor
+</code></pre>
+</figure>
+<p>LVGL's heap lies in the extra RAM, which keeps the chip's own RAM
+free for radios and audio; the pages slid no slower for it on the board
+(2026-12-16).</p>
+<p>The port starts no radio, no audio and no sensor yet: the face, the
+pages and touch.</p>
 <h2 id="a-browser">A browser</h2>
 <p><code>examples/wasm</code> is an interactive application built for
 WebAssembly every night, by GCC trunk with a third-party back end. It is
