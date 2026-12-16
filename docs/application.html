@@ -209,9 +209,10 @@ instead of the whole screen, and its panel function gets each piece:
 <p>A page that slides is drawn again for every frame, all of it, and a
 small chip does not draw a full screen 60 times a second. Give the
 display room for two pictures,
-<code>crui::pictures&lt;466, 466, 2&gt; room;</code> and
-<code>display.slide_with(room);</code>, and a panel that can show
-pictures: an object with
+<code>crui::pictures_for&lt;screen&gt; room;</code> and
+<code>display.slide_with(room);</code>, where <code>screen</code> is the
+type of the display's frame or band, and a panel that can show pictures:
+an object with
 <code>void operator()(std::span&lt;const crui::placed_picture&gt;)</code>
 beside its other call. The pages of a <code>crui::shown</code> that
 fills the screen then slide as pictures of themselves. When a slide
@@ -230,6 +231,27 @@ picture.</p>
 <p>The room has no initializer, so a board can place it in memory that
 is not loaded with the program. A picture of 466 x 466 pixels of 16 bits
 is 434 KB.</p>
+<h3 id="hand-the-panel-whole-frames">Hand the panel whole frames</h3>
+<p>A display with a band sends its panel each piece as LVGL draws it.
+When drawing a frame takes longer than the panel takes to scan its
+memory, the pieces of one frame reach the glass over two or three scans,
+and whatever moves is seen torn. Give the display room for frames,
+<code>crui::kept_frames_for&lt;screen&gt; room;</code> and
+<code>display.keep_frames(room);</code>, where <code>screen</code> is
+the type of the display's band, so that the size is written once, and a
+panel that takes them: an object with
+<code>void operator()(crui::drawn_lines)</code> beside its other call.
+The display then puts each band into a frame of its own and calls the
+panel once when the frame is drawn, with the lines that changed. The
+panel decides when they go out: a panel with a scan pulse waits for it
+and sends them in one run.</p>
+<p>The room holds two frames, which take turns: the panel may send one
+from a task of its own while LVGL draws the next. It must return from a
+call only when it no longer reads the frame of the call before. A frame
+that changes the whole screen, as a drag does, costs no copy beside the
+bands themselves; after a smaller change the display copies the lines
+the other frame lacks. A panel without the call gets its bands as
+before, and a screen needs no change.</p>
 <h3 id="stop-drawing-what-nobody-sees">Stop drawing what nobody
 sees</h3>
 <p><code>display.hide()</code> stops the drawing until
@@ -273,6 +295,8 @@ microcontroller.</p>
 <li>room for pictures with no size, or for fewer than two
 (<code>pictures_without_size</code>,
 <code>pictures_for_one_page</code>);</li>
+<li>room for frames with no size
+(<code>kept_frames_without_size</code>);</li>
 <li>a panel function of the wrong shape for a frame or a band
 (<code>display_frame_temporary_panel</code>,
 <code>display_band_panel_without_pixels</code>);</li>
@@ -302,7 +326,8 @@ nightly probes</a> <code>visibility_visible</code> and
 <tr>
 <td>RAM</td>
 <td>The frame or the band is the program's own memory, of the size its
-type gives, and so is the room for pictures.</td>
+type gives, and so is the room for pictures and for whole frames (two
+screens).</td>
 <td><a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/display.hpp">display.hpp</a>,
 from the code</td>
@@ -347,7 +372,10 @@ href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <code>crui::application</code>, <code>crui::display</code>,
 <code>crui::frame</code>, <code>crui::band</code>,
 <code>crui::pictures</code>, <code>crui::placed_picture</code>,
-<code>crui::picture_panel</code>, <code>crui::area</code> and
+<code>crui::picture_panel</code>, <code>crui::kept_frames</code>,
+<code>crui::kept_frames_for</code>, <code>crui::pictures_for</code>,
+<code>crui::screen_memory</code>, <code>crui::drawn_lines</code>,
+<code>crui::whole_frame_panel</code>, <code>crui::area</code> and
 <code>crui::in_loop</code>, as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
 lists them; <code>&lt;crui/host.hpp&gt;</code> declares
