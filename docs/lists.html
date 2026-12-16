@@ -96,7 +96,7 @@
 <li><a href="../docs/application.html">Application and loop</a></li>
 <li><a href="../docs/input.html">A pointer</a></li>
 <li><a href="../docs/encoder.html">A rotary encoder</a></li>
-<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
 <li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
 <li><a href="../docs/settings.html">Project settings</a></li>
 <li><a href="../docs/targets.html">Targets</a></li>
@@ -359,6 +359,103 @@ that waits for a tap on the card's delete button:</p>
 }
 </code></pre>
 </figure>
+<h3 id="show-a-long-list-in-a-window">Show a long list in a window</h3>
+<p><code>crui::each</code> builds the widgets of every row. A list of
+hundreds of rows on a small display is shown with
+<code>crui::each_visible</code>: the widget that holds it is a window,
+and it keeps the widgets of the rows the window shows and of no
+other.</p>
+<p><img src="media/long_list.png"
+alt="Days 200 to 204 of a year as dark rows; the top edge cuts day 200" /></p>
+<p>The list has no key here, and where it stands is a state of a
+length:</p>
+<figure class="code"><figcaption><span>examples/long_list/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">struct</span> day {
+  <span class="t">crui::counter</span> number;
+  <span class="k">const</span> <span class="k">char</span>* weekday;
+};
+
+<span class="k">constexpr</span> <span class="k">int</span> days = <span class="n">365</span>;
+<span class="k">constinit</span> <span class="t">crui::list</span>&lt;day, days&gt; year;
+<span class="k">constinit</span> <span class="t">crui::state</span> pan{<span class="n">0</span> * px};  <span class="c">// how far the list has moved</span>
+</code></pre>
+</figure>
+<p>The options say three things. <code>.at</code> is the state: row 0
+starts that far above the window's top, so a larger number moves the
+list up. <code>.row_size</code> is the way from the start of one row to
+the start of the next, in pixels. <code>.rows</code> is how many rows
+are kept: as many as the window shows at once, with the one its edges
+cut while the list moves.</p>
+<figure class="code"><figcaption><span>examples/long_list/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">int</span> row    = tok.size.row-&gt;raw();
+<span class="k">constexpr</span> <span class="k">int</span> window = tok.size.window-&gt;raw();
+<span class="c">// Five rows fit the window, and while the list moves its edges cut a sixth.</span>
+<span class="k">constexpr</span> <span class="k">int</span> kept = window / row + <span class="n">1</span>;
+
+<span class="k">constexpr</span> <span class="k">auto</span> day_row = <span class="t">crui::group</span>(
+  {
+    .size = {<span class="n">100</span> * pct, (row - tok.space.between-&gt;raw()) * px},
+    .style = {
+      .bg_color = tok.color.row,
+      .bg_opa   = tok.opacity.opaque,
+      .pad_all  = tok.space.edge,
+      .radius   = tok.radius.row,
+    },
+  },
+  <span class="t">crui::label</span>({
+    .align = <span class="s">&quot;left_mid&quot;</span>,
+    .text  = <span class="t">crui::bind</span>(&amp;day::number, <span class="s">&quot;Day {}&quot;</span>),
+    .style = {.text_color = tok.color.text},
+  }),
+  <span class="t">crui::label</span>({
+    .align = <span class="s">&quot;right_mid&quot;</span>,
+    .text  = <span class="t">crui::bind</span>(&amp;day::weekday),
+    .style = {.text_color = tok.color.quiet},
+  })
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
+  {
+    .size = {tok.size.across, tok.size.window},
+    .style =
+      {.bg_color = tok.color.screen, .bg_opa = tok.opacity.opaque, .pad_hor = tok.space.edge},
+  },
+  <span class="t">crui::each_visible</span>(year, {.at = <span class="t">crui::bind</span>(pan), .row_size = row * px, .rows = kept}, day_row)
+);
+</code></pre>
+</figure>
+<p>The kept rows are built once, at the mount. Setting the state moves
+them, and a row that comes into the window takes the widgets of the one
+that left: its bound fields are set, and nothing is built or
+deleted.</p>
+<figure class="code"><figcaption><span>examples/long_list/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="c">// Day 200 a third of a row above the window&#x27;s top: the widgets are the same six.</span>
+  <span class="k">constexpr</span> <span class="k">int</span> first = <span class="n">199</span>;
+  pan                 = (first * row + row / <span class="n">3</span>) * px;
+</code></pre>
+</figure>
+<p>A move over time is an animation of the state,
+<code>co_await crui::animate(pan, to, 220 * ms)</code>, as for any state
+of one number: see <a
+href="animation.html#a-state-that-moves">Animation</a>. A turn of an
+encoder or a swipe that moves the list by one row is a handler that
+starts such a move.</p>
+<p>A change of the list reaches the window as it reaches
+<code>crui::each</code>: <code>update()</code> sets the widgets of that
+row again if the window shows it, and an insert, an erase or a move
+shows the rows that now stand in the window. Before the first row and
+after the last the window is empty.</p>
+<p>The rows stand from the window's top downward, each the row
+template's own size. The window places them itself, so a layout of the
+widget that holds them does not move them, and the window does not
+scroll: only the state moves the list.</p>
+<p>A handler of a row may move the list while the window sets the row:
+the window then shows the place the state has in the end. It must not
+change the list then, as under <code>crui::each</code>: that breaks the
+list's precondition.</p>
+<p>A label shows a text of its row where it lies, with no copy. A kept
+widget that shows no row any more shows an empty row, so a row that goes
+takes no text from under a widget.</p>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>A key must say what it is. A plain <code>int</code> is refused:</p>
 <figure class="code"><figcaption><span>tests/fail/each_plain_key.cpp</span><span>C++26</span></figcaption>
@@ -428,6 +525,25 @@ that waits for a tap on the card's delete button:</p>
 (<code>each_selected_wrong_type</code>);</li>
 <li>an id that the row template does not have
 (<code>row_view_unknown_id</code>).</li>
+</ul>
+<p>For a window on a list the compiler also refuses:</p>
+<ul>
+<li>no state for the list's place, or a state that is no length
+(<code>each_visible_no_place</code>,
+<code>each_visible_place_wrong_type</code>);</li>
+<li>a row size that is no number of pixels, or none
+(<code>each_visible_row_size</code>);</li>
+<li>no number of kept rows (<code>each_visible_no_rows</code>);</li>
+<li>a call with no options, or with a row template that is no widget
+(<code>each_visible_no_options</code>,
+<code>each_visible_row_not_a_tree</code>);</li>
+<li>a row template whose own widget sets <code>.y</code> or
+<code>.align</code>, because the window places its rows
+(<code>each_visible_row_placed</code>,
+<code>each_visible_row_aligned</code>);</li>
+<li>a row type that cannot be made without arguments: a kept widget that
+shows no row shows an empty one
+(<code>each_visible_row_no_default</code>).</li>
 </ul>
 <h2 id="what-it-costs">What it costs</h2>
 <div class="table" tabindex="0"><table>
@@ -509,12 +625,17 @@ a first program.</li>
 </ul>
 <h2 id="limits">Limits</h2>
 <ul>
-<li>A list holds at most N rows, and builds the widgets of every row,
-also of rows scrolled out of sight.</li>
+<li>A list holds at most N rows. <code>crui::each</code> builds the
+widgets of every row, also of rows scrolled out of sight;
+<code>crui::each_visible</code> builds the kept rows only.</li>
+<li>A window on a list moves from top to bottom, has rows of one size,
+follows a state and not the finger, and has no selected row and no
+<code>.on_row</code> yet.</li>
 <li>A view cannot sort or filter a list: it shows the rows in the list's
 order.</li>
 <li>A row template cannot hold a node that keeps run-time storage, such
-as a <code>crui::one_of</code> (<code>each_row_storage</code>).</li>
+as a <code>crui::one_of</code> (<code>each_row_storage</code>,
+<code>each_visible_row_storage</code>).</li>
 <li>The keys move the focus in the order the rows were built, which an
 insert or a move does not change.</li>
 <li>A row template that follows <code>.selected</code> cannot set
@@ -526,8 +647,9 @@ href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <h2 id="names">Names</h2>
 <p><code>&lt;crui/list.hpp&gt;</code> declares <code>crui::list</code>,
 <code>crui::list_error</code>, <code>crui::each</code>,
-<code>crui::row_view</code> and the <code>crui::bind</code> of a field,
-as <a
+<code>crui::each_visible</code> with its
+<code>crui::visible_options</code>, <code>crui::row_view</code> and the
+<code>crui::bind</code> of a field, as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
 lists them. The properties a row template can set, and the names in
 quotes they take, are in the reference data: <a

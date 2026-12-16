@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>A watch on a round display: CppReflectUI</title>
-<meta name="description" content="A whole application to read before you start your own: eight screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
+<meta name="description" content="A whole application to read before you start your own: nine screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/watch.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="A watch on a round display: CppReflectUI">
-<meta property="og:description" content="A whole application to read before you start your own: eight screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
+<meta property="og:description" content="A whole application to read before you start your own: nine screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/watch.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A watch on a round display: CppReflectUI", "description": "A whole application to read before you start your own: eight screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.", "url": "https://cppreflectui.github.io/docs/watch.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A watch on a round display: CppReflectUI", "description": "A whole application to read before you start your own: nine screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.", "url": "https://cppreflectui.github.io/docs/watch.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="watch.md">
@@ -96,7 +96,7 @@
 <li><a href="../docs/application.html">Application and loop</a></li>
 <li><a href="../docs/input.html">A pointer</a></li>
 <li><a href="../docs/encoder.html">A rotary encoder</a></li>
-<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
 <li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
 <li><a href="../docs/settings.html">Project settings</a></li>
 <li><a href="../docs/targets.html">Targets</a></li>
@@ -131,7 +131,7 @@
   </nav>
   <main id="main" class="doc-body">
 <h1 id="a-watch-on-a-round-display">A watch on a round display</h1>
-<p>A whole application to read before you start your own: eight screens
+<p>A whole application to read before you start your own: nine screens
 of a watch on a round display, turned by a bezel and moved by a finger.
 It lives in <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">examples/watch</a>,
 and every picture on this page is written by its test.</p>
@@ -199,11 +199,17 @@ alt="The options of the route" /></td>
 <td><img src="media/watch-media.png" alt="The player" /></td>
 <td>A turn is the next track, or the one before</td>
 </tr>
+<tr>
+<td>Agenda</td>
+<td><img src="media/watch-agenda.png" alt="Today&#39;s entries" /></td>
+<td>A turn brings the next entry to the centre</td>
+</tr>
 </tbody>
 </table></div>
 <p>The first four lie side by side: a swipe to the left or to the right
-changes the screen too. The other four are opened from the launcher,
-come up from below, and leave by a swipe down.</p>
+changes the screen too, except on the launcher, where a finger drags the
+grid. The other five are opened from the launcher, come up from below,
+and leave by a swipe down.</p>
 <p>What a device would measure stands still here: the time of day, the
 distance to the turn, how far a track has played.</p>
 <h2 id="the-screens-are-an-enum-and-a-state">The screens are an enum and
@@ -222,7 +228,8 @@ enum class screen {
   navigation,
   map_options,
   notification,
-  media
+  media,
+  agenda
 };
 
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;screen&gt; current{screen::face};
@@ -253,8 +260,8 @@ inline <span class="k">void</span> swiped_down(<span class="t">crui::swipe</span
 </code></pre>
 </figure>
 <p><a href="state.html">State and bindings</a> explains a state, and <a
-href="gestures.html">Swipes, holds</a> the swipe that <code>swiped</code>
-takes.</p>
+href="gestures.html">Swipes, holds and drags</a> the swipe that
+<code>swiped</code> takes.</p>
 <h2 id="pages-that-follow-the-state">Pages that follow the state</h2>
 <p>The frame of the watch is one <code>crui::shown</code> over that
 state. Each arm names a page that is defined in a file of its own, so
@@ -299,7 +306,8 @@ transitions in its arm.</p>
     <span class="t">crui::is</span>&lt;screen::notification&gt;(
       notification_page, {.enter = from_below, .leave_back = to_below}
     ),
-    <span class="t">crui::is</span>&lt;screen::media&gt;(media_page, {.enter = from_below, .leave_back = to_below})
+    <span class="t">crui::is</span>&lt;screen::media&gt;(media_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::agenda&gt;(agenda_page, {.enter = from_below, .leave_back = to_below})
   )
 );
 </code></pre>
@@ -381,9 +389,11 @@ a turn, and <a href="looks.html">Looks</a> a look.</p>
 positions that follow a state</h2>
 <p>Thirty-five applications stand like bricks on a grid larger than the
 face. The grid stands at one place, held by two states, and where a tile
-is and how large it is drawn are computed from them. An animation moves
-the two states to the choice, so a newer move takes over from where the
-grid stands.</p>
+is and how large it is drawn are computed from them. A finger drags the
+grid: the two states follow it (<code>crui::dragged</code>), and on
+release the grid comes to rest on the nearest tile. An animation moves
+the two states to the choice, so a newer move, or a finger, takes over
+from where the grid stands.</p>
 <p><img src="media/watch-launcher-moving.png"
 alt="The grid on its way to the next application" /></p>
 <figure class="code"><figcaption><span>examples/watch/screens/launcher.cpp</span><span>C++26</span></figcaption>
@@ -409,23 +419,9 @@ alt="The grid on its way to the next application" /></p>
   choose(to &lt; <span class="n">0</span> ? <span class="n">0</span> : to &gt; last ? last : to);
 }
 
-<span class="c">// A swipe moves the grid by one tile, and stops at its edges.</span>
-<span class="k">void</span> moved(<span class="t">crui::swipe</span> way) {
-  <span class="k">const</span> <span class="k">int</span> at     = chosen.get().value;
-  <span class="k">const</span> <span class="k">int</span> column = at % columns;
-  <span class="k">if</span> (way == <span class="t">crui::swipe::left</span> &amp;&amp; column &lt; columns - <span class="n">1</span>) choose(at + <span class="n">1</span>);
-  <span class="k">if</span> (way == <span class="t">crui::swipe::right</span> &amp;&amp; column &gt; <span class="n">0</span>) choose(at - <span class="n">1</span>);
-  <span class="k">if</span> (way == <span class="t">crui::swipe::up</span>) choose(at + columns);
-  <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>) choose(at - columns);
-}
-
-<span class="c">// A swipe down that starts at the top edge leaves the launcher for the face. Any other swipe</span>
-<span class="c">// that starts there moves the grid, as one that starts lower does.</span>
+<span class="c">// A swipe down that starts at the top edge leaves the launcher for the face.</span>
 <span class="k">void</span> swiped_at_the_top(<span class="t">crui::swipe</span> way) {
-  <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>)
-    current = screen::face;
-  <span class="k">else</span>
-    moved(way);
+  <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>) current = screen::face;
 }
 </code></pre>
 </figure>
@@ -433,7 +429,20 @@ alt="The grid on its way to the next application" /></p>
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/launcher.cpp">screens/launcher.cpp</a>:
 <code>.x</code> and <code>.y</code> of a tile are bound to its computed
 place. <a href="animation.html">Animation</a> explains an animation that
-moves a state.</p>
+moves a state, and <a href="gestures.html">Swipes, holds and drags</a> a
+drag.</p>
+<h2 id="the-agenda-a-long-list-through-a-window">The agenda: a long list
+through a window</h2>
+<p>The agenda holds three days of entries and builds the widgets of six
+rows. <code>crui::each_visible</code> shows the rows that a window
+covers; the list stands where a state says, and a turn or a finger moves
+that state. A swipe to the left is the next day, and one to the right
+the day before.</p>
+<p><img src="media/watch-agenda.png"
+alt="Today&#39;s entries, the next one at the centre" /></p>
+<p>The screen is <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/agenda.cpp">screens/agenda.cpp</a>, and
+<a href="lists.html">Lists</a> explains the window.</p>
 <h2 id="the-design">The design</h2>
 <p>The watch has one token file, <code>design/tokens.json</code>, read
 over Signal's dark file: its looks name Signal's colours, so the file
@@ -460,10 +469,8 @@ ctest --preset host-v96 -R example_watch
 target <code>watch_window</code>.</p>
 <h2 id="what-is-not-here-yet">What is not here yet</h2>
 <ul>
-<li>The grid of the launcher does not follow the finger: a swipe moves
-it by one tile.</li>
-<li>Four screens of the mock-up are not built: the gallery of faces, the
-agenda, the game and the animated face.</li>
+<li>Three screens of the mock-up are not built: the gallery of faces,
+the game and the animated face.</li>
 <li>A reply to a message: REPLY puts the message away, as DISMISS
 does.</li>
 <li>The browser page and a board with a round display.</li>

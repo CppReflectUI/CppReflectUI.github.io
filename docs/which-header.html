@@ -96,7 +96,7 @@
 <li><a href="../docs/application.html">Application and loop</a></li>
 <li><a href="../docs/input.html">A pointer</a></li>
 <li><a href="../docs/encoder.html">A rotary encoder</a></li>
-<li><a href="../docs/gestures.html">Swipes and holds</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
 <li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
 <li><a href="../docs/settings.html">Project settings</a></li>
 <li><a href="../docs/targets.html">Targets</a></li>
@@ -175,7 +175,10 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 </tr>
 <tr>
 <td><code>&lt;crui/gesture.hpp&gt;</code></td>
-<td><code>crui::hold</code>, <code>crui::swiped</code></td>
+<td><code>crui::against_finger</code>, <code>crui::drag_options</code>,
+<code>crui::drag_speed</code>, <code>crui::dragged</code>,
+<code>crui::hold</code>, <code>crui::per_second</code>,
+<code>crui::swiped</code>, <code>crui::with_finger</code></td>
 </tr>
 <tr>
 <td><code>&lt;crui/icons.hpp&gt;</code></td>
@@ -190,8 +193,9 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 </tr>
 <tr>
 <td><code>&lt;crui/list.hpp&gt;</code></td>
-<td><code>crui::each</code>, <code>crui::list</code>,
-<code>crui::list_error</code>, <code>crui::row_view</code></td>
+<td><code>crui::each</code>, <code>crui::each_visible</code>,
+<code>crui::list</code>, <code>crui::list_error</code>,
+<code>crui::row_view</code>, <code>crui::visible_options</code></td>
 </tr>
 <tr>
 <td><code>&lt;crui/look.hpp&gt;</code></td>
