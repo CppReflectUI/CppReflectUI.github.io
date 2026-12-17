@@ -408,14 +408,14 @@ alt="The grid on its way to the next application" /></p>
 
 <span class="k">void</span> choose(<span class="k">int</span> at) {
   <span class="k">if</span> (at &lt; <span class="n">0</span> || at &gt; last) <span class="k">return</span>;
-  chosen = application{at};
+  heading = application{at};
   <span class="t">crui::spawn</span>(rest_x(grid_x(at)));
   <span class="t">crui::spawn</span>(rest_y(grid_y(at)));
 }
 
 <span class="c">// A turn of the bezel goes to the next application, in reading order.</span>
 <span class="k">void</span> turned(<span class="t">crui::counter</span> steps) {
-  <span class="k">const</span> <span class="k">int</span> to = chosen.get().value + steps.value;
+  <span class="k">const</span> <span class="k">int</span> to = heading.get().value + steps.value;
   choose(to &lt; <span class="n">0</span> ? <span class="n">0</span> : to &gt; last ? last : to);
 }
 
