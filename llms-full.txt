@@ -175,7 +175,7 @@ The table is written from what each header declares, read by reflection (`docs/r
 |---|---|
 | `<crui/encoded_image.hpp>` | `crui::encoded_image` |
 | `<crui/encoder.hpp>` | `crui::encoder`, `crui::encoder_feed`, `crui::encoder_feeder`, `crui::most_encoder_samples`, `crui::turned` |
-| `<crui/font.hpp>` | `crui::ascii_plus`, `crui::face_file`, `crui::font`, `crui::latin1`, `crui::latin1_plus`, `crui::typeface` |
+| `<crui/font.hpp>` | `crui::ascii_plus`, `crui::face_file`, `crui::font`, `crui::latin1`, `crui::latin1_plus`, `crui::sized_font`, `crui::typeface` |
 | `<crui/gesture.hpp>` | `crui::against_finger`, `crui::drag_options`, `crui::drag_speed`, `crui::dragged`, `crui::hold`, `crui::per_second`, `crui::swiped`, `crui::with_finger` |
 | `<crui/icons.hpp>` | `crui::glyph`, `crui::glyphs`, `crui::icon` |
 | `<crui/image.hpp>` | `crui::decoded_image`, `crui::image_file`, `crui::image_object`, `crui::image_of`, `crui::mask_file` |
@@ -6297,6 +6297,15 @@ crui::label({.text = "12", .style = crui::style({.text_font = crui::bind(digits,
 - The third value names the characters, and the fourth the step: `sizes(20 * px, 40 * px, "0123456789", 4 * px)`. The step is 2 px when you leave it out.
 - Each size is a font of its own in flash. Name only the characters you show.
 - It binds in the `.style` of a widget in a constexpr tree, as other bound values do.
+
+A range is the most expensive thing a file can draw, so draw it in a file of its own when it is large. A header declares it with `extern`, every other file names it and draws nothing, and the file that defines it sees the declaration too:
+
+<!-- snippet: tests/sized_font_file.cpp shared -->
+```cpp
+extern const crui::sized_font shared_digits;  // the header's line: without it, a const stays in its file
+
+constinit const crui::sized_font shared_digits = crui::font<barlow_ttf>.sizes(20 * px, 24 * px, "0123456789", 4 * px);
+```
 
 ## What a font costs
 

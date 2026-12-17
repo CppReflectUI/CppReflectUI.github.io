@@ -419,6 +419,16 @@ you show.</li>
 <li>It binds in the <code>.style</code> of a widget in a constexpr tree,
 as other bound values do.</li>
 </ul>
+<p>A range is the most expensive thing a file can draw, so draw it in a
+file of its own when it is large. A header declares it with
+<code>extern</code>, every other file names it and draws nothing, and
+the file that defines it sees the declaration too:</p>
+<figure class="code"><figcaption><span>tests/sized_font_file.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>extern <span class="k">const</span> <span class="t">crui::sized_font</span> shared_digits;  <span class="c">// the header&#x27;s line: without it, a const stays in its file</span>
+
+<span class="k">constinit</span> <span class="k">const</span> <span class="t">crui::sized_font</span> shared_digits = <span class="t">crui::font</span>&lt;barlow_ttf&gt;.sizes(<span class="n">20</span> * px, <span class="n">24</span> * px, <span class="s">&quot;0123456789&quot;</span>, <span class="n">4</span> * px);
+</code></pre>
+</figure>
 <h2 id="what-a-font-costs">What a font costs</h2>
 <p>Barlow Medium with its 95 characters, measured on 2026-12-02 with <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>:
