@@ -347,6 +347,34 @@ ESP-IDF's environment loaded:</p>
 <p>LVGL's heap lies in the extra RAM, which keeps the chip's own RAM
 free for radios and audio; the pages slid no slower for it on the board
 (2026-12-16).</p>
+<p>The nightly run builds this port in an image with ESP-IDF at that
+commit, with the components that <code>dependencies.lock</code> pins,
+and fails when the build fails or changes the lock
+(<code>tools/esp32s3-run.sh</code>). It runs nothing, and a pull request
+does not build the port. It judges three sizes of the program in bytes
+(<code>tools/metrics/probes.json</code>, kind <code>size</code>):</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Size</th>
+<th scope="col">Fails the night above its baseline by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flash: what the application image holds</td>
+<td>4,096 bytes</td>
+</tr>
+<tr>
+<td>The chip's own RAM, code included</td>
+<td>1,024 bytes</td>
+</tr>
+<tr>
+<td>The extra RAM, where LVGL's heap lies</td>
+<td>1,024 bytes</td>
+</tr>
+</tbody>
+</table></div>
 <p>The port starts no radio, no audio and no sensor yet: the face, the
 pages and touch.</p>
 <h2 id="a-browser">A browser</h2>
