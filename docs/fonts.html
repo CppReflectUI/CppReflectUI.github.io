@@ -394,6 +394,31 @@ CppReflectUI is added: <code>set(CPPREFLECTUI_TTF ON)</code>.</li>
 code, and heap for the glyphs it has drawn.</li>
 <li>A theme cannot hold such a font, because a theme is a constant.</li>
 </ul>
+<h2 id="a-size-from-a-few-drawn-by-the-compiler">A size from a few drawn
+by the compiler</h2>
+<p>Where the size changes within a range that you know, the compiler
+draws a font for each step of it, and the device only picks one:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="c">// 20, 22, ... 28 px, the digits only</span>
+<span class="k">constexpr</span> <span class="k">auto</span> digits = <span class="t">crui::font</span>&lt;barlow_ttf&gt;.sizes(<span class="n">20</span> * px, <span class="n">28</span> * px, <span class="s">&quot;0123456789&quot;</span>);
+
+<span class="k">constinit</span> <span class="t">crui::state</span> size{<span class="n">20</span> * px};
+<span class="t">crui::label</span>({.text = <span class="s">&quot;12&quot;</span>, .style = <span class="t">crui::style</span>({.text_font = <span class="t">crui::bind</span>(digits, size)})})
+</code></pre>
+</figure>
+<ul>
+<li>The size comes from a <code>crui::state</code> or a
+<code>crui::computed</code> of a length. A size between two fonts takes
+the smaller one, so a text never grows past the room you computed for
+it.</li>
+<li>The third value names the characters, and the fourth the step:
+<code>sizes(20 * px, 40 * px, "0123456789", 4 * px)</code>. The step is
+2 px when you leave it out.</li>
+<li>Each size is a font of its own in flash. Name only the characters
+you show.</li>
+<li>It binds in the <code>.style</code> of a widget in a constexpr tree,
+as other bound values do.</li>
+</ul>
 <h2 id="what-a-font-costs">What a font costs</h2>
 <p>Barlow Medium with its 95 characters, measured on 2026-12-02 with <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>:
