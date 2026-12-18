@@ -369,6 +369,9 @@ alt="The volume: a ring, the number and two buttons" /></p>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; clock{<span class="s">&quot;10:09&quot;</span>};
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; date{<span class="s">&quot;THU 10 DEC&quot;</span>};
 
+<span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
+
 <span class="c">// The volume, in percent of the loudest.</span>
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> volume_step{<span class="n">5</span>};
