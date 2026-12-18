@@ -365,8 +365,9 @@ alt="The volume: a ring, the number and two buttons" /></p>
 </figure>
 <p>What the turn changes is ordinary state:</p>
 <figure class="code"><figcaption><span>examples/watch/state.hpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="c">// The time of day, as the watch shows it. The platform&#x27;s clock writes it; here it stands still.</span>
+<pre tabindex="0"><code><span class="c">// The time of day and the date, as the watch shows them. The platform&#x27;s clock writes them; here they stand still.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; clock{<span class="s">&quot;10:09&quot;</span>};
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; date{<span class="s">&quot;THU 10 DEC&quot;</span>};
 
 <span class="c">// The volume, in percent of the loudest.</span>
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
