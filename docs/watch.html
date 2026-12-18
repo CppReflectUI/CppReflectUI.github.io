@@ -372,6 +372,29 @@ inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<s
 <span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
 
+<span class="c">// The newest message, as its screen shows it. The platform writes it; here it stands still.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; message_kind{<span class="s">&quot;CALENDAR&quot;</span>};
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; message_title{<span class="s">&quot;REVIEW&quot;</span>};
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; message_text{<span class="s">&quot;Starts in 15 minutes, room 2.&quot;</span>};
+
+<span class="c">// The screen a message was opened from, which putting it away goes back to.</span>
+inline <span class="k">constinit</span> screen before_message{screen::applications};
+
+inline <span class="k">void</span> show_message() {
+  <span class="k">if</span> (current.get() == screen::notification) <span class="k">return</span>;
+  before_message = current.get();
+  current        = screen::notification;
+}
+
+inline <span class="k">void</span> put_message_away() {
+  <span class="k">if</span> (current.get() != screen::notification) <span class="k">return</span>;
+  current        = before_message;
+  before_message = screen::applications;
+}
+
+<span class="c">// How many messages the wearer has dismissed: the platform tells the phone of each.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span> dismissed{<span class="t">crui::counter</span>{<span class="n">0</span>}};
+
 <span class="c">// The volume, in percent of the loudest.</span>
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> volume_step{<span class="n">5</span>};
