@@ -142,7 +142,7 @@ and every picture on this page is written by its test.</p>
 <p><img src="media/watch-face.png"
 alt="The watch face: the time, the date and three complications" /></p>
 <p><img src="media/watch-applications.png"
-alt="The launcher: thirty-five applications on a grid, the one at the centre chosen" /></p>
+alt="The launcher: fourteen applications on a grid, the one at the centre chosen" /></p>
 <h2 id="what-it-shows">What it shows</h2>
 <p>The watch is built from a mock-up in Signal, the built-in design
 system (<a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/design/watch/README.md">design/watch</a>). A rotary
@@ -211,14 +211,67 @@ alt="Three messages in a list" /></td>
 <td><img src="media/watch-agenda.png" alt="Today&#39;s entries" /></td>
 <td>A turn brings the next entry to the centre</td>
 </tr>
+<tr>
+<td>Weather</td>
+<td><img src="media/watch-weather.png" alt="The weather" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Timer</td>
+<td><img src="media/watch-timer.png"
+alt="The timer at five minutes" /></td>
+<td>A turn is a minute more or less, while it stands</td>
+</tr>
+<tr>
+<td>Stopwatch</td>
+<td><img src="media/watch-stopwatch.png"
+alt="The stopwatch, stopped" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Alarm</td>
+<td><img src="media/watch-alarm.png" alt="The alarm rings" /></td>
+<td>A turn is an hour, or five minutes, of its time</td>
+</tr>
+<tr>
+<td>Torch</td>
+<td><img src="media/watch-torch.png" alt="The torch, lit" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Breathing</td>
+<td><img src="media/watch-breath.png" alt="A breath in" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Water</td>
+<td><img src="media/watch-water.png" alt="Four glasses of eight" /></td>
+<td>A turn is a glass more or less</td>
+</tr>
+<tr>
+<td>Dice</td>
+<td><img src="media/watch-dice.png" alt="A die" /></td>
+<td>A turn rolls it</td>
+</tr>
+<tr>
+<td>Calculator</td>
+<td><img src="media/watch-sums.png" alt="12 x 3" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>About</td>
+<td><img src="media/watch-about.png" alt="About the watch" /></td>
+<td>Nothing</td>
+</tr>
 </tbody>
 </table></div>
 <p>The first four lie side by side: a swipe to the left or to the right
 changes the screen too, except on the launcher, where a finger drags the
-grid. The other five are opened from the launcher, come up from below,
-and leave by a swipe down.</p>
+grid. The others are opened from the launcher, come up from below, and
+leave by a swipe down. Every application of the launcher opens a screen
+that works.</p>
 <p>What a device would measure stands still here: the time of day, the
-distance to the turn, how far a track has played.</p>
+distance to the turn, how far a track has played, the weather.</p>
 <h2 id="the-screens-are-an-enum-and-a-state">The screens are an enum and
 a state</h2>
 <p>Which screen the watch shows is one <code>crui::state</code> of an
@@ -237,7 +290,17 @@ enum class screen {
   messages,
   notification,
   media,
-  agenda
+  agenda,
+  weather,
+  timer,
+  stopwatch,
+  alarm,
+  torch,
+  breath,
+  water,
+  dice,
+  sums,
+  about
 };
 
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;screen&gt; current{screen::face};
@@ -316,7 +379,17 @@ transitions in its arm.</p>
       notification_page, {.enter = from_below, .leave_back = to_below}
     ),
     <span class="t">crui::is</span>&lt;screen::media&gt;(media_page, {.enter = from_below, .leave_back = to_below}),
-    <span class="t">crui::is</span>&lt;screen::agenda&gt;(agenda_page, {.enter = from_below, .leave_back = to_below})
+    <span class="t">crui::is</span>&lt;screen::agenda&gt;(agenda_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::weather&gt;(weather_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::timer&gt;(timer_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::stopwatch&gt;(stopwatch_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::alarm&gt;(alarm_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::torch&gt;(torch_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::breath&gt;(breath_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::water&gt;(water_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::dice&gt;(dice_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::sums&gt;(sums_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::about&gt;(about_page, {.enter = from_below, .leave_back = to_below})
   )
 );
 </code></pre>
@@ -381,6 +454,9 @@ inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<s
 <span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
 
+<span class="c">// The torch: a switch of the quick settings, and an application that lights the whole face.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span> torch_on{false};
+
 <span class="c">// The volume, in percent of the loudest.</span>
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> volume_step{<span class="n">5</span>};
@@ -400,9 +476,71 @@ inline <span class="k">void</span> turn_volume(<span class="t">crui::counter</sp
 a turn, and <a href="looks.html">Looks</a> a look.</p>
 <h2 id="the-launcher-positions-that-follow-a-state">The launcher:
 positions that follow a state</h2>
-<p>Thirty-five applications stand like bricks on a grid larger than the
-face. The grid stands at one place, held by two states, and where a tile
-is and how large it is drawn are computed from them. A finger drags the
+<p>Fourteen applications stand like bricks on a grid larger than the
+face: a row of five, a row of four half a tile aside, and a row of five.
+Where each stands and the screen it opens are one table, which the
+launcher and the example's checks read.</p>
+<figure class="code"><figcaption><span>examples/watch/screens/apps.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The applications in reading order: a row of five, a row of four that stands half a tile aside, as</span>
+<span class="c">// bricks do, and a row of five again. Every one opens a screen.</span>
+enum app : <span class="k">int</span> {
+  mail,
+  map,
+  music,
+  dates,
+  sky,
+  timer,
+  stopwatch,
+  alarm,
+  torch,
+  breath,
+  water,
+  dice,
+  sums,
+  about
+};
+
+inline <span class="k">constexpr</span> <span class="t">std::array</span> opens{
+  screen::messages,
+  screen::navigation,
+  screen::media,
+  screen::agenda,
+  screen::weather,
+  screen::timer,
+  screen::stopwatch,
+  screen::alarm,
+  screen::torch,
+  screen::breath,
+  screen::water,
+  screen::dice,
+  screen::sums,
+  screen::about,
+};
+
+inline <span class="k">constexpr</span> <span class="k">int</span> last_app = static_cast&lt;<span class="k">int</span>&gt;(opens.size()) - <span class="n">1</span>;
+
+<span class="c">// The launcher opens with this one at the centre: it stands in the middle row.</span>
+inline <span class="k">constexpr</span> <span class="k">int</span> first_choice = stopwatch;
+
+inline <span class="k">constexpr</span> <span class="k">int</span> long_row  = <span class="n">5</span>;
+inline <span class="k">constexpr</span> <span class="k">int</span> short_row = long_row - <span class="n">1</span>;
+inline <span class="k">constexpr</span> <span class="k">int</span> row_pair  = long_row + short_row;
+
+<span class="k">constexpr</span> <span class="k">int</span> app_row(<span class="k">int</span> at) { <span class="k">return</span> at / row_pair * <span class="n">2</span> + (at % row_pair &gt;= long_row ? <span class="n">1</span> : <span class="n">0</span>); }
+<span class="k">constexpr</span> <span class="k">int</span> app_column(<span class="k">int</span> at) {
+  <span class="k">const</span> <span class="k">int</span> in_pair = at % row_pair;
+  <span class="k">return</span> in_pair &gt;= long_row ? in_pair - long_row : in_pair;
+}
+
+<span class="c">// Where an application stands on the grid, in pixels from the first one. A short row stands half</span>
+<span class="c">// a tile aside, so that a tile has six neighbours at nearly one distance.</span>
+inline <span class="k">constexpr</span> <span class="k">int</span> pitch = tok.layout.pitch-&gt;raw();
+<span class="k">constexpr</span> <span class="k">int</span> grid_x(<span class="k">int</span> at) { <span class="k">return</span> app_column(at) * pitch + app_row(at) % <span class="n">2</span> * pitch / <span class="n">2</span>; }
+<span class="k">constexpr</span> <span class="k">int</span> grid_y(<span class="k">int</span> at) { <span class="k">return</span> app_row(at) * pitch; }
+</code></pre>
+</figure>
+<p>The grid stands at one place, held by two states, and where a tile is
+and how large it is drawn are computed from them. A finger drags the
 grid: the two states follow it (<code>crui::dragged</code>), and on
 release the grid comes to rest on the nearest tile. An animation moves
 the two states to the choice, so a newer move, or a finger, takes over
@@ -550,6 +688,98 @@ second test for each picture compares it with the one on this page, so a
 page cannot show what the program no longer draws. The same pages run in
 a desktop window, where the mouse is the finger and the wheel is the
 bezel (<code>platform/window.cpp</code>).</p>
+<h2 id="the-small-applications-time-that-runs-as-an-animation">The small
+applications: time that runs as an animation</h2>
+<p>The stopwatch and the timer keep time while their screens are away,
+so their tasks belong to the whole program. The time moves as an
+animation of its state, a minute at a time: an animation follows the
+clock, so a slow frame loses nothing, and a stop ends the minute that
+runs.</p>
+<figure class="code"><figcaption><span>examples/watch/screens/stopwatch.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// How long the watch has run, in tenths of a second.</span>
+<span class="k">constinit</span> <span class="t">crui::state</span> ran{<span class="t">crui::counter</span>{<span class="n">0</span>}};
+<span class="k">constinit</span> <span class="t">crui::state</span> running{false};
+<span class="k">constinit</span> <span class="t">crui::computed</span> stopped{[](<span class="k">bool</span> runs) { <span class="k">return</span> !runs; }, running};
+
+<span class="k">constexpr</span> unsigned tenths_a_second  = <span class="n">10</span>;
+<span class="k">constexpr</span> unsigned seconds_a_minute = <span class="n">60</span>;
+<span class="k">constexpr</span> unsigned minutes_shown    = <span class="n">100</span>;  <span class="c">// two digits of minutes</span>
+<span class="k">constexpr</span> <span class="t">crui::counter</span> a_minute{static_cast&lt;<span class="k">int</span>&gt;(seconds_a_minute * tenths_a_second)};
+
+<span class="k">char</span> reading[sizeof <span class="s">&quot;00:00.0&quot;</span>];
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; shown{<span class="s">&quot;00:00.0&quot;</span>};
+
+<span class="k">void</span> show(<span class="t">crui::counter</span> t) {
+  <span class="k">const</span> <span class="k">auto</span> tenths = static_cast&lt;unsigned&gt;(t.value);
+  <span class="t">std::snprintf</span>(
+    reading,
+    sizeof reading,
+    <span class="s">&quot;%02u:%02u.%u&quot;</span>,
+    tenths / (seconds_a_minute * tenths_a_second) % minutes_shown,
+    tenths / tenths_a_second % seconds_a_minute,
+    tenths % tenths_a_second
+  );
+  shown = reading;
+}
+<span class="k">constinit</span> <span class="t">crui::effect</span> reading_follows{&amp;show, ran};
+
+<span class="c">// The time moves as an animation of its state, a minute at a time: an animation follows the</span>
+<span class="c">// clock, so no tenth is lost between two frames. A stop ends the minute that runs. The task</span>
+<span class="c">// belongs to the whole program: the watch runs on while its page is away.</span>
+<span class="t">crui::task</span>&lt;&gt; run() {
+  <span class="k">while</span> (running.get()) {
+    <span class="k">const</span> <span class="t">crui::counter</span> a_minute_on{ran.get().value + a_minute.value};
+    <span class="k">co_await</span> <span class="t">crui::first</span>(
+      <span class="t">crui::animate</span>(ran, a_minute_on, static_cast&lt;<span class="k">int</span>&gt;(seconds_a_minute) * <span class="t">crui::sec</span>),
+      <span class="t">crui::changed</span>(running)
+    );
+  }
+}
+
+<span class="k">void</span> start_or_stop() {
+  running = !running.get();
+  <span class="k">if</span> (running.get()) <span class="t">crui::spawn</span>(run());
+}
+
+<span class="k">void</span> set_back() {
+  running = false;
+  ran     = <span class="t">crui::counter</span>{<span class="n">0</span>};
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> stopwatch = <span class="t">crui::group</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;, .on_swiped = &amp;swiped_down}, now,
+  <span class="t">crui::group</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;safe&quot;</span>&gt;},
+    <span class="t">crui::label</span>({.text = <span class="s">&quot;STOPWATCH&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;muted&quot;</span>&gt; | label_text}),
+    <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(shown), .style = distance_text}),
+    <span class="t">crui::group</span>(
+      {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;buttons&quot;</span>&gt;},
+      <span class="t">crui::button</span>(
+        {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;square&quot;</span>&gt;, .on_clicked = &amp;set_back},
+        <span class="t">crui::icon</span>&lt;<span class="s">&quot;arrow-counter-clockwise&quot;</span>&gt;({.style = control_icons})
+      ),
+      <span class="t">crui::button</span>(
+        {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;square-fill&quot;</span>&gt;, .on_clicked = &amp;start_or_stop},
+        <span class="t">crui::icon</span>&lt;<span class="s">&quot;play&quot;</span>&gt;({.hidden = <span class="t">crui::bind</span>(running), .style = control_icons}),
+        <span class="t">crui::icon</span>&lt;<span class="s">&quot;pause&quot;</span>&gt;({.hidden = <span class="t">crui::bind</span>(stopped), .style = control_icons})
+      )
+    )
+  )
+);
+</code></pre>
+</figure>
+<p>The timer runs down the same way and puts its screen in front when
+the time is up; the alarm does so when the watch's clock shows its time.
+Breathing is a task its ring owns: it ends when the page goes. The
+others are the <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/timer.cpp">timer</a>,
+the <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/alarm.cpp">alarm</a>, the <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/torch.cpp">torch</a>, the <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/weather.cpp">weather</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/breath.cpp">breathing</a>, the <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/water.cpp">water</a>, the <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/dice.cpp">die</a>, the <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/sums.cpp">calculator</a> and <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/about.cpp">about</a>.</p>
 <h2 id="run-it">Run it</h2>
 <figure class="code"><div class="bar"><span>shell</span></div>
 <pre tabindex="0"><code>cmake --preset host-v96 &amp;&amp; cmake --build --preset host-v96 --target watch
@@ -565,6 +795,12 @@ target <code>watch_window</code>.</p>
 the game and the animated face.</li>
 <li>A reply to a message: it can be dismissed and closed, not
 answered.</li>
+<li>The weather stands still until the phone's companion application
+writes it, and the alarm and the timer show their screen without a
+sound.</li>
+<li>The calculator's keys are 70 px, below the 94 px a finger gets
+elsewhere: sixteen keys and the result do not fit the round face
+otherwise.</li>
 <li>The browser page and a board with a round display.</li>
 </ul>
 <p>The <a href="https://cppreflectui.github.io/status.html">status
