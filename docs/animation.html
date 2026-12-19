@@ -245,10 +245,14 @@ state takes over from the older one, from where the state stands, and
 the older wait gives false. The move starts where the state stands when
 the task waits for it, also when the animation was made earlier. The way
 between the two ends is at most 1,048,576 (2^20): LVGL works the values
-between them out in 32 bits, and a longer way is a contract violation.
-No widget ends the task that waits, so spawn it with the owner it
-belongs to. The state outlives its animation, as a
-<code>constinit</code> global does.</p>
+between them out in 32 bits, and a longer way is a contract violation. A
+curve that goes far past its end shortens that way by as much as it goes
+(to half for a curve that goes to four times its end), and a path that
+leaves its two ends needs room for those values within 32 bits. Both are
+checked when the task waits, with the value the state has then. No
+widget ends the task that waits, so spawn it with the owner it belongs
+to. The state outlives its animation, as a <code>constinit</code> global
+does.</p>
 <h2 id="how-the-value-moves">How the value moves</h2>
 <p>A fourth argument says how the value moves:</p>
 <ul>
