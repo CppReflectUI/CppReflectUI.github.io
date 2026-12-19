@@ -136,8 +136,9 @@ of a watch on a round display, turned by a bezel and moved by a finger.
 It lives in <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">examples/watch</a>,
 and every picture on this page is written by its test.</p>
 <p>Header: none of its own. It uses <code>&lt;crui/crui.hpp&gt;</code>,
-<code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>
-and <code>&lt;crui/icons.hpp&gt;</code> in the code of this page.</p>
+<code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>,
+<code>&lt;crui/list.hpp&gt;</code> and
+<code>&lt;crui/icons.hpp&gt;</code> in the code of this page.</p>
 <p><img src="media/watch-face.png"
 alt="The watch face: the time, the date and three complications" /></p>
 <p><img src="media/watch-applications.png"
@@ -190,6 +191,12 @@ alt="The options of the route" /></td>
 <td>A turn moves the focus, a press switches the focused choice</td>
 </tr>
 <tr>
+<td>Messages</td>
+<td><img src="media/watch-messages.png"
+alt="Three messages in a list" /></td>
+<td>A tap on a message opens it; DISMISS clears it on the phone too</td>
+</tr>
+<tr>
 <td>Notification</td>
 <td><img src="media/watch-notification.png" alt="A message" /></td>
 <td>A turn moves the focus between the two answers</td>
@@ -227,6 +234,7 @@ enum class screen {
   applications,
   navigation,
   map_options,
+  messages,
   notification,
   media,
   agenda
@@ -303,6 +311,7 @@ transitions in its arm.</p>
     ),
     <span class="t">crui::is</span>&lt;screen::navigation&gt;(navigation_page, {.enter = from_below, .leave_back = to_below}),
     <span class="t">crui::is</span>&lt;screen::map_options&gt;(map_options_page, {.enter = from_below, .leave_back = to_below}),
+    <span class="t">crui::is</span>&lt;screen::messages&gt;(messages_page, {.enter = from_below, .leave_back = to_below}),
     <span class="t">crui::is</span>&lt;screen::notification&gt;(
       notification_page, {.enter = from_below, .leave_back = to_below}
     ),
@@ -371,29 +380,6 @@ inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<s
 
 <span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
-
-<span class="c">// The newest message, as its screen shows it. The platform writes it; here it stands still.</span>
-inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; message_kind{<span class="s">&quot;CALENDAR&quot;</span>};
-inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; message_title{<span class="s">&quot;REVIEW&quot;</span>};
-inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; message_text{<span class="s">&quot;Starts in 15 minutes, room 2.&quot;</span>};
-
-<span class="c">// The screen a message was opened from, which putting it away goes back to.</span>
-inline <span class="k">constinit</span> screen before_message{screen::applications};
-
-inline <span class="k">void</span> show_message() {
-  <span class="k">if</span> (current.get() == screen::notification) <span class="k">return</span>;
-  before_message = current.get();
-  current        = screen::notification;
-}
-
-inline <span class="k">void</span> put_message_away() {
-  <span class="k">if</span> (current.get() != screen::notification) <span class="k">return</span>;
-  current        = before_message;
-  before_message = screen::applications;
-}
-
-<span class="c">// How many messages the wearer has dismissed: the platform tells the phone of each.</span>
-inline <span class="k">constinit</span> <span class="t">crui::state</span> dismissed{<span class="t">crui::counter</span>{<span class="n">0</span>}};
 
 <span class="c">// The volume, in percent of the loudest.</span>
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
@@ -470,6 +456,85 @@ alt="Today&#39;s entries, the next one at the centre" /></p>
 <p>The screen is <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/agenda.cpp">screens/agenda.cpp</a>, and
 <a href="lists.html">Lists</a> explains the window.</p>
+<h2 id="the-messages-a-list-the-phone-fills">The messages: a list the
+phone fills</h2>
+<p>The messages the phone still has are a <code>crui::list</code> of
+eight rows, newest first. The platform adds a message when the phone
+tells of it and takes it away when the phone clears it; a ninth pushes
+the oldest out.</p>
+<figure class="code"><figcaption><span>examples/watch/messages.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The phone&#x27;s number of a message. No message has 0.</span>
+<span class="k">struct</span> message_id {
+  <span class="t">std::uint32_t</span> value;
+};
+
+inline <span class="k">constexpr</span> <span class="t">std::size_t</span> message_kind_bytes = <span class="n">25</span>;
+inline <span class="k">constexpr</span> <span class="t">std::size_t</span> message_text_bytes = <span class="n">241</span>;
+
+<span class="k">struct</span> message {
+  message_id id;  <span class="c">// names the row</span>
+  <span class="k">char</span> kind[message_kind_bytes];
+  <span class="k">char</span> title[message_text_bytes];
+  <span class="k">char</span> text[message_text_bytes];
+};
+
+<span class="c">// The watch keeps the newest eight: a ninth pushes the oldest out.</span>
+inline <span class="k">constexpr</span> <span class="t">std::size_t</span> most_messages = <span class="n">8</span>;
+inline <span class="k">constinit</span> <span class="t">crui::list</span>&lt;message, most_messages&gt; messages;
+</code></pre>
+</figure>
+<p>The list's page shows a row for each message with
+<code>crui::each</code>. A row is a button, and a task that belongs to
+the row opens its message at each tap: <code>.on_row</code> starts it,
+and it ends when the row goes.</p>
+<figure class="code"><figcaption><span>examples/watch/screens/messages.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::computed</span> has_messages{
+  [](<span class="t">crui::counter</span> n) { <span class="k">return</span> n.value &gt; <span class="n">0</span>; }, messages.count()
+};
+
+<span class="c">// One message: which app sent it, and its title on one line.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> message_row = <span class="t">crui::button</span>(
+  {.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;message-row&quot;</span>&gt;},
+  <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(&amp;message::kind), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;advice&quot;</span>&gt; | label_text}),
+  <span class="t">crui::label</span>({
+    .long_mode = <span class="s">&quot;dots&quot;</span>,
+    .text      = <span class="t">crui::bind</span>(&amp;message::title),
+    .width     = <span class="n">100</span> * pct,
+    .style     = title_text,
+  })
+);
+
+<span class="c">// A tap on a row opens its message, each time. The task ends with the row.</span>
+<span class="t">crui::task</span>&lt;&gt; open_on_tap(<span class="t">crui::obj</span> row, message_id id) {
+  <span class="k">for</span> (;;) {
+    <span class="k">co_await</span> row.next().clicked;
+    open_message(id);
+  }
+}
+
+<span class="k">void</span> start_row(<span class="t">crui::obj</span> row, <span class="k">const</span> message&amp; m) { <span class="t">crui::spawn</span>(open_on_tap(row, m.id), row); }
+
+<span class="k">constexpr</span> <span class="k">auto</span> list = <span class="t">crui::group</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;, .on_swiped = &amp;swiped_down},
+  <span class="t">crui::group</span>(
+    {.scroll_dir = <span class="s">&quot;ver&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;message-page&quot;</span>&gt;},
+    <span class="t">crui::label</span>({.text = <span class="s">&quot;MESSAGES&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;muted&quot;</span>&gt; | label_text}),
+    <span class="t">crui::label</span>({
+      .hidden = <span class="t">crui::bind</span>(has_messages),
+      .text   = <span class="s">&quot;Nothing waits on the phone.&quot;</span>,
+      .style  = message_body,
+    }),
+    <span class="t">crui::each</span>(messages, &amp;message::id, {.on_row = &amp;start_row}, message_row)
+  ),
+  <span class="t">crui::group</span>({.scroll_dir = <span class="s">&quot;none&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;edge&quot;</span>&gt;, .on_swiped = &amp;swiped_down}), now
+);
+</code></pre>
+</figure>
+<p>A message that arrives is shown at once, over whatever screen is
+open, and stays in the list when it is closed. DISMISS takes it off the
+list and the platform tells the phone, which clears it there. The
+board's side of this is <code>ports/esp32s3_amoled_175</code>: Apple's
+notification service over Bluetooth LE.</p>
 <h2 id="the-design">The design</h2>
 <p>The watch has one token file, <code>design/tokens.json</code>, read
 over Signal's dark file: its looks name Signal's colours, so the file
@@ -498,8 +563,8 @@ target <code>watch_window</code>.</p>
 <ul>
 <li>Three screens of the mock-up are not built: the gallery of faces,
 the game and the animated face.</li>
-<li>A reply to a message: REPLY puts the message away, as DISMISS
-does.</li>
+<li>A reply to a message: it can be dismissed and closed, not
+answered.</li>
 <li>The browser page and a board with a round display.</li>
 </ul>
 <p>The <a href="https://cppreflectui.github.io/status.html">status
