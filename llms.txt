@@ -90,6 +90,7 @@ Every page below is Markdown. Most code blocks come from files that the project'
 - [Scenarios: tests as the user meets the program](https://cppreflectui.github.io/docs/scenarios.md): A scenario is a test of a program from its user's side: a finger goes down, a page comes in from the right, a tile follows the finger and never jumps back. It is written as a task whose steps each carry a sentence, so a person can read the test, and the report made from it, without reading code.
 - [Project settings](https://cppreflectui.github.io/docs/settings.md): A program names one settings file, cppreflectui.json, and every file of the program reads it. It says what the program may use, how strict CppReflectUI is, and what the compiler may do. A part of CppReflectUI that the file forbids is a compile error that names the key.
 - [Targets](https://cppreflectui.github.io/docs/targets.md): Where a program of CppReflectUI runs: a desktop, a microcontroller, and, as an experiment, a browser.
+- [Page memory](https://cppreflectui.github.io/docs/page-memory.md): With page memory, each page of crui::shown is built in a block of memory of its own, and the block goes back with the page as a whole. Pages that come and go then leave no holes in LVGL's heap. The compiler works out each block's size from the page's tree. No screen changes: it is an option of the build.
 
 ## Growing
 
