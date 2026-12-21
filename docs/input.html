@@ -294,6 +294,12 @@ mends itself, because the next report says where the fingers are.</li>
 <code>feed.seen(points)</code>.</li>
 <li>It takes the thresholds of the gestures as a pointer does:
 <code>crui::touch panel{display, tok.gesture}</code>.</li>
+<li>The desk window (<code>examples/platform/sdl_window.hpp</code>)
+feeds one: holding Option while dragging adds a second finger across the
+middle of the window, and two fingers on the trackpad are two fingers of
+the panel. The watch's board feeds one from the touch chip's own report,
+which the board reads itself, because the vendor's driver keeps one
+point.</li>
 </ul>
 <h2 id="other-devices">Other devices</h2>
 <p>A knob, a jog wheel or a bezel is a <code>crui::encoder</code>: see
