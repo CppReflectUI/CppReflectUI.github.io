@@ -136,7 +136,8 @@
 of the program tied to a display, as the display is tied to the
 application. It is in its own header:
 <code>#include &lt;crui/pointer.hpp&gt;</code>.</p>
-<p>Header: <code>&lt;crui/pointer.hpp&gt;</code>.</p>
+<p>Header: <code>&lt;crui/pointer.hpp&gt;</code>;
+<code>&lt;crui/touch.hpp&gt;</code> for a panel with two fingers.</p>
 <h2 id="fed-by-the-platform">Fed by the platform</h2>
 <p>The platform tells the pointer what happened, in order:
 <code>press(at)</code>, <code>move(to)</code> and
@@ -248,6 +249,52 @@ slider.</li>
 </ul>
 <p>LVGL's own SDL driver is not used, and no platform calls LVGL's input
 functions.</p>
+<h2 id="a-touch-panel-with-two-fingers">A touch panel with two
+fingers</h2>
+<p>A panel that reports two fingers is a <code>crui::touch</code>, in
+its own header: <code>#include &lt;crui/touch.hpp&gt;</code>.
+<code>crui::touch panel{display};</code> is fed in one of two ways:</p>
+<figure class="code"><figcaption><span>tests/touch.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A host that knows which finger is which numbers them, and says what each one did.</span>
+<span class="k">void</span> spread(<span class="t">crui::touch</span>&lt;&gt;&amp; panel) {
+  panel.press(<span class="n">0</span>, {<span class="n">140</span>, <span class="n">120</span>});
+  panel.press(<span class="n">1</span>, {<span class="n">180</span>, <span class="n">120</span>});
+  panel.move(<span class="n">0</span>, {<span class="n">100</span>, <span class="n">120</span>});
+  panel.move(<span class="n">1</span>, {<span class="n">220</span>, <span class="n">120</span>});
+}
+
+<span class="c">// A chip that numbers nothing hands its whole report, in any order: each point is the finger it is nearest to.</span>
+<span class="k">void</span> report(<span class="t">crui::touch</span>&lt;&gt;&amp; panel, <span class="t">std::span</span>&lt;<span class="k">const</span> <span class="t">crui::point</span>&gt; points) { panel.seen(points); }
+</code></pre>
+</figure>
+<ul>
+<li>For LVGL it is one pointer, as a <code>crui::pointer</code> is:
+taps, scrolls, swipes and drags of one finger go on as they do there.
+LVGL's pointer is where the first finger came down, and it moves by the
+mean way of the fingers that stay down, so it never jumps when a finger
+lands or lifts.</li>
+<li>A second finger takes the pressed state off the pressed widget,
+which ends a <code>crui::hold</code>, and the release then clicks
+nothing.</li>
+<li>What two fingers do is said by a drag, which takes a scale and a
+turn: see <a href="gestures.html#two-fingers">Two fingers</a>.</li>
+<li>It follows two fingers, <code>crui::touch&lt;&gt;::fingers</code>,
+numbered from 0. A third finger, or a third point of a report, is
+refused: the call returns <code>false</code>.</li>
+<li>A full queue folds a move into its newest sample while the same
+fingers touch. It keeps every landing and lift, and refuses a sample it
+cannot keep: the call returns <code>false</code>, and a host that
+numbers its fingers sends that lift or landing again at its next step,
+or it leaves the finger down. A chip's whole report (<code>seen</code>)
+mends itself, because the next report says where the fingers are.</li>
+<li>A platform object feeds it as one feeds a pointer:
+<code>crui::touch panel{display, board}</code> gives the board a handle,
+<code>crui::touch_feed</code>, that it calls with a finger,
+<code>feed(finger, at, crui::pressed)</code>, or with a whole report,
+<code>feed.seen(points)</code>.</li>
+<li>It takes the thresholds of the gestures as a pointer does:
+<code>crui::touch panel{display, tok.gesture}</code>.</li>
+</ul>
 <h2 id="other-devices">Other devices</h2>
 <p>A knob, a jog wheel or a bezel is a <code>crui::encoder</code>: see
 <a href="encoder.html">A rotary encoder</a>. A keypad is not built

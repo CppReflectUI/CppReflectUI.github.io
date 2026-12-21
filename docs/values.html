@@ -241,6 +241,11 @@ a value that does not fit are refused</td>
 tenths of a degree. That is a <code>crui::decidegrees</code>. Write
 <code>90 * deg</code> for both. <code>22.5 * deg</code> compiles only
 where LVGL takes tenths.</p>
+<p>How large something is drawn against its own size is a
+<code>crui::scale</code>, in LVGL's count: <code>crui::scale{256}</code>
+is the same size, <code>crui::scale{384}</code> one and a half times and
+<code>crui::scale{128}</code> a half. Two fingers move a state of it (<a
+href="gestures.html#two-fingers">Two fingers</a>).</p>
 <p>A setter that takes its angle unsigned, such as a spinner's
 <code>.arc_sweep = 270 * deg</code>, takes a
 <code>crui::nonnegative&lt;crui::angle&gt;</code>. A negative constant
@@ -378,8 +383,8 @@ href="https://cppreflectui.github.io/status.html">status page</a>.</p>
 <p><code>&lt;crui/crui.hpp&gt;</code> declares
 <code>crui::length</code>, <code>crui::angle</code>,
 <code>crui::decidegrees</code>, <code>crui::nonnegative</code>,
-<code>crui::duration</code> and the units of <code>crui::units</code>,
-as <a
+<code>crui::scale</code>, <code>crui::duration</code> and the units of
+<code>crui::units</code>, as <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json">headers.json</a>
 lists them. What each property takes, and the names of each enum, are in
 the reference data: <a
