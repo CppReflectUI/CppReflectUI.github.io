@@ -137,7 +137,8 @@ memory, in the form the display draws fastest. The device needs no
 decoder and no heap.</p>
 <p>Header: <code>&lt;crui/image.hpp&gt;</code>;
 <code>&lt;crui/encoded_image.hpp&gt;</code> for files that the device
-decodes; <code>&lt;crui/pixels.hpp&gt;</code> for a picture the program
+decodes; <code>&lt;crui/pixels.hpp&gt;</code>,
+<code>&lt;crui/painted.hpp&gt;</code> for a picture the program
 writes.</p>
 <p>A picture decoded by the compiler is in
 <code>#include &lt;crui/image.hpp&gt;</code>, and one decoded on the
@@ -460,6 +461,79 @@ application. A task of another thread hands the bytes over first.</li>
 <li>It is written for LVGL's image cache turned off, which is LVGL's
 default. With the cache on, LVGL may keep drawing the pixels it
 remembered.</li>
+</ul>
+<h2 id="a-sheet-the-program-paints">A sheet the program paints</h2>
+<p>A picture that moves a great deal, such as a map that turns under a
+finger, is not worth keeping twice. <code>crui::painted</code> paints
+the widget that holds it, as LVGL draws it, over its background and
+under its other children. The function it takes is called once for each
+line of pixels, with the values of the states named after it, and a
+change of one of them draws the widget again:</p>
+<p><img src="media/painted.png"
+alt="A dark street grid with yellow lanes, turned by a few degrees, with the words Old Town in the middle" /></p>
+<figure class="code"><figcaption><span>examples/painted/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">int</span> wide   = <span class="n">320</span>;  <span class="c">// the screen</span>
+<span class="k">constexpr</span> <span class="k">int</span> high   = <span class="n">240</span>;
+<span class="k">constexpr</span> <span class="k">int</span> across = <span class="n">3</span>;  <span class="c">// tiles each way from the middle one</span>
+
+<span class="c">// The tiles in rows and columns about the middle of the screen, all turned about it together.</span>
+<span class="k">void</span> paint_the_streets(<span class="t">crui::painted_line</span>&amp; line, <span class="t">crui::angle</span> heading, <span class="t">crui::scale</span> zoom) {
+  <span class="k">for</span> (<span class="k">int</span> row = -across; row &lt;= across; ++row)
+    <span class="k">for</span> (<span class="k">int</span> column = -across; column &lt;= across; ++column)
+      <span class="t">crui::copy_turned</span>(
+        line,
+        tile,
+        {.at    = {wide / <span class="n">2</span>, high / <span class="n">2</span>},
+         .pivot = {column * side, row * side},
+         .scale = zoom,
+         .turn  = heading}
+      );
+}
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>examples/painted/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::angle</span>&gt; heading{<span class="n">30</span> * deg};
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::scale</span>&gt; zoom{<span class="t">crui::scale</span>{<span class="n">320</span>}};  <span class="c">// a quarter larger than the tile</span>
+
+<span class="c">// The name stands on a plate of the roads&#x27; colour, and the sheet fills the screen to its edges.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> plate = <span class="t">crui::style</span>(
+  {.bg_color   = <span class="t">crui::raw</span>(lane),
+   .bg_opa     = <span class="t">crui::raw</span>(<span class="t">crui::opa::cover</span>),
+   .pad_all    = <span class="t">crui::raw</span>(<span class="n">8</span> * px),
+   .radius     = <span class="t">crui::raw</span>(<span class="n">8</span> * px),
+   .text_color = <span class="t">crui::raw</span>(land)}
+);
+<span class="k">constexpr</span> <span class="k">auto</span> sheet = <span class="t">crui::style</span>(
+  {.border_width = <span class="t">crui::raw</span>(<span class="n">0</span> * px), .pad_all = <span class="t">crui::raw</span>(<span class="n">0</span> * px), .radius = <span class="t">crui::raw</span>(<span class="n">0</span> * px)}
+);
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::box</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .size = {wide * px, high * px}, .style = sheet},
+  <span class="t">crui::painted</span>(&amp;paint_the_streets, heading, zoom),
+  <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Old Town&quot;</span>, .style = plate})
+);
+</code></pre>
+</figure>
+<ul>
+<li>A line has the columns <code>left()</code> to
+<code>right() - 1</code> of line <code>y()</code> of a widget of
+<code>width()</code> by <code>height()</code> pixels.
+<code>put(x, colour)</code> sets one of them and
+<code>fill(colour)</code> all.</li>
+<li><code>crui::copy_turned(line, picture, placement)</code> copies a
+<code>crui::pixels</code>: its pixel <code>pivot</code> lies at the
+widget's place <code>at</code>, sized by <code>scale</code> (256 is its
+own size) and turned clockwise by <code>turn</code>. Each pixel is the
+picture's nearest one. Columns the picture does not reach keep what they
+hold.</li>
+<li>The function changes nothing: LVGL draws a screen in parts, so it
+may run more than once for a line.</li>
+<li>The pixels are written in the form LVGL draws in, also when that is
+RGB565 with its two bytes swapped, so a program cannot write the wrong
+one.</li>
+<li>The painted area is the widget's whole rectangle. A border is
+painted over, and rounded corners do not cut it.</li>
+<li>Nothing is allocated, and no picture of the widget is kept.</li>
 </ul>
 <h2 id="rules-and-limits">Rules and limits</h2>
 <ul>
