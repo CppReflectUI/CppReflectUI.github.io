@@ -137,7 +137,8 @@ memory, in the form the display draws fastest. The device needs no
 decoder and no heap.</p>
 <p>Header: <code>&lt;crui/image.hpp&gt;</code>;
 <code>&lt;crui/encoded_image.hpp&gt;</code> for files that the device
-decodes.</p>
+decodes; <code>&lt;crui/pixels.hpp&gt;</code> for a picture the program
+writes.</p>
 <p>A picture decoded by the compiler is in
 <code>#include &lt;crui/image.hpp&gt;</code>, and one decoded on the
 device in <code>#include &lt;crui/encoded_image.hpp&gt;</code> (see <a
@@ -385,6 +386,80 @@ JPEG in small blocks.</li>
 is drawn.</li>
 <li>A progressive JPEG is refused with a message: LVGL's decoder reads
 baseline files only.</li>
+</ul>
+<h2 id="a-picture-the-program-writes">A picture the program writes</h2>
+<p>Some pictures do not exist when the program is built: a map tile that
+arrives over a network, a camera frame, a chart of measured values.
+<code>crui::pixels</code> is a picture whose pixels the program writes
+while it runs, in memory the program gives it:</p>
+<p><img src="media/pixels.png"
+alt="A dark chart with a grid and a yellow saw-tooth line, and a line of text below" /></p>
+<figure class="code"><figcaption><span>examples/pixels/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">int</span> wide = <span class="n">240</span>;
+<span class="k">constexpr</span> <span class="k">int</span> high = <span class="n">96</span>;
+
+<span class="k">constinit</span> <span class="t">crui::pixel_room</span>&lt;wide, high&gt; room;  <span class="c">// the bytes, all zeros until they are written</span>
+<span class="k">constinit</span> <span class="t">crui::pixels</span> chart{room};           <span class="c">// the picture over them</span>
+</code></pre>
+</figure>
+<p>An image follows the picture as it follows a state:</p>
+<figure class="code"><figcaption><span>examples/pixels/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::box</span>(
+  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">crui::bind</span>(chart)}),
+  <span class="t">crui::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Drawn by the program, pixel by pixel&quot;</span>})
+);
+</code></pre>
+</figure>
+<p>The program writes the pixels and then says that they changed:</p>
+<figure class="code"><figcaption><span>examples/pixels/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ground = <span class="t">crui::rgb</span>(<span class="n">0x10202c</span>);
+<span class="k">constexpr</span> <span class="k">auto</span> grid   = <span class="t">crui::rgb</span>(<span class="n">0x2c4858</span>);
+<span class="k">constexpr</span> <span class="k">auto</span> trace  = <span class="t">crui::rgb</span>(<span class="n">0xffb000</span>);
+
+<span class="k">constexpr</span> <span class="k">int</span> grid_every = <span class="n">24</span>;  <span class="c">// pixels between two lines of the grid</span>
+<span class="k">constexpr</span> <span class="k">int</span> teeth      = <span class="n">4</span>;   <span class="c">// of the saw the trace follows</span>
+<span class="k">constexpr</span> <span class="k">int</span> margin     = <span class="n">8</span>;   <span class="c">// the trace stays this far from the upper and the lower edge</span>
+
+<span class="c">// How high the trace is at `x`: a saw that rises and falls.</span>
+<span class="k">constexpr</span> <span class="k">int</span> trace_at(<span class="k">int</span> x) {
+  <span class="k">const</span> <span class="k">int</span> tooth = wide / teeth, swing = high - <span class="n">2</span> * margin;
+  <span class="k">const</span> <span class="k">int</span> along = x % tooth;
+  <span class="k">const</span> <span class="k">int</span> up    = along &lt; tooth / <span class="n">2</span> ? along : tooth - along;
+  <span class="k">return</span> high - margin - up * swing / (tooth / <span class="n">2</span>);
+}
+
+<span class="k">void</span> draw() {
+  chart.fill(ground);
+  <span class="k">for</span> (<span class="k">int</span> y = <span class="n">0</span>; y &lt; high; ++y)
+    <span class="k">for</span> (<span class="k">int</span> x = <span class="n">0</span>; x &lt; wide; ++x)
+      <span class="k">if</span> (x % grid_every == <span class="n">0</span> || y % grid_every == <span class="n">0</span>) chart.put(x, y, grid);
+  <span class="k">for</span> (<span class="k">int</span> x = <span class="n">0</span>; x &lt; wide; ++x) chart.put(x, trace_at(x), trace);
+  chart.changed();  <span class="c">// the image draws again</span>
+}
+</code></pre>
+</figure>
+<ul>
+<li>The room holds the pixels in the display's own form: two bytes a
+pixel on a display of 16 bits, four otherwise. It is all zeros at the
+start, so it takes no space in the program's file, and a board may place
+it in external memory.</li>
+<li>The picture keeps the address of its room, and the widgets keep the
+address of the picture: both are declared before the tree, never copied,
+and outlive the widgets that follow them.</li>
+<li><code>put(x, y, colour)</code> and <code>fill(colour)</code> take a
+colour. A decoder that makes the display's bytes itself writes into
+<code>row(y)</code>, or into <code>rows()</code>, all rows as one piece
+with <code>stride()</code> bytes from one row to the next.</li>
+<li>Nothing follows a single <code>put</code>. Call
+<code>changed()</code> once after a batch of writes, and every image
+that follows the picture draws again.</li>
+<li>Write the pixels where the tree is changed, in the loop of the
+application. A task of another thread hands the bytes over first.</li>
+<li>The picture is opaque. It has no alpha plane and no palette.</li>
+<li>CppReflectUI allocates nothing for it.</li>
+<li>It is written for LVGL's image cache turned off, which is LVGL's
+default. With the cache on, LVGL may keep drawing the pixels it
+remembered.</li>
 </ul>
 <h2 id="rules-and-limits">Rules and limits</h2>
 <ul>

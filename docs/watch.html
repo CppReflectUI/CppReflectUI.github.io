@@ -274,8 +274,15 @@ swipe up that starts at the bottom edge of the face brings the launcher,
 and a swipe down from the top edge sends it back; in an application the
 same swipe up shows the face first. The quick settings hold what acts
 for the whole watch: the link to the phone, whether a new notification
-shows at once, the torch, and how bright the panel is. Every application
-of the launcher opens a screen that works.</p>
+shows at once, the mute of the speaker, the torch, and how bright the
+panel is. The pages make no sound themselves: they say that the alarm
+rings, that the timer is up, or that a notification wants a chime, and a
+platform with a speaker plays it, unless MUTE is on. The weather page
+shows what it is told: a platform that fetched the weather calls
+<code>set_weather</code> with the sky's code, the temperatures and the
+name of the source, and the page names the sky, draws its picture and
+says the source. Every application of the launcher opens a screen that
+works.</p>
 <p>What a device would measure stands still here: the time of day, the
 distance to the turn, how far a track has played, the weather.</p>
 <h2 id="the-screens-are-an-enum-and-a-state">The screens are an enum and
@@ -527,6 +534,11 @@ inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<s
 <span class="c">// phone, whether a new notification shows at once, and how bright the panel is.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span> bluetooth_on{true};
 inline <span class="k">constinit</span> <span class="t">crui::state</span> popups_on{true};
+
+<span class="c">// The speaker is silent while this is on: no ring and no chime. A notification that is shown at</span>
+<span class="c">// once asks for a chime, which the platform takes.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span> muted{false};
+inline <span class="k">constinit</span> <span class="k">bool</span> chime_waits = false;
 
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> brightest{<span class="n">3</span>};
 inline <span class="k">constinit</span> <span class="t">crui::state</span> brightness{brightest};
