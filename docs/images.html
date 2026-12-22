@@ -523,9 +523,11 @@ alt="A dark street grid with yellow lanes, turned by a few degrees, with the wor
 <li><code>crui::copy_turned(line, picture, placement)</code> copies a
 <code>crui::pixels</code>: its pixel <code>pivot</code> lies at the
 widget's place <code>at</code>, sized by <code>scale</code> (256 is its
-own size) and turned clockwise by <code>turn</code>. Each pixel is the
-picture's nearest one. Columns the picture does not reach keep what they
-hold.</li>
+own size) and turned clockwise by <code>turn</code>, in tenths of a
+degree (an angle in degrees converts). With <code>repeat</code> the
+picture goes on in every direction, as a ground of squares does. Each
+pixel is the picture's nearest one. Columns the picture does not reach
+keep what they hold.</li>
 <li>The function changes nothing: LVGL draws a screen in parts, so it
 may run more than once for a line.</li>
 <li>The pixels are written in the form LVGL draws in, also when that is
