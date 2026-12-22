@@ -139,10 +139,20 @@ CppReflectUI that the file forbids is a compile error that names the
 key.</p>
 <p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
 <h2 id="the-file">The file</h2>
-<p>The file has three sections. <code>allow</code> says what the program
+<p>The file has four sections. <code>allow</code> says what the program
 may use: everything is allowed by default. <code>rules</code> relaxes
 the library's own strictness: everything is strict by default.
-<code>limits</code> bounds what the compiler does.</p>
+<code>limits</code> bounds what the compiler does. <code>hardware</code>
+states facts of the chip, so that the library can choose how to work on
+it; it changes speed and never what is drawn. Its one key is
+<code>data_cache</code>, the data cache that memory outside the chip is
+read through, as an amount in <code>B</code>, <code>KiB</code> or
+<code>MiB</code>
+(<code>"hardware": {"data_cache": {"value": 64, "unit": "KiB"}}</code>
+on an ESP32-S3). <code>crui::collage</code> reads large pictures in
+pieces that fit it (<a
+href="images.html#pictures-in-one-collage">Images</a>). The default, 0,
+says there is none.</p>
 <p>This is the preset for a microcontroller:</p>
 <figure class="code"><figcaption><span>examples/settings/presets/microcontroller.json</span><span>JSON</span></figcaption>
 <pre tabindex="0"><code>{

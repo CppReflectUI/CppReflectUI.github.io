@@ -138,8 +138,9 @@ decoder and no heap.</p>
 <p>Header: <code>&lt;crui/image.hpp&gt;</code>;
 <code>&lt;crui/encoded_image.hpp&gt;</code> for files that the device
 decodes; <code>&lt;crui/pixels.hpp&gt;</code>,
-<code>&lt;crui/painted.hpp&gt;</code> for a picture the program
-writes.</p>
+<code>&lt;crui/painted.hpp&gt;</code> for a picture the program writes,
+<code>&lt;crui/collage.hpp&gt;</code> for several of them in one
+collage.</p>
 <p>A picture decoded by the compiler is in
 <code>#include &lt;crui/image.hpp&gt;</code>, and one decoded on the
 device in <code>#include &lt;crui/encoded_image.hpp&gt;</code> (see <a
@@ -537,6 +538,65 @@ one.</li>
 painted over, and rounded corners do not cut it.</li>
 <li>Nothing is allocated, and no picture of the widget is kept.</li>
 </ul>
+<h2 id="pictures-in-one-collage">Pictures in one collage</h2>
+<p>The tiles of a map, or a plan with markers on it, are several
+pictures that move, grow and turn as one. <code>crui::collage</code>
+shows them without a paint function: it is a child that paints the
+widget holding it, as <code>crui::painted</code> does, from a
+<code>crui::collage_pictures</code> whose slots the program fills.</p>
+<figure class="code"><figcaption><span>tests/collage.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">int</span> across = <span class="n">64</span>, tile = <span class="n">16</span>;
+
+<span class="k">constinit</span> <span class="t">crui::pixel_room</span>&lt;tile, tile&gt; red_room, green_room;
+<span class="k">constinit</span> <span class="t">crui::pixels</span> red{red_room}, green{green_room};
+<span class="k">constinit</span> <span class="t">crui::collage_pictures</span>&lt;<span class="n">2</span>&gt; pictures;
+<span class="k">constinit</span> <span class="t">crui::state</span> moved{<span class="n">0</span> * px};
+<span class="k">constinit</span> <span class="t">crui::state</span> zoom{<span class="t">crui::scale</span>{<span class="n">256</span>}};
+<span class="k">constinit</span> <span class="t">crui::state</span> lowered{<span class="n">0</span> * px};
+<span class="k">constinit</span> <span class="t">crui::state</span> heading{<span class="t">crui::decidegrees</span>{<span class="n">0</span>}};
+
+<span class="k">constexpr</span> <span class="k">auto</span> screen = <span class="t">crui::group</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .size = {across * px, across * px}, .style = bare},
+  <span class="t">crui::collage</span>({.scale = <span class="t">crui::bind</span>(zoom), .turn = <span class="t">crui::bind</span>(heading), .x = <span class="t">crui::bind</span>(moved), .y = <span class="t">crui::bind</span>(lowered)},
+              pictures)
+);
+</code></pre>
+</figure>
+<figure class="code"><figcaption><span>tests/collage.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Red above and left of the collage&#x27;s point (0, 0), green below and right of it.</span>
+<span class="k">void</span> put_the_two() {
+  red.fill(<span class="t">crui::rgb</span>(<span class="n">0xff0000</span>));
+  pictures.put(<span class="n">0</span>, red, {-tile, -tile});
+  pictures.put(<span class="n">1</span>, green, {<span class="n">0</span>, <span class="n">0</span>});
+}
+</code></pre>
+</figure>
+<ul>
+<li>The collage's point (0, 0) lies at the middle of the widget, moved
+by <code>.x</code> and <code>.y</code>; <code>.scale</code> (256 is its
+own size) and <code>.turn</code>, in tenths of a degree, size and turn
+the collage about it. Each takes a state or a computed of exactly that
+type, and each may be left out.</li>
+<li><code>put(slot, picture, at)</code> lays a <code>crui::pixels</code>
+with its top left corner at <code>at</code> of the collage.
+<code>put_repeated</code> lays one that goes on in every direction, such
+as a ground of squares. <code>hide(slot)</code> empties a slot. Slot 0
+is drawn first.</li>
+<li>A <code>put</code> or a <code>hide</code> draws the widget again.
+After the pixels of a shown picture change, call
+<code>changed()</code>.</li>
+<li>A slot keeps the address of its picture and the collage that of its
+pictures: declare both at namespace scope.</li>
+<li>Columns that no picture reaches keep what the widget drew under the
+collage.</li>
+<li>On a chip that reads large pictures through a data cache, state it
+in the settings (<code>hardware.data_cache</code>, see <a
+href="settings.html">Project settings</a>): a turned collage is then
+copied in strips that fit it. The pixels are the same.</li>
+<li>A picture is at most 32767 pixels a side. Nothing is allocated, and
+no picture of the widget is kept.</li>
+</ul>
+<p><code>examples/watch</code> shows its map so.</p>
 <h2 id="rules-and-limits">Rules and limits</h2>
 <ul>
 <li>The file is a PNG with 8 bits for each channel: grey, RGB or a

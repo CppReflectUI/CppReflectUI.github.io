@@ -140,7 +140,8 @@ and every picture on this page is written by its test.</p>
 <code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>,
 <code>&lt;crui/list.hpp&gt;</code>, <code>&lt;crui/icons.hpp&gt;</code>,
 <code>&lt;crui/gesture.hpp&gt;</code>,
-<code>&lt;crui/painted.hpp&gt;</code> and
+<code>&lt;crui/painted.hpp&gt;</code>,
+<code>&lt;crui/collage.hpp&gt;</code> and
 <code>&lt;crui/pixels.hpp&gt;</code> in the code of this page.</p>
 <p><img src="media/watch-face.png"
 alt="The watch face: the time, the date and three complications" /></p>
@@ -186,9 +187,10 @@ it</td>
 <td>Map</td>
 <td><img src="media/watch-map.png"
 alt="A map of a town, a dot at its centre" /></td>
-<td>Nothing; a finger moves the map, a double tap brings it nearer, the
-bezel changes the zoom, one tap brings the map back to the place, and a
-finger that stays still opens the navigation</td>
+<td>Nothing; a finger moves the map, two fingers size and turn it, a
+double tap brings it nearer, the bezel changes the zoom, one tap brings
+the map back to the place, and a finger that stays still opens the
+navigation</td>
 </tr>
 <tr>
 <td>Navigation</td>
@@ -291,19 +293,20 @@ platform with a speaker plays it, unless MUTE is on. The weather page
 shows what it is told: a platform that fetched the weather calls
 <code>set_weather</code> with the sky's code, the temperatures and the
 name of the source, and the page names the sky, draws its picture and
-says the source. The map page shows what it is told too: nine pictures
-of 256 px that a platform fills with the tiles around the centre of the
+says the source. The map page shows what it is told too: nine tiles of
+256 px that a platform fills with the tiles around the centre of the
 view (<code>map_centre</code>, <code>map_tile</code>,
 <code>map_holds</code>), a dot at the wearer's place, and the credit of
 the map's source. Beside the clock stand four bars and the number of
 satellites the watch hears (<code>set_map_signal</code>). Without a fix
 the map stays at the last place the board kept and its dot is hollow;
 before any place was ever kept the page says NO PLACE YET. A finger
-moves the map, a double tap brings it a zoom nearer, the bezel changes
+moves the map, two fingers size and turn it (on release it glides to the
+nearest zoom), a double tap brings it a zoom nearer, the bezel changes
 the zoom both ways (the map says its zoom for a moment after each
-change), one tap brings it back to the wearer's place, and a finger that
-stays still for half a second opens the navigation. Every application of
-the launcher opens a screen that works.</p>
+change), one tap brings it back to the wearer's place with north up, and
+a finger that stays still for half a second opens the navigation. Every
+application of the launcher opens a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
 distance to the turn, how far a track has played, the weather.</p>
 <h2 id="the-screens-are-an-enum-and-a-state">The screens are an enum and
@@ -784,14 +787,16 @@ joins the list), and stays in the list when it is closed. DISMISS takes
 it off the list and the platform tells the phone, which clears it there.
 The board's side of this is <code>ports/esp32s3_amoled_175</code>:
 Apple's notification service over Bluetooth LE.</p>
-<h2 id="the-map-pictures-the-platform-fills">The map: pictures the
-platform fills</h2>
-<p>The map is nine pictures side by side, each a
-<code>crui::pixels</code> of one tile (<a
-href="images.html#a-picture-the-program-writes">Images</a>). The page
-knows no network and no file format, and it owns the centre of the view:
-a platform tells it where the wearer is, asks where the centre is now,
-decodes each tile there into the picture of its slot and says so.</p>
+<h2 id="the-map-a-collage-of-its-tiles">The map: a collage of its
+tiles</h2>
+<p>The map is one collage (<a
+href="images.html#pictures-in-one-collage">Images</a>) from nine tiles,
+each a <code>crui::pixels</code> (<a
+href="images.html#a-picture-the-program-writes">Images</a>), so that two
+fingers size and turn it as one thing. The page knows no network and no
+file format, and it owns the centre of the view: a platform tells it
+where the wearer is, asks where the centre is now, decodes each tile
+there into the picture of its slot and says so.</p>
 <p><img src="media/watch-map.png"
 alt="A map of an invented town, a dot at its centre, the time and the satellite signal above and the credit below" /></p>
 <figure class="code"><figcaption><span>examples/watch/screens/map.cpp</span><span>C++26</span></figcaption>
@@ -813,13 +818,17 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
   map_picture{rooms[<span class="n">8</span>]},
 };
 
-<span class="c">// Where the wearer is, and how far from there the middle of the face lies: a finger moves the map, so the</span>
-<span class="c">// centre goes the other way.</span>
-<span class="k">constinit</span> map_point told{};     <span class="c">// the place as the platform told it, at the platform&#x27;s zoom</span>
-<span class="k">constinit</span> map_point home{};     <span class="c">// the same place at the zoom shown</span>
+<span class="c">// Where the wearer is, and how the collage of the map lies on the face: the point `anchor` of the map stands</span>
+<span class="c">// `at_x`, `at_y` from the middle, and the collage is sized and turned about it. While no finger is on the map</span>
+<span class="c">// the offset is nothing and the anchor is what the middle of the face shows.</span>
+<span class="k">constinit</span> map_point told{};  <span class="c">// the place as the platform told it, at the platform&#x27;s zoom</span>
+<span class="k">constinit</span> map_point home{};  <span class="c">// the same place at the zoom shown</span>
+<span class="k">constinit</span> map_point anchor{};
 <span class="k">constinit</span> <span class="k">bool</span> placed = false;  <span class="c">// whether a place was told</span>
-<span class="k">constinit</span> <span class="t">crui::state</span> pan_x{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
-<span class="k">constinit</span> <span class="t">crui::state</span> pan_y{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
+<span class="k">constinit</span> <span class="t">crui::state</span> at_x{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
+<span class="k">constinit</span> <span class="t">crui::state</span> at_y{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::scale</span>&gt; size{<span class="t">crui::scale</span>{}};
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::decidegrees</span>&gt; heading{<span class="t">crui::decidegrees</span>{<span class="n">0</span>}};
 <span class="c">// How many zooms nearer than the platform&#x27;s the map is: a step of the bezel is a zoom, and a double tap</span>
 <span class="c">// one zoom nearer. From streets (15) that is from a whole town to single houses.</span>
 <span class="k">constexpr</span> <span class="k">int</span> nearest  = <span class="n">2</span>;
@@ -828,25 +837,21 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">constexpr</span> <span class="k">int</span> furthest =
   <span class="n">8</span> * tile_pixels;  <span class="c">// from home each way: a walk of a few kilometres at the zoom of streets</span>
 
-<span class="c">// Each picture shows one tile and lies where that tile is in the view; it is hidden until the platform</span>
-<span class="c">// has written the tile that belongs there.</span>
-<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::length</span>&gt; lefts[tile_count];
-<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::length</span>&gt; tops[tile_count];
-<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; empties[tile_count];
 <span class="k">struct</span> written {
   tile which;
   <span class="k">bool</span> any;
 };
 <span class="k">constinit</span> written held[tile_count]{};
-
 <span class="c">// Where a tile has not come the map shows squares of two of its own colours, as maps do: one small</span>
 <span class="c">// picture, repeated over the face, that moves with the map.</span>
 <span class="k">constexpr</span> <span class="k">int</span> check  = tok.size.map_check-&gt;raw();
 <span class="k">constexpr</span> <span class="k">int</span> checks = <span class="n">2</span> * check;  <span class="c">// the picture: two squares by two</span>
 <span class="k">constinit</span> <span class="t">crui::pixel_room</span>&lt;checks, checks&gt; ground_room;
 <span class="k">constinit</span> <span class="t">crui::pixels</span>&lt;checks, checks&gt; ground{ground_room};
-<span class="k">constinit</span> <span class="t">crui::state</span> ground_x{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
-<span class="k">constinit</span> <span class="t">crui::state</span> ground_y{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
+
+<span class="c">// The collage of the map: the ground under all, then each tile that the platform has written and the view</span>
+<span class="c">// wants, where it lies from the anchor.</span>
+<span class="k">constinit</span> <span class="t">crui::collage_pictures</span>&lt;<span class="n">1</span> + tile_count&gt; pictures;
 
 <span class="k">void</span> draw_the_ground() {
   <span class="k">for</span> (<span class="k">int</span> y = <span class="n">0</span>; y &lt; checks; ++y)
@@ -855,11 +860,6 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
         x, y, (x / check + y / check) % <span class="n">2</span> == <span class="n">0</span> ? tok.color.map_ground : tok.color.map_check
       );
   ground.changed();
-}
-
-<span class="c">// How far the repeated picture is shifted so that its squares stay on the map&#x27;s ground.</span>
-<span class="k">constexpr</span> <span class="t">crui::length</span> shift_of(<span class="t">std::int64_t</span> at) {
-  <span class="k">return</span> <span class="t">crui::length</span>{static_cast&lt;<span class="k">int</span>&gt;(-(((at % checks) + checks) % checks)) * px};
 }
 
 <span class="c">// The dot stays on the wearer&#x27;s place while the map moves under the face.</span>
@@ -899,26 +899,88 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
   }
 }
 
+<span class="k">constexpr</span> <span class="k">int</span> own_size = <span class="t">crui::scale</span>{}.count;  <span class="c">// of a collage drawn as large as it is</span>
+
+<span class="c">// The collage&#x27;s turn and size as the numbers that take a place of the map to the face.</span>
+<span class="k">struct</span> turned_by {
+  double cos;
+  double sin;
+  double grown;  <span class="c">// pixels of the face for one of the map</span>
+};
+turned_by turned_now() {
+  <span class="k">const</span> double angle = heading.get().tenths * <span class="t">std::numbers::pi</span> / (<span class="n">180.0</span> * <span class="n">10</span>);
+  <span class="k">return</span> {
+    .cos = <span class="t">std::cos</span>(angle), .sin = <span class="t">std::sin</span>(angle), .grown = size.get().count * <span class="n">1.0</span> / own_size
+  };
+}
+
+<span class="c">// The point of the map at the middle of the face.</span>
 map_point centre_now() {
-  <span class="k">return</span> {.zoom = home.zoom, .x = home.x + pan_x.get().raw(), .y = home.y + pan_y.get().raw()};
+  <span class="k">const</span> turned_by by = turned_now();
+  <span class="k">const</span> double x = at_x.get().raw() / by.grown, y = at_y.get().raw() / by.grown;
+  <span class="k">return</span> {
+    .zoom = home.zoom,
+    .x    = anchor.x - <span class="t">std::llround</span>(by.cos * x + by.sin * y),
+    .y    = anchor.y - <span class="t">std::llround</span>(by.cos * y - by.sin * x),
+  };
+}
+
+<span class="c">// Where a point of the map lies, from the middle of the face.</span>
+<span class="t">crui::point</span> on_the_face(map_point where) {
+  <span class="k">const</span> turned_by by = turned_now();
+  <span class="k">const</span> double x     = static_cast&lt;double&gt;(where.x - anchor.x) * by.grown;
+  <span class="k">const</span> double y     = static_cast&lt;double&gt;(where.y - anchor.y) * by.grown;
+  <span class="k">return</span> {
+    static_cast&lt;<span class="t">std::int32_t</span>&gt;(at_x.get().raw() + <span class="t">std::lround</span>(by.cos * x - by.sin * y)),
+    static_cast&lt;<span class="t">std::int32_t</span>&gt;(at_y.get().raw() + <span class="t">std::lround</span>(by.sin * x + by.cos * y)),
+  };
+}
+
+<span class="c">// The pixel of the repeated ground that lies at a point of the map.</span>
+<span class="k">int</span> in_the_ground(<span class="t">std::int64_t</span> at) { <span class="k">return</span> static_cast&lt;<span class="k">int</span>&gt;(((at % checks) + checks) % checks); }
+
+<span class="c">// Puts the tile of `slot` on the collage, if it has come. True when it did.</span>
+<span class="k">bool</span> lay(<span class="t">std::size_t</span> slot, <span class="k">const</span> placed_tile&amp; wanted, map_point centre) {
+  <span class="k">if</span> (!wanted.exists || !held[slot].any || held[slot].which != wanted.which) {
+    pictures.hide(<span class="n">1</span> + slot);
+    <span class="k">return</span> false;
+  }
+  pictures.put(
+    <span class="n">1</span> + slot,
+    tiles[slot],
+    {static_cast&lt;<span class="t">std::int32_t</span>&gt;(centre.x - across / <span class="n">2</span> + wanted.left - anchor.x),
+     static_cast&lt;<span class="t">std::int32_t</span>&gt;(centre.y - across / <span class="n">2</span> + wanted.top - anchor.y)}
+  );
+  <span class="k">return</span> true;
 }
 
 <span class="k">void</span> place() {
-  <span class="k">const</span> tile_view view = tiles_at(centre_now(), across);
-  <span class="k">for</span> (<span class="t">std::size_t</span> slot = <span class="n">0</span>; slot &lt; view.size(); ++slot) {
-    lefts[slot]   = <span class="t">crui::length</span>{view[slot].left * px};
-    tops[slot]    = <span class="t">crui::length</span>{view[slot].top * px};
-    empties[slot] = !(view[slot].exists &amp;&amp; held[slot].any &amp;&amp; held[slot].which == view[slot].which);
-  }
   <span class="k">const</span> map_point centre = centre_now();
-  ground_x               = shift_of(centre.x - across / <span class="n">2</span>);
-  ground_y               = shift_of(centre.y - across / <span class="n">2</span>);
-  dot_x                  = <span class="t">crui::length</span>{-pan_x.get().raw() * px};
-  dot_y                  = <span class="t">crui::length</span>{-pan_y.get().raw() * px};
+  <span class="k">const</span> tile_view view   = tiles_at(centre, across);
+  <span class="k">int</span> laid               = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="t">std::size_t</span> slot = <span class="n">0</span>; slot &lt; view.size(); ++slot)
+    laid += lay(slot, view[slot], centre) ? <span class="n">1</span> : <span class="n">0</span>;
+  <span class="c">// No ground where the tiles cover the face: all there and not drawn smaller, they reach beyond the round</span>
+  <span class="c">// face however it is turned.</span>
+  <span class="k">if</span> (size.get().count &lt; own_size || laid &lt; tile_count)
+    pictures.put_repeated(<span class="n">0</span>, ground, {-in_the_ground(anchor.x), -in_the_ground(anchor.y)});
+  <span class="k">else</span>
+    pictures.hide(<span class="n">0</span>);
+  <span class="k">const</span> <span class="t">crui::point</span> dot = on_the_face(home);
+  dot_x                 = <span class="t">crui::length</span>{dot.x * px};
+  dot_y                 = <span class="t">crui::length</span>{dot.y * px};
 }
 
-<span class="t">crui::length</span> within(<span class="t">std::int64_t</span> pan) {
-  <span class="k">return</span> <span class="t">crui::length</span>{static_cast&lt;<span class="k">int</span>&gt;(<span class="t">std::clamp</span>&lt;<span class="t">std::int64_t</span>&gt;(pan, -furthest, furthest)) * px};
+<span class="c">// Makes what the middle of the face shows the anchor, no further from home than `furthest` each way.</span>
+<span class="k">void</span> rest_on(map_point centre) {
+  anchor = {
+    .zoom = home.zoom,
+    .x    = home.x + <span class="t">std::clamp</span>&lt;<span class="t">std::int64_t</span>&gt;(centre.x - home.x, -furthest, furthest),
+    .y    = home.y + <span class="t">std::clamp</span>&lt;<span class="t">std::int64_t</span>&gt;(centre.y - home.y, -furthest, furthest),
+  };
+  at_x = <span class="t">crui::length</span>{<span class="n">0</span> * px};
+  at_y = <span class="t">crui::length</span>{<span class="n">0</span> * px};
+  place();
 }
 
 <span class="c">// The middle of the face stays on its ground while the zoom changes.</span>
@@ -950,15 +1012,17 @@ map_point centre_now() {
 
 <span class="k">void</span> zoom_by(<span class="k">int</span> asked) {
   <span class="k">if</span> (!placed) <span class="k">return</span>;
-  <span class="k">const</span> <span class="k">int</span> steps = <span class="t">std::clamp</span>(nearer + asked, farthest, nearest) - nearer;
+  <span class="k">const</span> map_point before = centre_now();
+  <span class="k">const</span> map_point from   = home;
+  <span class="k">const</span> <span class="k">int</span> steps        = <span class="t">std::clamp</span>(nearer + asked, farthest, nearest) - nearer;
   nearer += steps;
   home =
     at_zoom(told, told.zoom + nearer);  <span class="c">// from what was told: a zoom further out forgets pixels</span>
-  <span class="k">const</span> <span class="t">crui::length</span> x = within(at_steps(pan_x.get().raw(), steps));
-  <span class="k">const</span> <span class="t">crui::length</span> y = within(at_steps(pan_y.get().raw(), steps));
-  pan_x                = x;
-  pan_y                = y;
-  place();
+  rest_on({
+    .zoom = home.zoom,
+    .x    = home.x + at_steps(before.x - from.x, steps),
+    .y    = home.y + at_steps(before.y - from.y, steps),
+  });
   <span class="k">if</span> (steps != <span class="n">0</span>) <span class="t">crui::spawn</span>(say_the_zoom());
 }
 
@@ -966,8 +1030,9 @@ map_point centre_now() {
 <span class="k">void</span> turned(<span class="t">crui::counter</span> steps) { zoom_by(steps.value); }
 
 <span class="k">void</span> back_to_the_place() {
-  pan_x = <span class="t">crui::length</span>{<span class="n">0</span> * px};
-  pan_y = <span class="t">crui::length</span>{<span class="n">0</span> * px};
+  size    = <span class="t">crui::scale</span>{};
+  heading = <span class="t">crui::decidegrees</span>{<span class="n">0</span>};
+  rest_on(home);
 }
 
 <span class="c">// One tap brings the map back to the place, once no second tap has made it a double tap. A double tap and</span>
@@ -993,16 +1058,8 @@ map_point centre_now() {
   show(screen::navigation);
 }
 
-<span class="k">void</span> moved(<span class="t">crui::length</span>, <span class="t">crui::length</span>) { place(); }
-<span class="k">constinit</span> <span class="t">crui::effect</span> view_follows{&amp;moved, pan_x, pan_y};
-
-<span class="k">template</span> &lt;<span class="k">int</span> Slot&gt;
-<span class="k">constexpr</span> <span class="k">auto</span> tile_at = <span class="t">crui::image</span>({
-  .hidden = <span class="t">crui::bind</span>(empties[Slot]),
-  .src    = <span class="t">crui::bind</span>(tiles[Slot]),
-  .x      = <span class="t">crui::bind</span>(lefts[Slot]),
-  .y      = <span class="t">crui::bind</span>(tops[Slot]),
-});
+<span class="k">void</span> moved(<span class="t">crui::length</span>, <span class="t">crui::length</span>, <span class="t">crui::scale</span>, <span class="t">crui::decidegrees</span>) { place(); }
+<span class="k">constinit</span> <span class="t">crui::effect</span> view_follows{&amp;moved, at_x, at_y, size, heading};
 
 <span class="k">constexpr</span> <span class="k">auto</span> map = <span class="t">crui::group</span>(
   {
@@ -1016,22 +1073,20 @@ map_point centre_now() {
   },
   <span class="t">crui::group</span>(
     {
-      .id            = <span class="s">&quot;sheet&quot;</span>,
+      .id            = <span class="s">&quot;collage&quot;</span>,
       .clickable     = false,
       .ignore_layout = true,
       .scrollable    = false,
       .size          = {across * px, across * px},
       .style         = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-grid&quot;</span>&gt;,
     },
-    <span class="t">crui::image</span>({
-      .inner_align = <span class="s">&quot;tile&quot;</span>,
-      .offset_x    = <span class="t">crui::bind</span>(ground_x),
-      .offset_y    = <span class="t">crui::bind</span>(ground_y),
-      .size        = {across * px, across * px},
-      .src         = <span class="t">crui::bind</span>(ground),
-    }),
-    tile_at&lt;<span class="n">0</span>&gt;, tile_at&lt;<span class="n">1</span>&gt;, tile_at&lt;<span class="n">2</span>&gt;, tile_at&lt;<span class="n">3</span>&gt;, tile_at&lt;<span class="n">4</span>&gt;, tile_at&lt;<span class="n">5</span>&gt;, tile_at&lt;<span class="n">6</span>&gt;, tile_at&lt;<span class="n">7</span>&gt;,
-    tile_at&lt;<span class="n">8</span>&gt;
+    <span class="t">crui::collage</span>(
+      {.scale = <span class="t">crui::bind</span>(size),
+       .turn  = <span class="t">crui::bind</span>(heading),
+       .x     = <span class="t">crui::bind</span>(at_x),
+       .y     = <span class="t">crui::bind</span>(at_y)},
+      pictures
+    )
   ),
   <span class="t">crui::group</span>({
     .clickable  = false,
