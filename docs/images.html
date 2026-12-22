@@ -597,6 +597,47 @@ copied in strips that fit it. The pixels are the same.</li>
 <li>A picture is at most 32767 pixels a side. Nothing is allocated, and
 no picture of the widget is kept.</li>
 </ul>
+<h3 id="the-pictures-as-its-children">The pictures as its children</h3>
+<p>When the program knows its pictures where it writes the tree, they
+are the collage's children instead of slots it fills. Each is written as
+a <code>crui::image</code>, and the first is drawn first. LVGL gets no
+image widget for them: the collage copies their pixels itself.</p>
+<figure class="code"><figcaption><span>tests/collage.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> declared_screen = <span class="t">crui::group</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .size = {across * px, across * px}, .style = bare},
+  <span class="t">crui::collage</span>({.scale = <span class="t">crui::bind</span>(zoom), .turn = <span class="t">crui::bind</span>(heading), .x = <span class="t">crui::bind</span>(moved), .y = <span class="t">crui::bind</span>(lowered)},
+              <span class="t">crui::image</span>({.inner_align = <span class="s">&quot;tile&quot;</span>, .src = <span class="t">crui::bind</span>(ground)}),
+              <span class="t">crui::image</span>({.src = <span class="t">crui::bind</span>(corner), .x = -tile * px, .y = -tile * px}),
+              <span class="t">crui::image</span>({.hidden = <span class="t">crui::bind</span>(lost), .src = <span class="t">crui::bind</span>(marker), .x = <span class="t">crui::bind</span>(marker_x),
+                           .y = <span class="t">crui::bind</span>(marker_y)}))
+);
+</code></pre>
+</figure>
+<ul>
+<li>A picture takes <code>.src</code>, <code>.x</code>, <code>.y</code>,
+<code>.hidden</code> and <code>.inner_align = "tile"</code>, in the
+alphabetical order of all properties. Anything else is a compile error
+that names it: to size or turn the pictures use <code>.scale</code> and
+<code>.turn</code> of the collage.</li>
+<li><code>.src</code> is <code>crui::bind</code> of a
+<code>crui::pixels</code>. The collage draws the widget again after
+<code>changed()</code> of that picture, with no call to the
+collage.</li>
+<li><code>.x</code> and <code>.y</code> are the picture's top left
+corner from the collage's point (0, 0), in pixels: a constant, or a
+state or a computed of a <code>crui::length</code>. A percentage or
+<code>crui::size_content</code> is refused as a constant and must not be
+what such a state holds.</li>
+<li><code>.hidden</code> is <code>true</code>, <code>false</code> or
+follows a state.</li>
+<li><code>.inner_align = "tile"</code> makes the picture go on in every
+direction, as <code>put_repeated</code> does.</li>
+<li>The collage is the one child of its kind in a widget, and other
+widgets lie over what it paints: put them beside it,
+<code>crui::group({...}, crui::collage(...), crui::label({...}))</code>.</li>
+<li>Use <code>crui::collage_pictures</code> when the pictures are chosen
+while the program runs.</li>
+</ul>
 <p><code>examples/watch</code> shows its map so.</p>
 <h2 id="rules-and-limits">Rules and limits</h2>
 <ul>
