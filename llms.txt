@@ -99,6 +99,7 @@ Every page below is Markdown. Most code blocks come from files that the project'
 ## Tools
 
 - [Editor support](https://cppreflectui.github.io/docs/editor-support.md): CppReflectUI is C++26 with reflection, and only GCC 16 compiles it. clangd, the language server behind most editors, cannot parse it. One CMake line gives clangd stub headers to read instead: the same public API, written as plain C++.
+- [Where the memory goes](https://cppreflectui.github.io/docs/resources.md): The resource report says how a firmware's memory is used: by each screen of the application, by each part the screens share, by each part of the platform and, approximately, by each library feature. tools/resource_report.py makes it from the linker map of an ESP-IDF build. It reads the build and changes nothing in it: no code is added to the firmware.
 
 ## Coming from another framework
 

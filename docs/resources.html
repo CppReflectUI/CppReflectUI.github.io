@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Where the memory goes: CppReflectUI</title>
+<meta name="description" content="The resource report says how a firmware&#x27;s memory is used: by each screen of the application, by each part the screens share, by each part of the platform and, approximately, by each library feature. tools/resource_report.py makes it from the linker map of an ESP-IDF build. It reads the build and changes nothing in it: no code is added to the firmware.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/resources.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Where the memory goes: CppReflectUI">
+<meta property="og:description" content="The resource report says how a firmware&#x27;s memory is used: by each screen of the application, by each part the screens share, by each part of the platform and, approximately, by each library feature. tools/resource_report.py makes it from the linker map of an ESP-IDF build. It reads the build and changes nothing in it: no code is added to the firmware.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/resources.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Where the memory goes: CppReflectUI", "description": "The resource report says how a firmware's memory is used: by each screen of the application, by each part the screens share, by each part of the platform and, approximately, by each library feature. tools/resource_report.py makes it from the linker map of an ESP-IDF build. It reads the build and changes nothing in it: no code is added to the firmware.", "url": "https://cppreflectui.github.io/docs/resources.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="resources.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html" aria-current="page">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="where-the-memory-goes">Where the memory goes</h1>
+<p>The resource report says how a firmware's memory is used: by each
+screen of the application, by each part the screens share, by each part
+of the platform and, approximately, by each library feature.
+<code>tools/resource_report.py</code> makes it from the linker map of an
+ESP-IDF build. It reads the build and changes nothing in it: no code is
+added to the firmware.</p>
+<p>The nightly run makes the report of the watch for the ESP32-S3 and
+uploads it as the artifact <code>resource-report</code>:
+<code>resources.md</code>, with tables and diagrams that GitHub renders,
+and <code>resources.json</code> with the same numbers in bytes, the
+commit and the toolchain.</p>
+<h2 id="make-it-yourself">Make it yourself</h2>
+<p>Build the port, then run the tool in ESP-IDF's environment:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>. $IDF_PATH/export.sh
+tools/esp32s3-run.sh
+python tools/resource_report.py --map build/esp32s3-watch/watch.map \
+  --port ports/esp32s3_amoled_175/watch/resources.json --out build/esp32s3-watch/resources
+</code></pre>
+</figure>
+<p>The sizes are those of <code>esp-idf-size</code>, which comes with
+ESP-IDF. <code>--sizes</code> takes its raw JSON instead of running
+it.</p>
+<h2 id="read-it">Read it</h2>
+<p>A region is a part of the device's memory with a capacity: the
+application's partition in flash, the internal RAM, the external RAM.
+Each capacity says where it comes from. Some bytes are in two regions:
+initialised data and code that runs from RAM are kept in flash and take
+RAM too.</p>
+<p>The sizes are what the linker placed. What the program allocates
+while it runs, such as a heap or a task's stack that is not a static
+array, is not there.</p>
+<p>A region has a table of its totals by kind and a table with one row
+for each part. The rows add up to the linker's total. The tool fails
+instead of writing a report that does not add up.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Kind</th>
+<th scope="col">What it is</th>
+<th scope="col">How exact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>screen</code></td>
+<td>The object files of one screen</td>
+<td>The bytes the linker kept for these files</td>
+</tr>
+<tr>
+<td><code>shared</code></td>
+<td>Parts of the application that several screens use, such as fonts.
+They are never split between screens</td>
+<td>As a screen</td>
+</tr>
+<tr>
+<td><code>platform</code></td>
+<td>Libraries the application stands on</td>
+<td>As a screen</td>
+</tr>
+<tr>
+<td><code>unattributed</code></td>
+<td>What no row can honestly claim</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>A screen's row is exact for its object files, not for everything that
+the screen causes. Code from a header, such as a template that two
+screens use alike, is kept once and counted in the object file the
+linker took it from. So removing a screen can free less than its row
+says.</p>
+<p><code>unattributed</code> has up to three rows:</p>
+<ul>
+<li><code>merged strings</code>: the linker makes one pool of the text
+literals of many files and gives all of it to the first of them. The
+tool takes back what is not that file's own.</li>
+<li><code>linker padding</code>: the bytes between objects, mostly for
+alignment.</li>
+<li><code>no pattern</code>: object files that the port file names
+nowhere.</li>
+</ul>
+<h2 id="library-features">Library features</h2>
+<p>The last table is another view of the same bytes: how much of them
+belongs to a feature of a library, such as page transitions. A feature
+is found by the names of symbols and object files, so it is approximate.
+Its rows are in no total: do not add them to a screen's.</p>
+<h2 id="the-port-file">The port file</h2>
+<p>The tool knows nothing about a program. A port file,
+<code>resources.json</code> beside the port's project, tells it what to
+count:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Key</th>
+<th scope="col">What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>project</code></td>
+<td>Patterns of the program's own object files, as
+<code>library.a:file.o</code>. Each such object must match exactly one
+screen or one bucket, or the tool fails</td>
+</tr>
+<tr>
+<td><code>regions</code></td>
+<td><code>name</code>, the linker's <code>sections</code>,
+<code>capacity</code> in bytes or <code>"linker"</code> for the size the
+map gives, the <code>source</code> of the capacity, and
+<code>"equals": "image_size"</code> for a region that must equal the
+image size</td>
+</tr>
+<tr>
+<td><code>screens</code></td>
+<td><code>name</code> and the <code>objects</code> patterns of each
+screen. An object that matches two screens is an error</td>
+</tr>
+<tr>
+<td><code>buckets</code></td>
+<td>The same for the shared parts of the program</td>
+</tr>
+<tr>
+<td><code>platform</code></td>
+<td>The same for libraries. The first match wins, so a last pattern
+<code>*</code> takes the rest</td>
+</tr>
+<tr>
+<td><code>features</code></td>
+<td><code>name</code>, <code>objects</code> patterns, and
+<code>symbols</code>: regular expressions searched in the names the
+linker knows. The first match wins</td>
+</tr>
+</tbody>
+</table></div>
+<p>A pattern is a shell pattern: <code>*</code> stands for any text. A
+new screen needs a line in the port file.</p>
+<p>Two source files of one name in one library have one name in the
+linker map, and no pattern can tell them apart. Give their object a
+bucket of its own, with a name that says so, or rename one of them.</p>
+
+    <p class="doc-source"><a href="resources.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/resources.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
