@@ -139,7 +139,8 @@ and every picture on this page is written by its test.</p>
 <p>Header: none of its own. It uses <code>&lt;crui/crui.hpp&gt;</code>,
 <code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>,
 <code>&lt;crui/list.hpp&gt;</code>, <code>&lt;crui/icons.hpp&gt;</code>,
-<code>&lt;crui/gesture.hpp&gt;</code> and
+<code>&lt;crui/gesture.hpp&gt;</code>,
+<code>&lt;crui/painted.hpp&gt;</code> and
 <code>&lt;crui/pixels.hpp&gt;</code> in the code of this page.</p>
 <p><img src="media/watch-face.png"
 alt="The watch face: the time, the date and three complications" /></p>
@@ -294,12 +295,15 @@ says the source. The map page shows what it is told too: nine pictures
 of 256 px that a platform fills with the tiles around the centre of the
 view (<code>map_centre</code>, <code>map_tile</code>,
 <code>map_holds</code>), a dot at the wearer's place, and the credit of
-the map's source. A finger moves the map, a double tap brings it a zoom
-nearer, the bezel changes the zoom both ways (the map says its zoom for
-a moment after each change), one tap brings it back to the wearer's
-place, and a finger that stays still for half a second opens the
-navigation. Every application of the launcher opens a screen that
-works.</p>
+the map's source. Beside the clock stand four bars and the number of
+satellites the watch hears (<code>set_map_signal</code>). Without a fix
+the map stays at the last place the board kept and its dot is hollow;
+before any place was ever kept the page says NO PLACE YET. A finger
+moves the map, a double tap brings it a zoom nearer, the bezel changes
+the zoom both ways (the map says its zoom for a moment after each
+change), one tap brings it back to the wearer's place, and a finger that
+stays still for half a second opens the navigation. Every application of
+the launcher opens a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
 distance to the turn, how far a track has played, the weather.</p>
 <h2 id="the-screens-are-an-enum-and-a-state">The screens are an enum and
@@ -789,7 +793,7 @@ knows no network and no file format, and it owns the centre of the view:
 a platform tells it where the wearer is, asks where the centre is now,
 decodes each tile there into the picture of its slot and says so.</p>
 <p><img src="media/watch-map.png"
-alt="A map of an invented town, a dot at its centre, the time above and the credit below" /></p>
+alt="A map of an invented town, a dot at its centre, the time and the satellite signal above and the credit below" /></p>
 <figure class="code"><figcaption><span>examples/watch/screens/map.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">int</span> tile_count = tiles_a_side * tiles_a_side;
 <span class="k">constexpr</span> <span class="k">int</span> across     = tok.size.face-&gt;raw();
@@ -811,8 +815,9 @@ alt="A map of an invented town, a dot at its centre, the time above and the cred
 
 <span class="c">// Where the wearer is, and how far from there the middle of the face lies: a finger moves the map, so the</span>
 <span class="c">// centre goes the other way.</span>
-<span class="k">constinit</span> map_point told{};  <span class="c">// the place as the platform told it, at the platform&#x27;s zoom</span>
-<span class="k">constinit</span> map_point home{};  <span class="c">// the same place at the zoom shown</span>
+<span class="k">constinit</span> map_point told{};     <span class="c">// the place as the platform told it, at the platform&#x27;s zoom</span>
+<span class="k">constinit</span> map_point home{};     <span class="c">// the same place at the zoom shown</span>
+<span class="k">constinit</span> <span class="k">bool</span> placed = false;  <span class="c">// whether a place was told</span>
 <span class="k">constinit</span> <span class="t">crui::state</span> pan_x{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
 <span class="k">constinit</span> <span class="t">crui::state</span> pan_y{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
 <span class="c">// How many zooms nearer than the platform&#x27;s the map is: a step of the bezel is a zoom, and a double tap</span>
@@ -860,6 +865,39 @@ alt="A map of an invented town, a dot at its centre, the time above and the cred
 <span class="c">// The dot stays on the wearer&#x27;s place while the map moves under the face.</span>
 <span class="k">constinit</span> <span class="t">crui::state</span> dot_x{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
 <span class="k">constinit</span> <span class="t">crui::state</span> dot_y{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
+
+<span class="c">// What the page knows of the place: none told yet, one that was kept, or where the wearer is now.</span>
+<span class="k">constinit</span> <span class="k">bool</span> fixed = false;
+<span class="k">constinit</span> <span class="t">crui::state</span> place_is_told{false};
+<span class="k">constinit</span> <span class="t">crui::state</span> live_is_hidden{true};
+<span class="k">constinit</span> <span class="t">crui::state</span> kept_is_hidden{true};
+<span class="k">constinit</span> <span class="t">crui::state</span> heard{<span class="t">crui::counter</span>{}};
+
+<span class="k">void</span> mark_the_place() {
+  place_is_told  = placed;
+  live_is_hidden = !(placed &amp;&amp; fixed);
+  kept_is_hidden = !(placed &amp;&amp; !fixed);
+}
+
+<span class="c">// Four bars, one more for each of these counts of satellites heard: a place takes four, and from there</span>
+<span class="c">// each three more.</span>
+<span class="k">constexpr</span> <span class="k">int</span> bar_counts[] = {<span class="n">1</span>, <span class="n">4</span>, <span class="n">7</span>, <span class="n">10</span>};
+<span class="k">constexpr</span> <span class="k">int</span> bar_wide     = tok.size.map_bar_wide-&gt;raw();
+<span class="k">constexpr</span> <span class="k">int</span> bar_step     = bar_wide + tok.size.map_bar_gap-&gt;raw();
+<span class="k">constexpr</span> <span class="k">int</span> bar_low      = tok.size.map_bar_low-&gt;raw();
+<span class="k">constexpr</span> <span class="k">int</span> bar_rise     = tok.size.map_bar_rise-&gt;raw();
+<span class="k">constexpr</span> <span class="k">int</span> bar_tallest  = bar_low + bar_rise * (static_cast&lt;<span class="k">int</span>&gt;(<span class="t">std::size</span>(bar_counts)) - <span class="n">1</span>);
+<span class="k">constexpr</span> <span class="k">int</span> bars_wide =
+  bar_step * static_cast&lt;<span class="k">int</span>&gt;(<span class="t">std::size</span>(bar_counts)) - tok.size.map_bar_gap-&gt;raw();
+
+<span class="k">void</span> paint_the_bars(<span class="t">crui::painted_line</span>&amp; line, <span class="t">crui::counter</span> count) {
+  <span class="k">for</span> (<span class="k">int</span> x = line.left(); x &lt; line.right(); ++x) {
+    <span class="k">const</span> <span class="k">auto</span> bar = static_cast&lt;<span class="t">std::size_t</span>&gt;(x / bar_step);
+    <span class="k">if</span> (bar &gt;= <span class="t">std::size</span>(bar_counts) || x % bar_step &gt;= bar_wide) continue;
+    <span class="k">if</span> (line.y() &lt; bar_tallest - bar_low - static_cast&lt;<span class="k">int</span>&gt;(bar) * bar_rise) continue;
+    line.put(x, count.value &gt;= bar_counts[bar] ? tok.color.map_ink : tok.color.map_ink_off);
+  }
+}
 
 map_point centre_now() {
   <span class="k">return</span> {.zoom = home.zoom, .x = home.x + pan_x.get().raw(), .y = home.y + pan_y.get().raw()};
@@ -911,6 +949,7 @@ map_point centre_now() {
 }
 
 <span class="k">void</span> zoom_by(<span class="k">int</span> asked) {
+  <span class="k">if</span> (!placed) <span class="k">return</span>;
   <span class="k">const</span> <span class="k">int</span> steps = <span class="t">std::clamp</span>(nearer + asked, farthest, nearest) - nearer;
   nearer += steps;
   home =
@@ -996,21 +1035,58 @@ map_point centre_now() {
   ),
   <span class="t">crui::group</span>({
     .clickable  = false,
+    .hidden     = <span class="t">crui::bind</span>(live_is_hidden),
     .scrollable = false,
     .x          = <span class="t">crui::bind</span>(dot_x),
     .y          = <span class="t">crui::bind</span>(dot_y),
     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-place&quot;</span>&gt;,
   }),
-  <span class="t">crui::label</span>({
-    .hidden = <span class="t">crui::bind</span>(zoom_is_said),
-    .text   = <span class="t">crui::bind</span>(clock),
-    .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-now&quot;</span>&gt; | label_text,
+  <span class="t">crui::group</span>({
+    .clickable  = false,
+    .hidden     = <span class="t">crui::bind</span>(kept_is_hidden),
+    .scrollable = false,
+    .x          = <span class="t">crui::bind</span>(dot_x),
+    .y          = <span class="t">crui::bind</span>(dot_y),
+    .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-place-kept&quot;</span>&gt;,
   }),
+  <span class="t">crui::row</span>(
+    {
+      .clickable  = false,
+      .hidden     = <span class="t">crui::bind</span>(zoom_is_said),
+      .scrollable = false,
+      .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
+      .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-now&quot;</span>&gt;,
+    },
+    <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(clock), .style = label_text}),
+    <span class="t">crui::group</span>(
+      {
+        .clickable  = false,
+        .scrollable = false,
+        .size       = {bars_wide * px, bar_tallest * px},
+        .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-grid&quot;</span>&gt;,
+      },
+      <span class="t">crui::painted</span>(&amp;paint_the_bars, heard)
+    ),
+    <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(heard, <span class="s">&quot;{}&quot;</span>), .style = label_text})
+  ),
   <span class="t">crui::label</span>({
     .hidden = <span class="t">crui::bind</span>(zoom_unsaid),
     .text   = <span class="t">crui::bind</span>(zoom_said),
     .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-zoom&quot;</span>&gt; | label_text,
   }),
+  <span class="t">crui::column</span>(
+    {
+      .clickable  = false,
+      .hidden     = <span class="t">crui::bind</span>(place_is_told),
+      .scrollable = false,
+      .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
+      .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-none&quot;</span>&gt;,
+    },
+    <span class="t">crui::label</span>({.text = <span class="s">&quot;NO PLACE YET&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-note&quot;</span>&gt; | label_text}),
+    <span class="t">crui::label</span>(
+      {.text = <span class="s">&quot;Looking for satellites&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-note-muted&quot;</span>&gt; | caption_text}
+    )
+  ),
   <span class="t">crui::arc</span>({
     .bg_angles = {credit_from, credit_to},
     .clickable = false,
