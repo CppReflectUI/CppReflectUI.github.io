@@ -6,16 +6,16 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>A watch on a round display: CppReflectUI</title>
-<meta name="description" content="A whole application to read before you start your own: nine screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
+<meta name="description" content="A whole application to read before you start your own: a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
 <link rel="canonical" href="https://cppreflectui.github.io/docs/watch.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CppReflectUI">
 <meta property="og:title" content="A watch on a round display: CppReflectUI">
-<meta property="og:description" content="A whole application to read before you start your own: nine screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
+<meta property="og:description" content="A whole application to read before you start your own: a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.">
 <meta property="og:url" content="https://cppreflectui.github.io/docs/watch.html">
 <meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A watch on a round display: CppReflectUI", "description": "A whole application to read before you start your own: nine screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.", "url": "https://cppreflectui.github.io/docs/watch.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A watch on a round display: CppReflectUI", "description": "A whole application to read before you start your own: a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.", "url": "https://cppreflectui.github.io/docs/watch.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/markdown" href="watch.md">
@@ -133,10 +133,10 @@
   </nav>
   <main id="main" class="doc-body">
 <h1 id="a-watch-on-a-round-display">A watch on a round display</h1>
-<p>A whole application to read before you start your own: nine screens
-of a watch on a round display, turned by a bezel and moved by a finger.
-It lives in <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">examples/watch</a>,
-and every picture on this page is written by its test.</p>
+<p>A whole application to read before you start your own: a watch on a
+round display, turned by a bezel and moved by a finger. It lives in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">examples/watch</a>, and every picture
+on this page is written by its test.</p>
 <p>Header: none of its own. It uses <code>&lt;crui/crui.hpp&gt;</code>,
 <code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>,
 <code>&lt;crui/list.hpp&gt;</code>, <code>&lt;crui/icons.hpp&gt;</code>,
@@ -1375,28 +1375,90 @@ href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/scre
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/dice.cpp">die</a>, the <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/sums.cpp">calculator</a> and <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/about.cpp">about</a>.</p>
-<h2 id="run-it">Run it</h2>
+<h2 id="try-it-on-your-desk">Try it on your desk</h2>
+<p>You need GCC 16.2 or newer (the preset calls it <code>gcc-16</code>
+and <code>g++-16</code>), CMake 3.30 or newer, Ninja, and SDL2 for the
+window. CMake fetches LVGL. The watch is on <code>main</code>, newer
+than release 0.2.0.</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>git clone https://github.com/CppReflectUI/CppReflectUI &amp;&amp; cd CppReflectUI
+cmake -DCPPREFLECTUI_BUILD_WINDOW_EXAMPLES=ON --preset host-v96
+cmake --build --preset host-v96 --target watch_window
+./build/host-v96/examples/watch/watch_window
+</code></pre>
+</figure>
+<p>The mouse is the finger and the mouse wheel is the bezel.</p>
+<p>Without SDL2, the watch runs with no window: its test turns the knob,
+swipes through the screens and writes their pictures to
+<code>build/host-v96/examples/watch/watch_out/</code>.</p>
 <figure class="code"><div class="bar"><span>shell</span></div>
 <pre tabindex="0"><code>cmake --preset host-v96 &amp;&amp; cmake --build --preset host-v96 --target watch
 ctest --preset host-v96 -R example_watch
 </code></pre>
 </figure>
-<p>The window needs SDL2: configure with
-<code>-DCPPREFLECTUI_BUILD_WINDOW_EXAMPLES=ON</code> and build the
-target <code>watch_window</code>.</p>
+<h2 id="build-it-on-this-board">Build it on this board</h2>
+<p>The board is the <a
+href="https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75">Waveshare
+ESP32-S3-Touch-AMOLED-1.75</a>: a round touch AMOLED of 466 by 466
+pixels. It has no encoder, so a finger that slides along the rim of the
+face is the bezel. Flashing replaces the program the board holds.</p>
+<p>You need ESP-IDF at commit
+<code>5b795ce66ff460733a2b44a0c0dae1172a8222a3</code>, whose tools
+include GCC 16.2 for the chip, and Git, Python 3, CMake 3.30 or newer
+and Ninja. These are the steps of the image the nightly build uses (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/.github/ci-image/esp32s3/Dockerfile">its Dockerfile</a> also
+lists the Linux packages). Run them once, outside the CppReflectUI
+checkout:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>git init esp-idf &amp;&amp; cd esp-idf
+git remote add origin https://github.com/espressif/esp-idf.git
+git fetch --depth 1 origin 5b795ce66ff460733a2b44a0c0dae1172a8222a3
+git checkout --detach FETCH_HEAD
+git submodule update --init --recursive --depth 1
+export IDF_PATH=<span class="s">&quot;$PWD&quot;</span>
+<span class="s">&quot;$IDF_PATH/tools/idf_tools.py&quot;</span> --non-interactive install required --targets=esp32s3
+<span class="s">&quot;$IDF_PATH/tools/idf_tools.py&quot;</span> --non-interactive install-python-env
+</code></pre>
+</figure>
+<p>Then, in the CppReflectUI checkout, with the board on USB:</p>
+<figure class="code"><div class="bar"><span>shell</span></div>
+<pre tabindex="0"><code>. <span class="s">&quot;$IDF_PATH/export.sh&quot;</span>
+idf.py -C ports/esp32s3_amoled_175/watch -B build/esp32s3-watch build flash monitor
+</code></pre>
+</figure>
+<p>The build downloads LVGL, at the release CppReflectUI pins, and the
+board's drivers, at the versions the project's
+<code>dependencies.lock</code> pins. <code>idf.py</code> takes
+<code>-p &lt;port&gt;</code> when it does not find the board by itself.
+<code>tools/esp32s3-run.sh</code> builds without flashing and prints the
+sizes of the program.</p>
+<p>What the board fills in needs something beside it:</p>
+<ul>
+<li>The time of day and the notifications come from an iPhone: pair it
+with <code>ReflectWatch</code> in Settings, Bluetooth, and type the code
+the watch shows. Until then the clock stands still.</li>
+<li>The weather and the map need Wi-Fi:
+<code>python3 tools/board_wifi.py &lt;port&gt;</code> (it needs
+pyserial) asks for the network and sends it to the watch, which keeps it
+in its flash, not encrypted.</li>
+<li>They also need a place, which comes from the satellite receiver that
+only the -G version of the board has.</li>
+</ul>
+<p><a href="targets.html#a-real-board">Targets</a> says more about the
+port.</p>
 <h2 id="what-is-not-here-yet">What is not here yet</h2>
 <ul>
 <li>Three screens of the mock-up are not built: the gallery of faces,
 the game and the animated face.</li>
 <li>A reply to a message: it can be dismissed and closed, not
 answered.</li>
-<li>The weather stands still until the phone's companion application
-writes it, and the alarm and the timer show their screen without a
-sound.</li>
+<li>On the desk the weather stands still, and the alarm and the timer
+show their screen without a sound. The board fetches the weather and
+plays the sound.</li>
 <li>The calculator's keys are 70 px, below the 94 px a finger gets
 elsewhere: sixteen keys and the result do not fit the round face
 otherwise.</li>
-<li>The browser page and a board with a round display.</li>
+<li>A browser page.</li>
 </ul>
 <p>The <a href="https://cppreflectui.github.io/status.html">status
 page</a> lists what is planned, and the example's <a

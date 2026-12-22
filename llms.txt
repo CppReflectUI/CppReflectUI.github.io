@@ -49,7 +49,7 @@ Every page below is Markdown. Most code blocks come from files that the project'
 
 ## A whole application
 
-- [A watch on a round display](https://cppreflectui.github.io/docs/watch.md): A whole application to read before you start your own: nine screens of a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.
+- [A watch on a round display](https://cppreflectui.github.io/docs/watch.md): A whole application to read before you start your own: a watch on a round display, turned by a bezel and moved by a finger. It lives in examples/watch, and every picture on this page is written by its test.
 
 ## Core ideas
 
