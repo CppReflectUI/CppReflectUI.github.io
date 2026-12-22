@@ -140,8 +140,8 @@ and every picture on this page is written by its test.</p>
 <code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>,
 <code>&lt;crui/list.hpp&gt;</code>, <code>&lt;crui/icons.hpp&gt;</code>,
 <code>&lt;crui/gesture.hpp&gt;</code>,
-<code>&lt;crui/painted.hpp&gt;</code>,
-<code>&lt;crui/collage.hpp&gt;</code> and
+<code>&lt;crui/collage.hpp&gt;</code>,
+<code>&lt;crui/painted.hpp&gt;</code> and
 <code>&lt;crui/pixels.hpp&gt;</code> in the code of this page.</p>
 <p><img src="media/watch-face.png"
 alt="The watch face: the time, the date and three complications" /></p>
@@ -188,13 +188,24 @@ it</td>
 <td><img src="media/watch-map.png"
 alt="A map of a town, a dot at its centre" /></td>
 <td>Nothing; a finger moves the map, two fingers size and turn it, a
-double tap brings it nearer, the bezel changes the zoom, one tap brings
-the map back to the place, and a finger that stays still opens the
-navigation</td>
+double tap brings it nearer, the bezel changes the zoom, and a finger
+that stays still opens the map's menu</td>
+</tr>
+<tr>
+<td>Map menu</td>
+<td><img src="media/watch-map-menu.png"
+alt="The menu of the map: HERE, NORTH and ROUTE, and the three sizes of the street names" /></td>
+<td>Nothing</td>
 </tr>
 <tr>
 <td>Navigation</td>
 <td><img src="media/watch-navigation.png" alt="The navigation" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Navigation menu</td>
+<td><img src="media/watch-navigation-menu.png"
+alt="The menu of the navigation: the key MAP" /></td>
 <td>Nothing</td>
 </tr>
 <tr>
@@ -304,8 +315,13 @@ before any place was ever kept the page says NO PLACE YET. A finger
 moves the map, two fingers size and turn it (on release it glides to the
 nearest zoom), a double tap brings it a zoom nearer, the bezel changes
 the zoom both ways (the map says its zoom for a moment after each
-change), one tap brings it back to the wearer's place with north up, and
-a finger that stays still for half a second opens the navigation. Every
+change), and a finger that stays still for half a second opens a menu,
+while one tap does nothing. The menu's HERE brings the map back to the
+wearer's place, NORTH turns north up and ROUTE opens the navigation,
+where the same hold shows the key MAP that leads back. Its second row
+chooses how large the street names are: as the tiles draw them, half as
+large again (where the watch starts) or twice as large, from tiles one
+or more zooms further out. The board keeps the choice in flash. Every
 application of the launcher opens a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
 distance to the turn, how far a track has played, the weather.</p>
@@ -829,11 +845,33 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">constinit</span> <span class="t">crui::state</span> at_y{<span class="t">crui::length</span>{<span class="n">0</span> * px}};
 <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::scale</span>&gt; size{<span class="t">crui::scale</span>{}};
 <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::decidegrees</span>&gt; heading{<span class="t">crui::decidegrees</span>{<span class="n">0</span>}};
+<span class="k">constexpr</span> <span class="k">int</span> own_size = <span class="t">crui::scale</span>{}.count;  <span class="c">// of a collage drawn as large as it is</span>
+<span class="c">// The collage as it is drawn: its size and the magnification of the names together.</span>
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::scale</span>&gt; drawn_size{<span class="t">crui::scale</span>{}};
 <span class="c">// How many zooms nearer than the platform&#x27;s the map is: a step of the bezel is a zoom, and a double tap</span>
 <span class="c">// one zoom nearer. From streets (15) that is from a whole town to single houses.</span>
 <span class="k">constexpr</span> <span class="k">int</span> nearest  = <span class="n">2</span>;
 <span class="k">constexpr</span> <span class="k">int</span> farthest = -<span class="n">3</span>;
 <span class="k">constinit</span> <span class="k">int</span> nearer   = <span class="n">0</span>;
+
+<span class="k">constinit</span> map_names names = map_names::as_drawn;
+<span class="k">constinit</span> <span class="t">crui::state</span> names_as_drawn{true};
+<span class="k">constinit</span> <span class="t">crui::state</span> names_half_again{false};
+<span class="k">constinit</span> <span class="t">crui::state</span> names_twice{false};
+
+<span class="c">// Larger names come from tiles one zoom further out, magnified.</span>
+<span class="k">int</span> coarser() { <span class="k">return</span> names == map_names::as_drawn ? <span class="n">0</span> : <span class="n">1</span>; }
+<span class="k">constexpr</span> <span class="k">int</span> magnified(map_names chosen) {
+  switch (chosen) {
+    case map_names::half_again:
+      <span class="k">return</span> own_size * <span class="n">3</span> / <span class="n">2</span>;
+    case map_names::twice:
+      <span class="k">return</span> own_size * <span class="n">2</span>;
+    default:
+      <span class="k">return</span> own_size;
+  }
+}
+<span class="t">crui::scale</span> as_drawn_on_the_face() { <span class="k">return</span> {size.get().count * magnified(names) / own_size}; }
 <span class="k">constexpr</span> <span class="k">int</span> furthest =
   <span class="n">8</span> * tile_pixels;  <span class="c">// from home each way: a walk of a few kilometres at the zoom of streets</span>
 
@@ -899,8 +937,6 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
   }
 }
 
-<span class="k">constexpr</span> <span class="k">int</span> own_size = <span class="t">crui::scale</span>{}.count;  <span class="c">// of a collage drawn as large as it is</span>
-
 <span class="c">// The collage&#x27;s turn and size as the numbers that take a place of the map to the face.</span>
 <span class="k">struct</span> turned_by {
   double cos;
@@ -910,7 +946,9 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 turned_by turned_now() {
   <span class="k">const</span> double angle = heading.get().tenths * <span class="t">std::numbers::pi</span> / (<span class="n">180.0</span> * <span class="n">10</span>);
   <span class="k">return</span> {
-    .cos = <span class="t">std::cos</span>(angle), .sin = <span class="t">std::sin</span>(angle), .grown = size.get().count * <span class="n">1.0</span> / own_size
+    .cos   = <span class="t">std::cos</span>(angle),
+    .sin   = <span class="t">std::sin</span>(angle),
+    .grown = as_drawn_on_the_face().count * <span class="n">1.0</span> / own_size
   };
 }
 
@@ -955,6 +993,7 @@ map_point centre_now() {
 }
 
 <span class="k">void</span> place() {
+  drawn_size             = as_drawn_on_the_face();
   <span class="k">const</span> map_point centre = centre_now();
   <span class="k">const</span> tile_view view   = tiles_at(centre, across);
   <span class="k">int</span> laid               = <span class="n">0</span>;
@@ -962,7 +1001,7 @@ map_point centre_now() {
     laid += lay(slot, view[slot], centre) ? <span class="n">1</span> : <span class="n">0</span>;
   <span class="c">// No ground where the tiles cover the face: all there and not drawn smaller, they reach beyond the round</span>
   <span class="c">// face however it is turned.</span>
-  <span class="k">if</span> (size.get().count &lt; own_size || laid &lt; tile_count)
+  <span class="k">if</span> (drawn_size.get().count &lt; own_size || laid &lt; tile_count)
     pictures.put_repeated(<span class="n">0</span>, ground, {-in_the_ground(anchor.x), -in_the_ground(anchor.y)});
   <span class="k">else</span>
     pictures.hide(<span class="n">0</span>);
@@ -1003,11 +1042,24 @@ map_point centre_now() {
 
 <span class="t">crui::task</span>&lt;&gt; say_the_zoom() {
   <span class="k">const</span> <span class="k">int</span> mine = ++zooms_said;
-  <span class="t">std::snprintf</span>(zoom_reading, sizeof zoom_reading, <span class="s">&quot;ZOOM %d&quot;</span>, home.zoom);
+  <span class="t">std::snprintf</span>(zoom_reading, sizeof zoom_reading, <span class="s">&quot;ZOOM %d&quot;</span>, home.zoom + coarser());
   zoom_said   = zoom_reading;
   zoom_unsaid = false, zoom_is_said = true;
   <span class="k">co_await</span> <span class="t">crui::sleep</span>(*tok.duration.map_zoom);
   <span class="k">if</span> (mine == zooms_said) zoom_unsaid = true, zoom_is_said = false;
+}
+
+<span class="c">// Shows the same ground from tiles `steps` zooms nearer than the collage&#x27;s, after the zoom or the names changed.</span>
+<span class="k">void</span> show_from(<span class="k">int</span> steps, map_point before, map_point from) {
+  home = at_zoom(
+    told, told.zoom + nearer - coarser()
+  );  <span class="c">// from what was told: a zoom further out forgets pixels</span>
+  rest_on({
+    .zoom = home.zoom,
+    .x    = home.x + at_steps(before.x - from.x, steps),
+    .y    = home.y + at_steps(before.y - from.y, steps),
+  });
+  place();
 }
 
 <span class="k">void</span> zoom_by(<span class="k">int</span> asked) {
@@ -1016,47 +1068,86 @@ map_point centre_now() {
   <span class="k">const</span> map_point from   = home;
   <span class="k">const</span> <span class="k">int</span> steps        = <span class="t">std::clamp</span>(nearer + asked, farthest, nearest) - nearer;
   nearer += steps;
-  home =
-    at_zoom(told, told.zoom + nearer);  <span class="c">// from what was told: a zoom further out forgets pixels</span>
-  rest_on({
-    .zoom = home.zoom,
-    .x    = home.x + at_steps(before.x - from.x, steps),
-    .y    = home.y + at_steps(before.y - from.y, steps),
-  });
+  show_from(steps, before, from);
   <span class="k">if</span> (steps != <span class="n">0</span>) <span class="t">crui::spawn</span>(say_the_zoom());
 }
 
 <span class="k">void</span> zoom_in() { zoom_by(<span class="n">1</span>); }
 <span class="k">void</span> turned(<span class="t">crui::counter</span> steps) { zoom_by(steps.value); }
 
-<span class="k">void</span> back_to_the_place() {
-  size    = <span class="t">crui::scale</span>{};
-  heading = <span class="t">crui::decidegrees</span>{<span class="n">0</span>};
+<span class="k">constinit</span> <span class="t">crui::state</span> menu_is_hidden{true};
+<span class="k">using</span> menu_of_the_map = held_menu&lt;menu_is_hidden&gt;;
+<span class="k">void</span> close_the_menu() { menu_of_the_map::close(); }
+
+<span class="k">void</span> tapped_twice() { zoom_in(); }
+
+<span class="k">void</span> show_my_place() {
+  close_the_menu();
+  size = <span class="t">crui::scale</span>{};
   rest_on(home);
 }
-
-<span class="c">// One tap brings the map back to the place, once no second tap has made it a double tap. A double tap and</span>
-<span class="c">// a long press are no tap. The task belongs to the whole program: it only sets states.</span>
-<span class="k">constinit</span> <span class="k">int</span> taps = <span class="n">0</span>;
-<span class="t">crui::task</span>&lt;&gt; tapped_once() {
-  <span class="k">const</span> <span class="k">int</span> mine = ++taps;
-  <span class="k">co_await</span> <span class="t">crui::sleep</span>(*tok.duration.map_tap);
-  <span class="k">if</span> (mine == taps) back_to_the_place();
+<span class="k">void</span> turn_north_up() {
+  close_the_menu();
+  heading = <span class="t">crui::decidegrees</span>{<span class="n">0</span>};
 }
-<span class="k">void</span> tapped() { <span class="t">crui::spawn</span>(tapped_once()); }
-<span class="k">void</span> tapped_twice() {
-  ++taps;
-  zoom_in();
-}
-
-<span class="c">// A finger that stays still on the map opens the navigation; one that moves the map is no such finger. The</span>
-<span class="c">// task belongs to the page.</span>
-<span class="t">crui::task</span>&lt;&gt; follow_a_hold(<span class="t">crui::obj</span> page) {
-  <span class="k">while</span> (!<span class="k">co_await</span> <span class="t">crui::hold</span>(page, *tok.duration.map_hold)) {
-  }
-  ++taps;
+<span class="k">void</span> show_the_route() {
+  close_the_menu();
   show(screen::navigation);
 }
+<span class="k">template</span> &lt;map_names Chosen&gt;
+<span class="k">void</span> choose_names() {
+  close_the_menu();
+  set_map_names(Chosen);
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> menu_key(<span class="t">crui::tree_node</span> <span class="k">auto</span> art, <span class="k">const</span> <span class="k">char</span>* name, <span class="t">crui::tree_handler</span> <span class="k">auto</span> then) {
+  <span class="k">return</span> <span class="t">crui::button</span>(
+    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;, .on_clicked = then},
+    art,
+    <span class="t">crui::label</span>({.text = name, .style = label_text})
+  );
+}
+<span class="k">template</span> &lt;<span class="k">auto</span>&amp; On&gt;
+<span class="k">constexpr</span> <span class="k">auto</span> names_key(<span class="t">crui::tree_node</span> <span class="k">auto</span> art, <span class="k">const</span> <span class="k">char</span>* name, <span class="t">crui::tree_handler</span> <span class="k">auto</span> then) {
+  <span class="k">return</span> <span class="t">crui::button</span>(
+    {.checked = <span class="t">crui::bind</span>(On), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;, .on_clicked = then},
+    art,
+    <span class="t">crui::label</span>({.text = name, .style = label_text})
+  );
+}
+
+<span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">crui::column</span>(
+  {
+    .hidden     = <span class="t">crui::bind</span>(menu_is_hidden),
+    .scrollable = false,
+    .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-menu&quot;</span>&gt;,
+    .on_clicked = &amp;close_the_menu,
+  },
+  <span class="t">crui::row</span>(
+    {.clickable  = false,
+     .scrollable = false,
+     .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
+     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-keys&quot;</span>&gt;},
+    menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;crosshair&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;HERE&quot;</span>, &amp;show_my_place),
+    menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;navigation-arrow&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;NORTH&quot;</span>, &amp;turn_north_up),
+    menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;signpost&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;ROUTE&quot;</span>, &amp;show_the_route)
+  ),
+  <span class="t">crui::row</span>(
+    {.clickable  = false,
+     .scrollable = false,
+     .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
+     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-keys&quot;</span>&gt;},
+    names_key&lt;names_as_drawn&gt;(
+      <span class="t">crui::label</span>({.text = <span class="s">&quot;Aa&quot;</span>, .style = caption_text}), <span class="s">&quot;1X&quot;</span>, &amp;choose_names&lt;map_names::as_drawn&gt;
+    ),
+    names_key&lt;names_half_again&gt;(
+      <span class="t">crui::label</span>({.text = <span class="s">&quot;Aa&quot;</span>, .style = label_text}), <span class="s">&quot;1.5X&quot;</span>, &amp;choose_names&lt;map_names::half_again&gt;
+    ),
+    names_key&lt;names_twice&gt;(
+      <span class="t">crui::label</span>({.text = <span class="s">&quot;Aa&quot;</span>, .style = title_text}), <span class="s">&quot;2X&quot;</span>, &amp;choose_names&lt;map_names::twice&gt;
+    )
+  )
+);
 
 <span class="k">void</span> moved(<span class="t">crui::length</span>, <span class="t">crui::length</span>, <span class="t">crui::scale</span>, <span class="t">crui::decidegrees</span>) { place(); }
 <span class="k">constinit</span> <span class="t">crui::effect</span> view_follows{&amp;moved, at_x, at_y, size, heading};
@@ -1067,7 +1158,6 @@ map_point centre_now() {
     .scroll_dir        = <span class="s">&quot;none&quot;</span>,
     .style             = <span class="t">crui::look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;,
     .on_double_clicked = &amp;tapped_twice,
-    .on_single_clicked = &amp;tapped,
     .on_swiped         = &amp;not_a_tap,
     .on_turned         = &amp;turned,
   },
@@ -1081,7 +1171,7 @@ map_point centre_now() {
       .style         = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-grid&quot;</span>&gt;,
     },
     <span class="t">crui::collage</span>(
-      {.scale = <span class="t">crui::bind</span>(size),
+      {.scale = <span class="t">crui::bind</span>(drawn_size),
        .turn  = <span class="t">crui::bind</span>(heading),
        .x     = <span class="t">crui::bind</span>(at_x),
        .y     = <span class="t">crui::bind</span>(at_y)},
@@ -1155,7 +1245,8 @@ map_point centre_now() {
     .text                  = <span class="s">&quot;© OpenStreetMap&quot;</span>,
     .text_horizontal_align = <span class="s">&quot;center&quot;</span>,
     .style                 = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text,
-  })
+  }),
+  menu
 );
 </code></pre>
 </figure>
