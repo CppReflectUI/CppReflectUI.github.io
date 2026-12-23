@@ -68,6 +68,7 @@
 <li><a href="../docs/views.html">Views and ids</a></li>
 <li><a href="../docs/values.html">Values and units</a></li>
 <li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
 </ul>
 <p class="group">A screen that changes</p>
 <ul>
@@ -138,8 +139,10 @@ round display, turned by a bezel and moved by a finger. It lives in <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">examples/watch</a>, and every picture
 on this page is written by its test.</p>
 <p>Header: none of its own. It uses <code>&lt;crui/crui.hpp&gt;</code>,
-<code>&lt;crui/look.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>,
-<code>&lt;crui/list.hpp&gt;</code>, <code>&lt;crui/icons.hpp&gt;</code>,
+<code>&lt;crui/look.hpp&gt;</code>,
+<code>&lt;crui/navigator.hpp&gt;</code>,
+<code>&lt;crui/shown.hpp&gt;</code>, <code>&lt;crui/list.hpp&gt;</code>,
+<code>&lt;crui/icons.hpp&gt;</code>,
 <code>&lt;crui/gesture.hpp&gt;</code>,
 <code>&lt;crui/collage.hpp&gt;</code>,
 <code>&lt;crui/painted.hpp&gt;</code> and
@@ -293,20 +296,21 @@ alt="The stopwatch, stopped" /></td>
 <p>The face is home, with the notifications to its left and the volume
 to its right: a swipe to the side goes from one to the next. A swipe
 down that starts at the top edge of any screen brings the quick settings
-over it, and a swipe up from the bottom edge takes them away again. A
-swipe up that starts at the bottom edge of the face brings the launcher,
-and a swipe down from the top edge sends it back; in an application the
-same swipe up shows the face first. The quick settings hold what acts
-for the whole watch: the link to the phone, whether a new notification
-shows at once, the mute of the speaker, the torch, and how bright the
-panel is. The pages make no sound themselves: they say that the alarm
-rings, that the timer is up, or that a notification wants a chime, and a
-platform with a speaker plays it, unless MUTE is on. The weather page
-shows what it is told: a platform that fetched the weather calls
-<code>set_weather</code> with the sky's code, the temperatures and the
-name of the source, and the page names the sky, draws its picture and
-says the source. The map page shows what it is told too: nine tiles of
-256 px that a platform fills with the tiles around the centre of the
+over it, and a swipe up from the bottom edge goes back from every
+screen. On the face that swipe brings the launcher, which a swipe down
+from the top edge sends back too. An application takes the launcher's
+place, so the way back from it is the face; a message comes over the
+open screen, so the way back from it is that screen. The quick settings
+hold what acts for the whole watch: the link to the phone, whether a new
+notification shows at once, the mute of the speaker, the torch, and how
+bright the panel is. The pages make no sound themselves: they say that
+the alarm rings, that the timer is up, or that a notification wants a
+chime, and a platform with a speaker plays it, unless MUTE is on. The
+weather page shows what it is told: a platform that fetched the weather
+calls <code>set_weather</code> with the sky's code, the temperatures and
+the name of the source, and the page names the sky, draws its picture
+and says the source. The map page shows what it is told too: nine tiles
+of 256 px that a platform fills with the tiles around the centre of the
 view (<code>map_centre</code>, <code>map_tile</code>,
 <code>map_holds</code>), a dot at the wearer's place, and the credit of
 the map's source. Beside the clock stand four bars and the number of
@@ -326,11 +330,11 @@ or more zooms further out. The board keeps the choice in flash. Every
 application of the launcher opens a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
 distance to the turn, how far a track has played, the weather.</p>
-<h2 id="the-screens-are-an-enum-and-a-state">The screens are an enum and
-a state</h2>
-<p>Which screen the watch shows is one <code>crui::state</code> of an
-enum. A turn, a swipe and a tap all write that state, and nothing else
-knows how a screen changes.</p>
+<h2 id="the-screens-are-an-enum-and-a-navigator">The screens are an enum
+and a navigator</h2>
+<p>Which screen the watch shows, and which it goes back to, is one
+<code>crui::navigator</code> over an enum. A swipe, a tap, an alarm and
+a message all ask it to go somewhere, and nothing writes the screen.</p>
 <figure class="code"><figcaption><span>examples/watch/state.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// The screens. The quick settings come down over any screen and the applications come up over the</span>
 <span class="c">// home screens, so they are the first and the last: a screen that is earlier in this list comes</span>
@@ -357,7 +361,8 @@ enum class screen {
   applications
 };
 
-inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;screen&gt; current{screen::home};
+<span class="c">// The screen the watch shows and the ones it goes back to. The home screens lie under all others.</span>
+inline <span class="k">constinit</span> <span class="t">crui::navigator</span> nav{screen::home};
 
 <span class="c">// The home screens lie side by side: the notifications to the left of the face, the volume to its</span>
 <span class="c">// right. A swipe to the side goes from one to the next.</span>
@@ -386,79 +391,49 @@ inline <span class="k">void</span> not_a_tap(<span class="t">crui::swipe</span>)
 <span class="c">// The torch: a tile of the quick settings opens it, and it lights the whole face.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span> torch_on{false};
 
-<span class="c">// The screen the quick settings or the applications lie over: a swipe back shows it again.</span>
-inline <span class="k">constinit</span> screen under = screen::home;
-
-<span class="c">// Shows a screen in place of the one that stands. The torch goes out when its screen goes.</span>
-inline <span class="k">void</span> show(screen next) {
-  <span class="k">if</span> (current.get() == screen::torch) torch_on = false;
-  current = next;
-}
-
 inline <span class="k">void</span> show_the_face() {
   side = beside::face;
-  show(screen::home);
+  nav.home();
 }
 
 <span class="c">// A swipe down that starts at the top edge, on any screen: the quick settings come down over it.</span>
-<span class="c">// Over the applications it is the way back to the screen they were opened from.</span>
+<span class="c">// The applications came up from below, so over them it is the way back.</span>
 inline <span class="k">void</span> from_the_top() {
-  <span class="k">const</span> screen now = current.get();
-  <span class="k">if</span> (now == screen::quick_settings) <span class="k">return</span>;
-  <span class="k">if</span> (now == screen::applications) <span class="k">return</span> show(under);
-  under = now;
-  show(screen::quick_settings);
+  <span class="k">if</span> (nav.current() == screen::applications) <span class="k">return</span> nav.back();
+  nav.go(screen::quick_settings);
 }
 
-<span class="c">// A swipe up that starts at the bottom edge: an application gives way to the face, and the home</span>
-<span class="c">// screens to the applications. Over the quick settings it is the way back.</span>
-inline <span class="k">void</span> from_the_bottom() {
-  <span class="k">const</span> screen now = current.get();
-  <span class="k">if</span> (now == screen::applications) <span class="k">return</span>;
-  <span class="k">if</span> (now == screen::quick_settings) <span class="k">return</span> show(under);
-  <span class="k">if</span> (now != screen::home) <span class="k">return</span> show_the_face();
-  under = screen::home;
-  show(screen::applications);
-}
+<span class="c">// A swipe up that starts at the bottom edge goes back from every screen. On the home screens</span>
+<span class="c">// nothing is before, and it brings the applications.</span>
+inline <span class="k">void</span> open_the_applications() { nav.go(screen::applications); }
 </code></pre>
 </figure>
-<p><a href="state.html">State and bindings</a> explains a state, and <a
+<p><a href="navigation.html">Screens with a way back</a> explains the
+navigator, <a href="state.html">State and bindings</a> a state, and <a
 href="gestures.html">Swipes, holds and drags</a> the swipe that
 <code>swiped</code> takes.</p>
 <h2 id="pages-that-follow-the-state">Pages that follow the state</h2>
 <p>The frame of the watch is one <code>crui::shown</code> over that
-state. Each arm names a page that is defined in a file of its own, so
-the frame compiles none of their trees. The order of the enumerators is
-the direction: a later screen comes up from below, and an earlier one
+navigator. Each arm names a page that is defined in a file of its own,
+so the frame compiles none of their trees. The order of the enumerators
+is the direction: a later screen comes up from below, and an earlier one
 down from above. So the quick settings, the first, always come down over
 a screen, and the launcher, the last, always comes up; no screen names a
 transition of its own. The three home screens are one page with a
 <code>crui::shown</code> of its own, which slides them to the side. The
-two edges that take the swipes lie over every screen, so no page knows
-of them:</p>
+strip along the bottom edge, where the way back starts, is the
+navigator's. The watch has one of its own along the top, for the quick
+settings, and no page knows of either:</p>
 <figure class="code"><figcaption><span>examples/watch/shell.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="c">// The two edges lie over every screen: a swipe down that starts at the top brings the quick</span>
-<span class="c">// settings, and a swipe up that starts at the bottom the face or the applications. What lies</span>
-<span class="c">// between them takes no finger, so the screen below gets it.</span>
-<span class="k">constexpr</span> <span class="k">auto</span> edges = <span class="t">crui::group</span>(
-  {.clickable = false, .scroll_dir = <span class="s">&quot;none&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;edges&quot;</span>&gt;},
-  <span class="t">crui::group</span>({
-    .scroll_dir = <span class="s">&quot;none&quot;</span>,
-    .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;edge&quot;</span>&gt;,
-    .on_swiped =
-      [](<span class="t">crui::swipe</span> way) {
-        <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>) from_the_top();
-      },
-  }),
-  <span class="t">crui::group</span>({
-    .align      = <span class="s">&quot;bottom_mid&quot;</span>,
-    .scroll_dir = <span class="s">&quot;none&quot;</span>,
-    .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;edge&quot;</span>&gt;,
-    .on_swiped  = [](<span class="t">crui::swipe</span> way) {
-      <span class="k">if</span> (way == <span class="t">crui::swipe::up</span>) from_the_bottom();
-    },
-  })
-);
+<pre tabindex="0"><code><span class="c">// The top edge lies over every screen: a swipe down that starts there brings the quick settings.</span>
+<span class="c">// The bottom edge, where the way back starts, is the navigator&#x27;s own.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> top_edge = <span class="t">crui::group</span>({
+  .scroll_dir = <span class="s">&quot;none&quot;</span>,
+  .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;edge&quot;</span>&gt;,
+  .on_swiped  = [](<span class="t">crui::swipe</span> way) {
+    <span class="k">if</span> (way == <span class="t">crui::swipe::down</span>) from_the_top();
+  },
+});
 </code></pre>
 </figure>
 <figure class="code"><figcaption><span>examples/watch/shell.cpp</span><span>C++26</span></figcaption>
@@ -496,8 +471,15 @@ of them:</p>
 
 <span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
   <span class="t">crui::shown</span>(
-    current,
-    {.enter = from_below, .leave = to_above, .enter_back = from_above, .leave_back = to_below},
+    nav,
+    {
+      .back            = <span class="t">crui::swipe_from</span>(<span class="s">&quot;bottom&quot;</span>, tok.layout.edge),
+      .enter           = from_below,
+      .leave           = to_above,
+      .enter_back      = from_above,
+      .leave_back      = to_below,
+      .on_back_at_home = &amp;open_the_applications,
+    },
     <span class="t">crui::is</span>&lt;screen::quick_settings&gt;(quick_settings_page), <span class="t">crui::is</span>&lt;screen::map&gt;(map_page),
     <span class="t">crui::is</span>&lt;screen::navigation&gt;(navigation_page), <span class="t">crui::is</span>&lt;screen::map_options&gt;(map_options_page),
     <span class="t">crui::is</span>&lt;screen::notification&gt;(notification_page), <span class="t">crui::is</span>&lt;screen::media&gt;(media_page),
@@ -1093,7 +1075,7 @@ map_point centre_now() {
 }
 <span class="k">void</span> show_the_route() {
   close_the_menu();
-  show(screen::navigation);
+  nav.replace(screen::navigation);
 }
 <span class="k">template</span> &lt;map_names Chosen&gt;
 <span class="k">void</span> choose_names() {

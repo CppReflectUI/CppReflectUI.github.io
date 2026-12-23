@@ -68,6 +68,7 @@
 <li><a href="../docs/views.html">Views and ids</a></li>
 <li><a href="../docs/values.html">Values and units</a></li>
 <li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
 </ul>
 <p class="group">A screen that changes</p>
 <ul>
@@ -228,9 +229,13 @@ TrueType file</td>
 <td><code>crui::shown(current, crui::is&lt;page::home&gt;(home), ...)</code>
 builds the page of the state's value and deletes the one before; a page
 of another file is a <code>crui::page_of&lt;tree&gt;</code>.
-<code>crui::one_of</code> holds one of several trees in a slot, for a
-root. See <a href="mounting.html#pages-that-follow-a-state">Where a tree
-lives</a>. The printer port switches its pages this way</td>
+<code>crui::navigator</code> is the history of a <code>StackView</code>:
+<code>go</code>, <code>back</code> and <code>replace</code>, with one
+gesture that goes back (<a href="navigation.html">Screens with a way
+back</a>). <code>crui::one_of</code> holds one of several trees in a
+slot, for a root. See <a
+href="mounting.html#pages-that-follow-a-state">Where a tree lives</a>. The
+printer port switches its pages this way</td>
 </tr>
 <tr>
 <td>A Qt Quick Controls style</td>

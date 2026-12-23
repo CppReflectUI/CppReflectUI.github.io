@@ -58,6 +58,7 @@ Every page below is Markdown. Most code blocks come from files that the project'
 - [Views and ids](https://cppreflectui.github.io/docs/views.md): A view is a typed handle to one widget: it reads and changes the widget, and never deletes it.
 - [Values and units](https://cppreflectui.github.io/docs/values.md): Every value a property takes is typed: a length has a unit, an angle is in LVGL's unit, and an LVGL value is a name.
 - [Where a tree lives](https://cppreflectui.github.io/docs/mounting.md): crui::mount builds the widgets of a tree and returns a crui::mounted that owns them. The object also holds what the tree's nodes keep while the widgets exist. The compiler knows its size, so CppReflectUI allocates nothing for it: the object lives where the program puts it.
+- [Screens with a way back](https://cppreflectui.github.io/docs/navigation.md): crui::navigator holds the screen a program shows and the screens it goes back to. The program asks to go somewhere, and never writes the screen itself, so every screen has a way back: also the one that a task or a message opened.
 
 ## A screen that changes
 

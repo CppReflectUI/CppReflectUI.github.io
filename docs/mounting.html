@@ -68,6 +68,7 @@
 <li><a href="../docs/views.html">Views and ids</a></li>
 <li><a href="../docs/values.html">Values and units</a></li>
 <li><a href="../docs/mounting.html" aria-current="page">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
 </ul>
 <p class="group">A screen that changes</p>
 <ul>
@@ -304,6 +305,9 @@ way when the change goes back; left out they are the arm's
 CppReflectUI allocates nothing for it. <code>crui::settle()</code>
 switches at once.</li>
 </ul>
+<p>Screens that lie over each other, with a way back from each, are a
+<code>crui::navigator</code>: <a href="navigation.html">Screens with a way
+back</a>.</p>
 <p>A page of another file is declared where the tree is,
 <code>extern const crui::page home_page;</code>. Its own file defines
 it:

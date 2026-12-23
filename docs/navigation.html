@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Screens with a way back: CppReflectUI</title>
+<meta name="description" content="crui::navigator holds the screen a program shows and the screens it goes back to. The program asks to go somewhere, and never writes the screen itself, so every screen has a way back: also the one that a task or a message opened.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/navigation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Screens with a way back: CppReflectUI">
+<meta property="og:description" content="crui::navigator holds the screen a program shows and the screens it goes back to. The program asks to go somewhere, and never writes the screen itself, so every screen has a way back: also the one that a task or a message opened.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/navigation.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Screens with a way back: CppReflectUI", "description": "crui::navigator holds the screen a program shows and the screens it goes back to. The program asks to go somewhere, and never writes the screen itself, so every screen has a way back: also the one that a task or a message opened.", "url": "https://cppreflectui.github.io/docs/navigation.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="navigation.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html" aria-current="page">Screens with a way back</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="screens-with-a-way-back">Screens with a way back</h1>
+<p><code>crui::navigator</code> holds the screen a program shows and the
+screens it goes back to. The program asks to go somewhere, and never
+writes the screen itself, so every screen has a way back: also the one
+that a task or a message opened.</p>
+<p>Header: <code>&lt;crui/navigator.hpp&gt;</code>;
+<code>&lt;crui/shown.hpp&gt;</code> for its pages, and
+<code>&lt;crui/one_of.hpp&gt;</code>, which that one includes, for the
+<code>crui::held</code> that <code>.on_shown</code> gets.</p>
+<h2 id="the-screens-and-the-history">The screens and the history</h2>
+<figure class="code"><figcaption><span>examples/navigation/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>enum class screen { menu, torch, message, home };
+<span class="k">constinit</span> <span class="t">crui::navigator</span> nav{screen::home};  <span class="c">// the screen that is always underneath</span>
+</code></pre>
+</figure>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Call</th>
+<th scope="col">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nav.go(s)</code></td>
+<td>Shows <code>s</code> over the screen that stands. When
+<code>s</code> is in the history already, goes back to it</td>
+</tr>
+<tr>
+<td><code>nav.back()</code></td>
+<td>Shows the screen before. Nothing on the home screen</td>
+</tr>
+<tr>
+<td><code>nav.home()</code></td>
+<td>Shows the home screen; every other one leaves the history</td>
+</tr>
+<tr>
+<td><code>nav.replace(s)</code></td>
+<td>Shows <code>s</code> in the place of the screen that stands. On the
+home screen it is <code>go(s)</code></td>
+</tr>
+<tr>
+<td><code>nav.close(s)</code></td>
+<td>Takes <code>s</code> out of the history, wherever it stands. For the
+current screen that is <code>back()</code></td>
+</tr>
+<tr>
+<td><code>nav.current()</code></td>
+<td>The screen that is shown</td>
+</tr>
+</tbody>
+</table></div>
+<p>A screen stands in the history once. So no circle of screens can
+form, and the history never holds more screens than the enum names: its
+room is part of the object, nothing is allocated, and nothing overflows.
+<code>constinit</code> makes it before the program starts.</p>
+<p>The history of the program on this page, from the home screen up:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">History</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>home</td>
+</tr>
+<tr>
+<td>a swipe up on the home screen: <code>go(menu)</code></td>
+<td>home, menu</td>
+</tr>
+<tr>
+<td>a tap on Torch: <code>replace(torch)</code></td>
+<td>home, torch</td>
+</tr>
+<tr>
+<td>a message arrives: <code>go(message)</code></td>
+<td>home, torch, message</td>
+</tr>
+<tr>
+<td>the phone takes it back: <code>close(message)</code></td>
+<td>home, torch</td>
+</tr>
+<tr>
+<td>a swipe up: <code>back()</code></td>
+<td>home</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code"><figcaption><span>examples/navigation/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// What the menu opens takes the menu&#x27;s place: the way back from the torch is the home screen.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">crui::column</span>(
+  <span class="t">crui::button</span>({.on_clicked = [] { nav.replace(screen::torch); }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Torch&quot;</span>}))
+);
+
+<span class="c">// A message comes over whatever screen is open, and the way back from it is that screen.</span>
+<span class="k">void</span> receive() { nav.go(screen::message); }
+
+<span class="c">// The phone takes it back: it leaves the history, also when another screen lies over it.</span>
+<span class="k">void</span> withdraw() { nav.close(screen::message); }
+</code></pre>
+</figure>
+<p>The home screen is always at the bottom.
+<code>nav.close(screen::home)</code> is a contract violation, and so is
+a value that is no enumerator.</p>
+<h2 id="show-it">Show it</h2>
+<figure class="code"><figcaption><span>examples/navigation/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(
+  <span class="t">crui::shown</span>(
+    nav,
+    {.back = <span class="t">crui::swipe_from</span>(<span class="s">&quot;bottom&quot;</span>, <span class="n">24</span> * px), .on_back_at_home = [] { nav.go(screen::menu); }},
+    <span class="t">crui::is</span>&lt;screen::home&gt;(home), <span class="t">crui::is</span>&lt;screen::menu&gt;(menu), <span class="t">crui::is</span>&lt;screen::message&gt;(message),
+    <span class="t">crui::is</span>&lt;screen::torch&gt;(torch, {.on_shown = &amp;light, .on_left = &amp;put_out})
+  )
+);
+</code></pre>
+</figure>
+<p>The arms, the pages of other files and the transitions are those of
+<a href="mounting.html#pages-that-follow-a-state">pages that follow a
+state</a>. Every enumerator needs an arm. The direction of a change is
+still the order of the enumerators, and not the history: a screen comes
+from the same side however it was opened.</p>
+<h2 id="the-gesture-that-goes-back">The gesture that goes back</h2>
+<p><code>.back</code> names one gesture for every screen: a swipe that
+starts within a depth of an edge, <code>"left"</code>,
+<code>"top"</code>, <code>"right"</code> or <code>"bottom"</code>, and
+goes away from it. In a program with design tokens the depth is one:
+<code>crui::swipe_from("bottom", tok.layout.edge)</code>.</p>
+<p>The strip along that edge belongs to the library and lies over every
+page, inside the padding of the widget that shows them. So no page can
+swallow the gesture, also not one that scrolls, and the gesture works
+while pages slide. The other side of it: a press that starts on the
+strip reaches no page. A tap there does nothing, and nothing scrolls.
+Keep what a finger taps out of it.</p>
+<p>On the home screen nothing is before. The gesture calls
+<code>.on_back_at_home</code> there; without that handler the strip is
+gone while the home screen stands, and the home page gets the presses at
+its edge.</p>
+<p>Leave <code>.back</code> out, and the build stops:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui::shown(nav, ...) needs the gesture that goes back, one for every screen: crui::shown(nav, {.back = crui::swipe_from(&quot;bottom&quot;, tok.layout.edge)}, ...).
+</code></pre>
+</figure>
+<p>A button may go back too: its handler calls
+<code>nav.back()</code>.</p>
+<h2 id="clean-up-when-a-screen-leaves">Clean up when a screen
+leaves</h2>
+<p><code>.on_left</code> of an arm runs when its screen leaves the
+history: not when another screen lies over it, and also when it is
+closed from under others.</p>
+<figure class="code"><figcaption><span>examples/navigation/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> torch = <span class="t">crui::column</span>(<span class="t">crui::label</span>({.text = <span class="s">&quot;Torch&quot;</span>}));
+<span class="k">void</span> light(<span class="t">crui::held</span>&lt;torch&gt;) { lit = true; }
+<span class="k">void</span> put_out() { lit = false; }  <span class="c">// when the torch leaves the history, however it leaves</span>
+</code></pre>
+</figure>
+<ul>
+<li>It runs before the next frame, before the page of the new screen is
+built. <code>crui::settle()</code> runs it at once.</li>
+<li>An arm of several screens is left with the last of them.</li>
+<li>A screen that leaves and comes back before the next frame has not
+left. One that comes and goes before it has.</li>
+<li>A page of another file names it in its own file:
+<code>crui::page_of&lt;ui, {.on_left = &amp;put_out}&gt;</code>.</li>
+<li>It runs while the tree that shows the navigator is mounted, and must
+not end that tree.</li>
+</ul>
+<h2 id="follow-the-screen">Follow the screen</h2>
+<p>A <code>crui::computed</code> and a <code>crui::effect</code> take a
+navigator as they take a state, and only read it:</p>
+<figure class="code"><figcaption><span>examples/navigation/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// What follows the navigator reads the screen as it reads a state.</span>
+<span class="k">constinit</span> <span class="t">crui::computed</span> at_home{[](screen s) { <span class="k">return</span> s == screen::home; }, nav};
+</code></pre>
+</figure>
+<p>A property follows such a value with
+<code>crui::bind(at_home)</code>. They hear of a change of the screen,
+and not of one below it.</p>
+<p>A handler, an effect or an <code>.on_left</code> may navigate while a
+change is being told. Everybody told after it reads the newest screen,
+and is told of it once.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<ul>
+<li>the program sets the screen, <code>nav = screen::menu</code>
+(<code>navigator_assigned</code>) or <code>nav.set(screen::menu)</code>
+(<code>navigator_set</code>): the message names <code>go</code> and
+<code>replace</code>;</li>
+<li>a screen has no arm (<code>navigator_missing_screen</code>);</li>
+<li>no gesture goes back (<code>navigator_no_back</code>,
+<code>navigator_no_options</code>), or its edge is none of the four
+(<code>navigator_unknown_edge</code>) or has no depth
+(<code>navigator_no_depth</code>);</li>
+<li>the home screen of a constant navigator is no enumerator
+(<code>navigator_home_no_screen</code>);</li>
+<li>a property is bound to the navigator itself
+(<code>navigator_bound</code>);</li>
+<li><code>.on_left</code> in a <code>crui::shown</code> of a state,
+which has no history (<code>shown_on_left_state</code>).</li>
+</ul>
+<p>It does not check that something on the screen opens each screen: a
+handler's body is not visible to it. A <a
+href="scenarios.html">scenario</a> that visits every screen shows
+that.</p>
+<h2 id="a-state-or-a-navigator">A state or a navigator</h2>
+<p>Tabs beside each other, the steps of a form and a mode of the device
+are a <code>crui::state</code>: there is nothing to go back to. Screens
+that lie over each other are a navigator. <a href="watch.html">The
+watch</a> uses both: the navigator for its screens, and a state for the
+three home screens beside each other.</p>
+
+    <p class="doc-source"><a href="navigation.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/navigation.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
