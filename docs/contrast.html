@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Text that can be read: CppReflectUI</title>
+<meta name="description" content="The compiler checks that every text of a screen can be read on what it lies on. A label that is too faint for its button stops the build, and the message names both colours.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/contrast.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Text that can be read: CppReflectUI">
+<meta property="og:description" content="The compiler checks that every text of a screen can be read on what it lies on. A label that is too faint for its button stops the build, and the message names both colours.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/contrast.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Text that can be read: CppReflectUI", "description": "The compiler checks that every text of a screen can be read on what it lies on. A label that is too faint for its button stops the build, and the message names both colours.", "url": "https://cppreflectui.github.io/docs/contrast.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="contrast.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html" aria-current="page">Text that can be read</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="text-that-can-be-read">Text that can be read</h1>
+<p>The compiler checks that every text of a screen can be read on what
+it lies on. A label that is too faint for its button stops the build,
+and the message names both colours.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core. The examples
+below also use <code>&lt;crui/look.hpp&gt;</code>,
+<code>&lt;crui/png.hpp&gt;</code> and
+<code>&lt;crui/shown.hpp&gt;</code>.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>There is nothing to write. This screen does not compile:</p>
+<figure class="code"><figcaption><span>tests/fail/contrast_low.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A text that is too faint for its ground.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>({.style = {.bg_color = <span class="t">crui::raw</span>(<span class="t">crui::rgb</span>(<span class="n">0xffffff</span>)), .bg_opa = <span class="t">crui::raw</span>(<span class="n">100</span> * <span class="t">crui::pct</span>)}},
+  <span class="t">crui::label</span>({.text = <span class="s">&quot;Save&quot;</span>, .style = {.text_color = <span class="t">crui::raw</span>(<span class="t">crui::rgb</span>(<span class="n">0x888888</span>))}}));
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the label &#x27;Save&#x27; cannot be read: #888888 on #ffffff is a contrast of 3.5, and text needs 4.5 (WCAG 2.2). Give the label another text_color or bg_color.
+</code></pre>
+</figure>
+<h2 id="how-it-works">How it works</h2>
+<p>Where a tree is mounted, the compiler walks it once with the colours
+that LVGL will use: the theme, then the <code>.look</code>, then the
+<code>.style</code> of each widget. It carries the ground and the text
+colour down the tree, and compares the two wherever LVGL draws text. The
+limits are those of WCAG 2.2: 4.5 to 1 for a text of any size (<a
+href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">1.4.3</a>),
+and 3 to 1 for an icon (<a
+href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">1.4.11</a>).</p>
+<ul>
+<li><strong>Every state counts.</strong> A label in a button is checked
+at rest, and again for each state that a style of the button or its
+theme names: pressed, checked, focused, and pressed while checked. A
+disabled widget is not checked, as in WCAG.</li>
+<li><strong>A half-transparent ground</strong> is mixed with what lies
+under it, as LVGL mixes it.</li>
+<li><strong>What the compiler cannot tell is an error too</strong>,
+until the code says what the text lies on: a picture, a gradient of
+several colours, a colour that follows a state, a widget that may lie
+under the text, the indicator of a slider or a bar that holds the
+text.</li>
+<li><strong>It costs the program nothing.</strong> The check is gone
+when the compiler is done, but for one comparison of the display's theme
+when a tree is mounted.</li>
+</ul>
+<h2 id="name-the-theme">Name the theme</h2>
+<p>A program with LVGL's own look names no theme.
+<code>crui::display</code> starts that look with a darker blue than
+LVGL's, <code>#1565c0</code>, because white on LVGL's
+<code>#2196f3</code> is a contrast of 3.1.</p>
+<p>A program with a theme names it once, in the header that every file
+with a tree includes. The display takes it from there:</p>
+<figure class="code"><figcaption><span>examples/watch/design/design.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The look of the display: the compiler checks with it that every text can be read.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; = <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::dark</span>&gt;;
+</code></pre>
+</figure>
+<p>A display that follows a mode names the theme of each, and every tree
+is checked in all of them:</p>
+<figure class="code"><figcaption><span>examples/theme_follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The looks that the display changes between: the compiler checks with each that every text can be read.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; =
+  <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::day</span>, <span class="t">crui::signal::dark</span>&gt;;
+</code></pre>
+</figure>
+<p>A tree that is mounted on a display with a theme the program did not
+name breaks a contract of <code>crui::mount</code>, and the program
+stops: its text was checked on other colours. This also finds a file
+that forgot to include the header with the declaration.</p>
+<h2 id="say-what-the-compiler-cannot-see">Say what the compiler cannot
+see</h2>
+<p><code>crui::text_ground(colour)</code> says what the text of a
+widget, and of the widgets in it, lies on. Nothing is drawn. The
+compiler then checks the text against that colour. This is the credit of
+the watch's map, which lies on the rim around the map:</p>
+<figure class="code"><figcaption><span>examples/watch/screens/map.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="t">crui::widget</span>&lt;<span class="s">&quot;arclabel&quot;</span>&gt;({
+    .angle_size            = credit_size,
+    .angle_start           = credit_from,
+    .dir                   = <span class="s">&quot;counter_clockwise&quot;</span>,
+    .radius                = tok.size.map_credit_radius-&gt;raw(),
+    .text                  = <span class="s">&quot;© OpenStreetMap&quot;</span>,
+    .text_horizontal_align = <span class="s">&quot;center&quot;</span>,
+    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground),
+  }),
+</code></pre>
+</figure>
+<p>Give it two colours for a ground that changes, the darkest and the
+lightest:
+<code>crui::text_ground(tok.color.night, tok.color.dusk)</code>. The
+text must then be readable on both and on all between them.</p>
+<p><code>crui::contrast_unchecked&lt;"why"&gt;</code> says that nothing
+can be said, and why. The text is not checked, and the reason stays in
+the code for the next reader. An empty reason does not compile.</p>
+<p>Both are parts of a style, joined with <code>|</code>. They hold in
+every state, so they stand beside <code>crui::on</code>, not in it, and
+a theme cannot hold them.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>A text over a picture:</p>
+<figure class="code"><figcaption><span>tests/fail/contrast_picture.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A text over a picture.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/png.hpp&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(<span class="t">crui::image</span>({.src = <span class="s">&quot;A:photo.png&quot;</span>}), <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Berlin&quot;</span>}));
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the compiler cannot tell whether the label &#x27;Berlin&#x27; can be read: a picture may lie under it. Say what the text lies on: .style = ... | crui::text_ground(tok.color.scrim), or its darkest and lightest colour: crui::text_ground(tok.color.night, tok.color.dusk). If nothing can be said, say why: crui::contrast_unchecked&lt;&quot;the user picks the photo&quot;&gt;.
+</code></pre>
+</figure>
+<p>A page of another file is checked in its own file, on the ground of
+the screen. So the <code>crui::shown</code> that shows it must stand on
+that ground:</p>
+<figure class="code"><figcaption><span>tests/fail/contrast_page.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A page of another file on a ground that its own file does not know.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/shown.hpp&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+enum class page { home, about };
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;page&gt; current{page::home};
+extern <span class="k">const</span> <span class="t">crui::page</span> home_page;
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>({.style = {.bg_color = <span class="t">crui::raw</span>(<span class="t">crui::rgb</span>(<span class="n">0x000000</span>)), .bg_opa = <span class="t">crui::raw</span>(<span class="n">100</span> * <span class="t">crui::pct</span>)}},
+  <span class="t">crui::shown</span>(current, <span class="t">crui::is</span>&lt;page::home&gt;(home_page), <span class="t">crui::otherwise</span>()));
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { (<span class="k">void</span>)<span class="t">crui::mount</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: a page of another file is checked in its own file, on the ground and with the text colour of the screen (#f5f5f5), and this crui::shown stands on something else. Leave the ground, the text colour and the opacity of the widgets around it as they are, and give each page its own. If each page draws its own ground, say so: .style = ... | crui::contrast_unchecked&lt;&quot;each page draws its ground&quot;&gt;.
+</code></pre>
+</figure>
+<p>The other mistakes are the tests <code>contrast_*</code> of
+<code>tests/fail/</code>: a text that is too faint while its button is
+pressed, in one of two themes, or as a placeholder; an icon; a text over
+a sibling, the indicator of a slider, a gradient, a layer that fades, a
+tint; a colour that follows a state.</p>
+<p>The parts that are checked are the text of a label, a label on an
+arc, a checkbox, a dropdown, a roller, a text area and a spinbox. For
+these the compiler also reads the selected row of the roller, the list
+that the dropdown opens and its arrow, the mark of the checkbox, the
+placeholder and the character under the cursor.</p>
+<h2 id="what-it-does-not-check">What it does not check</h2>
+<p>The check reads a constant tree. It says nothing about these, and
+gives no message for them:</p>
+<ul>
+<li>What the program changes later: <code>view.set({...})</code>, a
+widget made at run time, a document of <code>crui::runtime</code>, and
+everything done through <code>raw()</code>.</li>
+<li>Text that LVGL draws in a table, a keyboard, a button matrix, a
+calendar, a chart, a scale, a message box, a tab view and a span group,
+and the marked text of a text area.</li>
+<li>The moments between two states: a transition of a style, and a
+colour that <code>crui::animate</code> moves.</li>
+<li>A tree mounted in a widget that is no screen, and a tree in a
+<code>crui::one_of</code>: both are checked on the ground of the
+screen.</li>
+<li>Text that runs out of its widget, over a neighbour.</li>
+<li>The ring of an arc, a line, a border or a shadow under a text.</li>
+<li>Whether a statement is true. <code>crui::text_ground</code> is
+believed.</li>
+<li>The panel: glare, brightness, and a colour format of 16 bits, which
+moves a contrast by up to about 0.3.</li>
+</ul>
+<p>A <a href="scenarios.html">scenario</a> that measures drawn pixels
+covers these.</p>
+<h2 id="turn-it-off">Turn it off</h2>
+<p>The key <code>rules.unreadable_text</code> of the <a
+href="settings.html">settings file</a>, set to <code>true</code>, turns
+the check off for the whole program, with the contract of
+<code>crui::mount</code>:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;rules&quot;: {&quot;unreadable_text&quot;: true}}
+</code></pre>
+</figure>
+<h2 id="what-it-costs">What it costs</h2>
+<p>At run time, one comparison for each mounted tree. At compile time
+the walk is part of every file that mounts a tree; <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/app-rules.md#what-it-costs">the
+research note</a> has the measurements.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a href="rules.html#checked-10"><code>checked-10</code></a>: Name the
+themes of the display once, in the header that every file with a tree
+includes.</li>
+<li><a href="rules.html#checked-11"><code>checked-11</code></a>: Say what
+a text lies on where the compiler cannot tell, with
+<code>crui::text_ground</code>; use
+<code>crui::contrast_unchecked</code> only when nothing can be
+said.</li>
+</ul>
+<h2 id="names">Names</h2>
+<p><code>crui::text_ground</code>,
+<code>crui::contrast_unchecked</code>, <code>crui::themes_of</code> and
+<code>crui::display_themes</code>, all in the core.</p>
+
+    <p class="doc-source"><a href="contrast.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/contrast.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

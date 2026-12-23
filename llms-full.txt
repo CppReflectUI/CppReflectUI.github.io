@@ -44,15 +44,24 @@ constexpr auto ui = crui::column(
 );
 ```
 
-**A main.** Two objects start LVGL and give it a display. The display takes a theme: Signal, which comes with CppReflectUI. `crui::mount` creates the widgets.
+**A look.** Signal is a theme that comes with CppReflectUI. Named here, it is the look of the display, and the compiler checks with it that every text can be read.
+
+<!-- snippet: examples/quick_start/main.cpp theme -->
+```cpp
+// The look of the program: the compiler checks with it that every text can be read.
+template <>
+inline constexpr auto crui::display_themes<crui::override> = crui::themes_of<crui::signal::dark>;
+```
+
+**A main.** Two objects start LVGL and give it a display. `crui::mount` creates the widgets.
 
 <!-- snippet: examples/quick_start/main.cpp main -->
 ```cpp
 constinit crui::frame<320, 240> frame;  // the display's memory
 
 int main() {
-  crui::application app;  // LVGL starts; it stops when app goes out of scope
-  crui::display display{app, frame, crui::signal::dark};  // no panel; Signal is the look
+  crui::application app;              // LVGL starts; it stops when app goes out of scope
+  crui::display display{app, frame};  // no panel; its look is the declared one
 
   auto root = crui::mount<ui>(display.screen());  // creates the widgets, and owns them
   if (!root) return 1;
@@ -313,6 +322,8 @@ Where two qualities pull apart, a rule says which one wins, and why.
 | [`checked-7`](#checked-7) | Keep CppReflectUI's headers out of a precompiled header. |
 | [`checked-8`](#checked-8) | Reach LVGL's C API only through `raw()`, and only for what CppReflectUI has no form for; never to quiet an error. |
 | [`checked-9`](#checked-9) | Reach a widget of a mounted tree by its id, `root->get<"title">()`; never keep a pointer to it or search for it at run time. |
+| [`checked-10`](#checked-10) | Name the themes of the display once, in the header that every file with a tree includes. |
+| [`checked-11`](#checked-11) | Say what a text lies on where the compiler cannot tell, with `crui::text_ground`; use `crui::contrast_unchecked` only when nothing can be said. |
 | [`expressive-1`](#expressive-1) | Write a choice as an enum, and let the compiler derive from it: `crui::options_of<E>` for its options, `crui::match` for one arm per value. |
 | [`expressive-2`](#expressive-2) | Name a value made from states as a `crui::computed`, and bind it like a state: `.hidden = crui::bind(enough)`. |
 | [`expressive-3`](#expressive-3) | Write a sequence in time, such as wait for a click, pause, then animate, as one `crui::task` coroutine, not as callbacks and timers. |
@@ -928,7 +939,7 @@ Every file that names a font draws it again, which costs about as much compile w
 ```cpp
 int main() {
   crui::application app;
-  crui::display display{app, frame, crui::signal::dark_with_type};
+  crui::display display{app, frame};
   auto root = crui::mount<ui>(display.screen());
   if (!root) return 1;
   return crui::write_png(display.screen(), "signal_type.png") ? 0 : 2;
@@ -1257,6 +1268,54 @@ error: constexpr message: crui: the tree has no id 'titel'. Its ids: title.
 ```
 
 Guide: [Views and ids](views.md).
+
+### checked-10
+
+**Name the themes of the display once, in the header that every file with a tree includes.**
+
+The compiler checks with them that every text can be read, in each state that a style names, and the display takes the first.
+
+<!-- snippet: examples/watch/design/design.hpp look -->
+```cpp
+// The look of the display: the compiler checks with it that every text can be read.
+template <>
+inline constexpr auto crui::display_themes<crui::override> = crui::themes_of<crui::signal::dark>;
+```
+
+Checked by the compiler. The test `contrast_low` pins the message.
+
+```text
+error: static assertion failed: crui: the label 'Save' cannot be read: #888888 on #ffffff is a contrast of 3.5, and text needs 4.5 (WCAG 2.2). Give the label another text_color or bg_color.
+```
+
+Guide: [Text that can be read](contrast.md).
+
+### checked-11
+
+**Say what a text lies on where the compiler cannot tell, with `crui::text_ground`; use `crui::contrast_unchecked` only when nothing can be said.**
+
+A stated ground is still checked, and a text that is not checked keeps its reason in the code.
+
+<!-- snippet: examples/watch/screens/map.cpp credit -->
+```cpp
+  crui::widget<"arclabel">({
+    .angle_size            = credit_size,
+    .angle_start           = credit_from,
+    .dir                   = "counter_clockwise",
+    .radius                = tok.size.map_credit_radius->raw(),
+    .text                  = "© OpenStreetMap",
+    .text_horizontal_align = "center",
+    .style = crui::look<"map-credit"> | caption_text | crui::text_ground(tok.color.map_ground),
+  }),
+```
+
+Checked by the compiler. The test `contrast_picture` pins the message.
+
+```text
+error: static assertion failed: crui: the compiler cannot tell whether the label 'Berlin' can be read: a picture may lie under it. Say what the text lies on: .style = ... | crui::text_ground(tok.color.scrim), or its darkest and lightest colour: crui::text_ground(tok.color.night, tok.color.dusk). If nothing can be said, say why: crui::contrast_unchecked<"the user picks the photo">.
+```
+
+Guide: [Text that can be read](contrast.md).
 
 ## Expressive
 
@@ -2174,7 +2233,8 @@ A node names its look, and the token file says how it looks. The project names i
     },
     "checked": {
       "bg_color": {"$value": "{color.active}"},
-      "text_color": {"$value": "{color.on-active}"}
+      "text_color": {"$value": "{color.on-active}"},
+      "pressed": {"text_color": {"$value": "{color.reading}"}}
     },
     "$extensions": {
       "io.github.cppreflectui": {
@@ -2838,6 +2898,16 @@ constexpr auto service = crui::group(
   {.scroll_dir = "none", .look = crui::mode_look<"page">, .on_swiped = &service_swiped},
   header("SERVICE"), rows, footer(back("BACK", &go<screen::drinks>), nothing)
 );
+```
+
+The program names both themes, and the compiler checks in each that every text can be read:
+
+<!-- snippet: examples/coffee/7-service/state.hpp themes -->
+```cpp
+// The looks that the display changes between: the compiler checks with each that every text can be read.
+template <>
+inline constexpr auto crui::display_themes<crui::override> =
+  crui::themes_of<crui::signal::day, crui::signal::dark>;
 ```
 
 The mode is a state. The display follows it with Signal's day and dark themes, and every mode look follows with them:
@@ -3815,7 +3885,7 @@ constexpr auto map = crui::group(
     .radius                = tok.size.map_credit_radius->raw(),
     .text                  = "© OpenStreetMap",
     .text_horizontal_align = "center",
-    .style                 = crui::look<"map-credit"> | caption_text,
+    .style = crui::look<"map-credit"> | caption_text | crui::text_ground(tok.color.map_ground),
   }),
   menu
 );
@@ -3875,7 +3945,7 @@ constexpr auto running(crui::tree_node auto... icons) {
   return crui::button(
     {
       .hidden     = crui::bind(Hidden),
-      .style      = crui::look<"tile">,
+      .style      = crui::look<"tile tile-running">,
       .on_clicked = [] { nav.go(Opens); },
     },
     icons...,
@@ -6274,12 +6344,15 @@ constexpr auto ui = crui::column(
 
 ## Use Signal
 
-Signal is the design system of this project. Include it and give it to the display:
+Signal is the design system of this project. Include it and name it once, in a header that every file with a tree includes. A display with no theme of its own takes it, and the compiler checks with it that every text can be read ([Text that can be read](contrast.md)):
 
 ```cpp
 #include <crui/signal.hpp>
 
-crui::display display{app, frame, crui::signal::dark};
+template <>
+inline constexpr auto crui::display_themes<crui::override> = crui::themes_of<crui::signal::dark>;
+
+crui::display display{app, frame};
 ```
 
 - `crui::signal::dark` is for indoor devices and OLED screens. `crui::signal::day` is for screens read in sunlight.
@@ -6296,7 +6369,10 @@ Signal sets numbers and titles in Barlow Condensed and everything else in Barlow
 ```cpp
 #include <crui/signal_type.hpp>
 
-crui::display display{app, frame, crui::signal::dark_with_type};
+template <>
+inline constexpr auto crui::display_themes<crui::override> = crui::themes_of<crui::signal::dark_with_type>;
+
+crui::display display{app, frame};
 ```
 
 - `crui::signal::dark_with_type` and `crui::signal::day_with_type` are `dark` and `day` with Signal's fonts.
@@ -6352,7 +6428,10 @@ target_link_libraries(app PRIVATE cppreflectui::signal_type)
 ```cpp
 #include <crui/signal_fonts.hpp>      // instead of <crui/signal_type.hpp>
 
-crui::display display{app, frame, crui::signal::dark_with_type};
+template <>
+inline constexpr auto crui::display_themes<crui::override> = crui::themes_of<crui::signal::dark_with_type>;
+
+crui::display display{app, frame};
 crui::label({.text = "21.5", .style = {.text_font = crui::font_of<"text.numeral-m", crui::signal::type_design>}})
 ```
 
@@ -6528,7 +6607,17 @@ Both Signal headers build their themes from that one description, so a selector 
 
 ## Give it to a display
 
-The theme is the last argument of a display. This function draws the screen with any theme:
+A program names its themes once, and a display with no theme takes the first. This program has two:
+
+<!-- snippet: examples/theme/main.cpp declared -->
+```cpp
+// The two looks: the compiler checks with each that every text can be read.
+template <>
+inline constexpr auto crui::display_themes<crui::override> =
+  crui::themes_of<crui::signal::dark, paper>;
+```
+
+A display takes one of them as its last argument. This function draws the screen with any of them. A theme that the program does not name stops it when a tree is mounted, because the tree's text was checked on other colours:
 
 <!-- snippet: examples/theme/main.cpp draw -->
 ```cpp
@@ -6556,6 +6645,16 @@ A display can follow a state: the theme of its value is the display's theme, and
 <!-- snippet: examples/theme_follow/main.cpp mode -->
 ```cpp
 constinit crui::state mode{crui::signal::mode::day};
+```
+
+The program names both, so that the text of every tree is checked in each:
+
+<!-- snippet: examples/theme_follow/main.cpp themes -->
+```cpp
+// The looks that the display changes between: the compiler checks with each that every text can be read.
+template <>
+inline constexpr auto crui::display_themes<crui::override> =
+  crui::themes_of<crui::signal::day, crui::signal::dark>;
 ```
 
 The themes are given to the display after it is made, in the order of the enumerators:
@@ -6738,31 +6837,31 @@ The token file holds one group for each look. Its entries are named for the styl
    "$value": {"colorSpace": "srgb", "components": [0.1137, 0.1608, 0.2392], "hex": "#1d293d"}
   },
   "gray": {
-   "$value": {"colorSpace": "srgb", "components": [0.3843, 0.4549, 0.5569], "hex": "#62748e"}
+   "$value": {"colorSpace": "srgb", "components": [0.3373, 0.4078, 0.502], "hex": "#566880"}
   },
   "white": {
    "$value": {"colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff"}
   },
   "green": {
-   "$value": {"colorSpace": "srgb", "components": [0, 0.651, 0.2431], "hex": "#00a63e"}
+   "$value": {"colorSpace": "srgb", "components": [0, 0.4784, 0.1882], "hex": "#007a30"}
   },
   "blue": {
-   "$value": {"colorSpace": "srgb", "components": [0.1686, 0.498, 1], "hex": "#2b7fff"}
-  },
-  "blue_deep": {
    "$value": {"colorSpace": "srgb", "components": [0.0824, 0.3647, 0.9882], "hex": "#155dfc"}
   },
+  "blue_deep": {
+   "$value": {"colorSpace": "srgb", "components": [0.0784, 0.2784, 0.902], "hex": "#1447e6"}
+  },
   "teal": {
-   "$value": {"colorSpace": "srgb", "components": [0, 0.7373, 0.4902], "hex": "#00bc7d"}
+   "$value": {"colorSpace": "srgb", "components": [0, 0.4784, 0.3333], "hex": "#007a55"}
   },
   "teal_deep": {
-   "$value": {"colorSpace": "srgb", "components": [0, 0.6, 0.4], "hex": "#009966"}
+   "$value": {"colorSpace": "srgb", "components": [0, 0.3765, 0.2706], "hex": "#006045"}
   },
   "red": {
-   "$value": {"colorSpace": "srgb", "components": [1, 0.1255, 0.3373], "hex": "#ff2056"}
+   "$value": {"colorSpace": "srgb", "components": [0.7804, 0, 0.2118], "hex": "#c70036"}
   },
   "red_deep": {
-   "$value": {"colorSpace": "srgb", "components": [0.9922, 0.2392, 0.4275], "hex": "#fd3d6d"}
+   "$value": {"colorSpace": "srgb", "components": [0.6471, 0, 0.2118], "hex": "#a50036"}
   },
   "ink_pressed": {
    "$value": {"colorSpace": "srgb", "components": [0.1922, 0.2549, 0.3451], "hex": "#314158"}
@@ -6858,7 +6957,11 @@ The token file holds one group for each look. Its entries are named for the styl
   "pressed": {
    "bg_opa": {
     "$type": "number",
-    "$value": 0.8
+    "$value": 0.9
+   },
+   "recolor_opa": {
+    "$type": "number",
+    "$value": 0
    }
   },
   "$extensions": {
@@ -7119,7 +7222,7 @@ constexpr auto tile(const char* text, const auto& tint) {
         .text_font     = type(t.text_font),
         .width         = t.width,
       },
-      .style_pressed = {.bg_opa = t.pressed.bg_opa},
+      .style_pressed = {.bg_opa = t.pressed.bg_opa, .recolor_opa = t.pressed.recolor_opa},
     },
     crui::label({.text = text})
   );
@@ -7166,10 +7269,186 @@ The words of the code, counted as `tools/code_words.py` counts them (an identifi
 
 | | Written out | With looks |
 |---|---|---|
-| Code that says how the screen looks | <!-- words: examples/looks/before.hpp before 162 -->162 | <!-- words: examples/looks/screen.hpp design 22 -->22 for the registration, once for the project, and <!-- words: examples/looks/screen.hpp tree 64 -->64 for the tree |
+| Code that says how the screen looks | <!-- words: examples/looks/before.hpp before 166 -->166 | <!-- words: examples/looks/screen.hpp design 22 -->22 for the registration, once for the project, and <!-- words: examples/looks/screen.hpp tree 64 -->64 for the tree |
 | Token entries | 36 | 36 |
 
 The words moved. In this example the token file is the same in both columns: the entries are named for style properties either way, and the written-out code reads them one by one. A project that keeps only semantic tokens today (`color.print`, `space.gap`) has to write the component entries the looks need, and then the token file grows by about what the code loses. For the printer port of the research note `docs/research/less-boilerplate.md`, the code loses about 900 words and the token file gains about 600. A look pays off where one group is used again: the tile look serves three tiles here, and the spin box look of that port serves two pages.
+
+<!-- https://cppreflectui.github.io/docs/contrast.md -->
+
+# Text that can be read
+
+The compiler checks that every text of a screen can be read on what it lies on. A label that is too faint for its button stops the build, and the message names both colours.
+
+Header: `<crui/crui.hpp>`, the core. The examples below also use `<crui/look.hpp>`, `<crui/png.hpp>` and `<crui/shown.hpp>`.
+
+## The smallest example
+
+There is nothing to write. This screen does not compile:
+
+<!-- snippet: tests/fail/contrast_low.cpp -->
+```cpp
+// A text that is too faint for its ground.
+#include <crui/crui.hpp>
+
+using namespace crui::units;
+
+constexpr auto ui = crui::group({.style = {.bg_color = crui::raw(crui::rgb(0xffffff)), .bg_opa = crui::raw(100 * crui::pct)}},
+  crui::label({.text = "Save", .style = {.text_color = crui::raw(crui::rgb(0x888888))}}));
+
+void build(crui::obj screen) { crui::place<ui>(screen); }
+```
+
+<!-- message: contrast_low -->
+```text
+error: static assertion failed: crui: the label 'Save' cannot be read: #888888 on #ffffff is a contrast of 3.5, and text needs 4.5 (WCAG 2.2). Give the label another text_color or bg_color.
+```
+
+## How it works
+
+Where a tree is mounted, the compiler walks it once with the colours that LVGL will use: the theme, then the `.look`, then the `.style` of each widget. It carries the ground and the text colour down the tree, and compares the two wherever LVGL draws text. The limits are those of WCAG 2.2: 4.5 to 1 for a text of any size ([1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)), and 3 to 1 for an icon ([1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+
+- **Every state counts.** A label in a button is checked at rest, and again for each state that a style of the button or its theme names: pressed, checked, focused, and pressed while checked. A disabled widget is not checked, as in WCAG.
+- **A half-transparent ground** is mixed with what lies under it, as LVGL mixes it.
+- **What the compiler cannot tell is an error too**, until the code says what the text lies on: a picture, a gradient of several colours, a colour that follows a state, a widget that may lie under the text, the indicator of a slider or a bar that holds the text.
+- **It costs the program nothing.** The check is gone when the compiler is done, but for one comparison of the display's theme when a tree is mounted.
+
+## Name the theme
+
+A program with LVGL's own look names no theme. `crui::display` starts that look with a darker blue than LVGL's, `#1565c0`, because white on LVGL's `#2196f3` is a contrast of 3.1.
+
+A program with a theme names it once, in the header that every file with a tree includes. The display takes it from there:
+
+<!-- snippet: examples/watch/design/design.hpp look -->
+```cpp
+// The look of the display: the compiler checks with it that every text can be read.
+template <>
+inline constexpr auto crui::display_themes<crui::override> = crui::themes_of<crui::signal::dark>;
+```
+
+A display that follows a mode names the theme of each, and every tree is checked in all of them:
+
+<!-- snippet: examples/theme_follow/main.cpp themes -->
+```cpp
+// The looks that the display changes between: the compiler checks with each that every text can be read.
+template <>
+inline constexpr auto crui::display_themes<crui::override> =
+  crui::themes_of<crui::signal::day, crui::signal::dark>;
+```
+
+A tree that is mounted on a display with a theme the program did not name breaks a contract of `crui::mount`, and the program stops: its text was checked on other colours. This also finds a file that forgot to include the header with the declaration.
+
+## Say what the compiler cannot see
+
+`crui::text_ground(colour)` says what the text of a widget, and of the widgets in it, lies on. Nothing is drawn. The compiler then checks the text against that colour. This is the credit of the watch's map, which lies on the rim around the map:
+
+<!-- snippet: examples/watch/screens/map.cpp credit -->
+```cpp
+  crui::widget<"arclabel">({
+    .angle_size            = credit_size,
+    .angle_start           = credit_from,
+    .dir                   = "counter_clockwise",
+    .radius                = tok.size.map_credit_radius->raw(),
+    .text                  = "© OpenStreetMap",
+    .text_horizontal_align = "center",
+    .style = crui::look<"map-credit"> | caption_text | crui::text_ground(tok.color.map_ground),
+  }),
+```
+
+Give it two colours for a ground that changes, the darkest and the lightest: `crui::text_ground(tok.color.night, tok.color.dusk)`. The text must then be readable on both and on all between them.
+
+`crui::contrast_unchecked<"why">` says that nothing can be said, and why. The text is not checked, and the reason stays in the code for the next reader. An empty reason does not compile.
+
+Both are parts of a style, joined with `|`. They hold in every state, so they stand beside `crui::on`, not in it, and a theme cannot hold them.
+
+## What the compiler checks
+
+A text over a picture:
+
+<!-- snippet: tests/fail/contrast_picture.cpp -->
+```cpp
+// A text over a picture.
+#include <crui/crui.hpp>
+#include <crui/png.hpp>
+
+using namespace crui::units;
+
+constexpr auto ui = crui::group(crui::image({.src = "A:photo.png"}), crui::label({.align = "center", .text = "Berlin"}));
+
+void build(crui::obj screen) { crui::place<ui>(screen); }
+```
+
+<!-- message: contrast_picture -->
+```text
+error: static assertion failed: crui: the compiler cannot tell whether the label 'Berlin' can be read: a picture may lie under it. Say what the text lies on: .style = ... | crui::text_ground(tok.color.scrim), or its darkest and lightest colour: crui::text_ground(tok.color.night, tok.color.dusk). If nothing can be said, say why: crui::contrast_unchecked<"the user picks the photo">.
+```
+
+A page of another file is checked in its own file, on the ground of the screen. So the `crui::shown` that shows it must stand on that ground:
+
+<!-- snippet: tests/fail/contrast_page.cpp -->
+```cpp
+// A page of another file on a ground that its own file does not know.
+#include <crui/crui.hpp>
+#include <crui/shown.hpp>
+
+using namespace crui::units;
+
+enum class page { home, about };
+constinit crui::state<page> current{page::home};
+extern const crui::page home_page;
+
+constexpr auto ui = crui::group({.style = {.bg_color = crui::raw(crui::rgb(0x000000)), .bg_opa = crui::raw(100 * crui::pct)}},
+  crui::shown(current, crui::is<page::home>(home_page), crui::otherwise()));
+
+void build(crui::obj screen) { (void)crui::mount<ui>(screen); }
+```
+
+<!-- message: contrast_page -->
+```text
+error: static assertion failed: crui: a page of another file is checked in its own file, on the ground and with the text colour of the screen (#f5f5f5), and this crui::shown stands on something else. Leave the ground, the text colour and the opacity of the widgets around it as they are, and give each page its own. If each page draws its own ground, say so: .style = ... | crui::contrast_unchecked<"each page draws its ground">.
+```
+
+The other mistakes are the tests `contrast_*` of `tests/fail/`: a text that is too faint while its button is pressed, in one of two themes, or as a placeholder; an icon; a text over a sibling, the indicator of a slider, a gradient, a layer that fades, a tint; a colour that follows a state.
+
+The parts that are checked are the text of a label, a label on an arc, a checkbox, a dropdown, a roller, a text area and a spinbox. For these the compiler also reads the selected row of the roller, the list that the dropdown opens and its arrow, the mark of the checkbox, the placeholder and the character under the cursor.
+
+## What it does not check
+
+The check reads a constant tree. It says nothing about these, and gives no message for them:
+
+- What the program changes later: `view.set({...})`, a widget made at run time, a document of `crui::runtime`, and everything done through `raw()`.
+- Text that LVGL draws in a table, a keyboard, a button matrix, a calendar, a chart, a scale, a message box, a tab view and a span group, and the marked text of a text area.
+- The moments between two states: a transition of a style, and a colour that `crui::animate` moves.
+- A tree mounted in a widget that is no screen, and a tree in a `crui::one_of`: both are checked on the ground of the screen.
+- Text that runs out of its widget, over a neighbour.
+- The ring of an arc, a line, a border or a shadow under a text.
+- Whether a statement is true. `crui::text_ground` is believed.
+- The panel: glare, brightness, and a colour format of 16 bits, which moves a contrast by up to about 0.3.
+
+A [scenario](scenarios.md) that measures drawn pixels covers these.
+
+## Turn it off
+
+The key `rules.unreadable_text` of the [settings file](settings.md), set to `true`, turns the check off for the whole program, with the contract of `crui::mount`:
+
+```json
+{"rules": {"unreadable_text": true}}
+```
+
+## What it costs
+
+At run time, one comparison for each mounted tree. At compile time the walk is part of every file that mounts a tree; [the research note](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/app-rules.md#what-it-costs) has the measurements.
+
+## Rules
+
+<!-- rules: checked-10 checked-11 -->
+- [`checked-10`](rules.md#checked-10): Name the themes of the display once, in the header that every file with a tree includes.
+- [`checked-11`](rules.md#checked-11): Say what a text lies on where the compiler cannot tell, with `crui::text_ground`; use `crui::contrast_unchecked` only when nothing can be said.
+<!-- rules: end -->
+
+## Names
+
+`crui::text_ground`, `crui::contrast_unchecked`, `crui::themes_of` and `crui::display_themes`, all in the core.
 
 <!-- https://cppreflectui.github.io/docs/fonts.md -->
 
@@ -7559,7 +7838,11 @@ constexpr auto sun =
 constexpr auto ui = crui::box(
   {.size = {320 * px, 240 * px}}, crui::image({.align = "center", .src = sky}),
   crui::image({.align = "center", .src = sun}),
-  crui::label({.align = "bottom_mid", .text = "Two pictures, no decoder on the device"})
+  crui::label({
+    .align = "bottom_mid",
+    .text  = "Two pictures, no decoder on the device",
+    .style = crui::contrast_unchecked<"the text is below the pictures">,
+  })
 );
 ```
 
@@ -7628,7 +7911,11 @@ The limit is a project setting, in the [settings file](settings.md):
 constexpr auto ui = crui::box(
   {.size = {320 * px, 240 * px}}, crui::image({.align = "center", .src = crui::image_of<"sky">}),
   crui::image({.align = "center", .src = crui::image_of<"sun">}),
-  crui::label({.align = "bottom_mid", .text = "Two pictures, no decoder on the device"})
+  crui::label({
+    .align = "bottom_mid",
+    .text  = "Two pictures, no decoder on the device",
+    .style = crui::contrast_unchecked<"the text is below the pictures">,
+  })
 );
 ```
 
@@ -7703,7 +7990,11 @@ An image follows the picture as it follows a state:
 ```cpp
 constexpr auto ui = crui::box(
   {.size = {320 * px, 240 * px}}, crui::image({.align = "center", .src = crui::bind(chart)}),
-  crui::label({.align = "bottom_mid", .text = "Drawn by the program, pixel by pixel"})
+  crui::label({
+    .align = "bottom_mid",
+    .text  = "Drawn by the program, pixel by pixel",
+    .style = crui::contrast_unchecked<"the text is below the picture">,
+  })
 );
 ```
 
@@ -8005,8 +8296,8 @@ This is the `main` of the [quick start](quick-start.md). It draws one picture in
 constinit crui::frame<320, 240> frame;  // the display's memory
 
 int main() {
-  crui::application app;  // LVGL starts; it stops when app goes out of scope
-  crui::display display{app, frame, crui::signal::dark};  // no panel; Signal is the look
+  crui::application app;              // LVGL starts; it stops when app goes out of scope
+  crui::display display{app, frame};  // no panel; its look is the declared one
 
   auto root = crui::mount<ui>(display.screen());  // creates the widgets, and owns them
   if (!root) return 1;
@@ -8692,7 +8983,7 @@ Header: `<crui/crui.hpp>`, the core.
 
 ## The file
 
-The file has four sections. `allow` says what the program may use: everything is allowed by default. `rules` relaxes the library's own strictness: everything is strict by default. `limits` bounds what the compiler does. `hardware` states facts of the chip, so that the library can choose how to work on it; it changes speed and never what is drawn. Its one key is `data_cache`, the data cache that memory outside the chip is read through, as an amount in `B`, `KiB` or `MiB` (`"hardware": {"data_cache": {"value": 64, "unit": "KiB"}}` on an ESP32-S3). `crui::collage` reads large pictures in pieces that fit it ([Images](images.md#pictures-in-one-collage)). The default, 0, says there is none.
+The file has four sections. `allow` says what the program may use: everything is allowed by default. `rules` relaxes the library's own strictness: everything is strict by default. One of its keys, `unreadable_text`, turns off the check that every text can be read ([Text that can be read](contrast.md#turn-it-off)). `limits` bounds what the compiler does. `hardware` states facts of the chip, so that the library can choose how to work on it; it changes speed and never what is drawn. Its one key is `data_cache`, the data cache that memory outside the chip is read through, as an amount in `B`, `KiB` or `MiB` (`"hardware": {"data_cache": {"value": 64, "unit": "KiB"}}` on an ESP32-S3). `crui::collage` reads large pictures in pieces that fit it ([Images](images.md#pictures-in-one-collage)). The default, 0, says there is none.
 
 This is the preset for a microcontroller:
 
@@ -9704,6 +9995,9 @@ The holder of the sub-pages takes no clicks itself, so with no sub-page shown a 
 
 <!-- snippet: examples/ports/slint/printer/shell.cpp shown -->
 ```cpp
+// A page of another file is checked in that file, on a white ground.
+constexpr auto white_pages = crui::contrast_unchecked<"every page is white, as the window is">;
+
 // A sub-page slides in from the right over the page, and out again.
 constexpr auto slide_in =
   crui::transition({.x = {page_width * px, 0 * px}}, tok.motion.slide_time, tok.motion.slide);
@@ -9711,7 +10005,7 @@ constexpr auto slide_out =
   crui::transition({.x = {0 * px, page_width * px}}, tok.motion.slide_time, tok.motion.slide);
 
 constexpr auto pages = crui::group(
-  {.size = {page_width * px, 100 * pct}, .x = sidebar_width * px},
+  {.size = {page_width * px, 100 * pct}, .x = sidebar_width * px, .style = white_pages},
   crui::shown(
     active_page, crui::is<page::home>(home_page), crui::is<page::settings>(settings_page),
     crui::is<page::ink>(ink_page)
@@ -9724,6 +10018,7 @@ constexpr auto subpages = crui::group(
     .clickable = false,
     .size      = {page_width * px, 100 * pct},
     .x         = sidebar_width * px,
+    .style     = white_pages,
   },
   crui::shown(
     active_subpage, {.enter = slide_in, .leave = slide_out}, crui::is<subpage::none>(),

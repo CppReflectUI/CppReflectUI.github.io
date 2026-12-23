@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html" aria-current="page">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -185,12 +186,17 @@ alt="The same screen in a paper look: cream ground, a red ring and a rounded red
 </code></pre>
 </figure>
 <h2 id="use-signal">Use Signal</h2>
-<p>Signal is the design system of this project. Include it and give it
-to the display:</p>
+<p>Signal is the design system of this project. Include it and name it
+once, in a header that every file with a tree includes. A display with
+no theme of its own takes it, and the compiler checks with it that every
+text can be read (<a href="contrast.html">Text that can be read</a>):</p>
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/signal.hpp&gt;</span>
 
-<span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::dark</span>};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; = <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::dark</span>&gt;;
+
+<span class="t">crui::display</span> display{app, frame};
 </code></pre>
 </figure>
 <ul>
@@ -217,7 +223,10 @@ alt="Signal with its typefaces. The title LIVING ROOM, the reading 21.5 degrees 
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code><span class="k">#include</span> <span class="s">&lt;crui/signal_type.hpp&gt;</span>
 
-<span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::dark_with_type</span>};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; = <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::dark_with_type</span>&gt;;
+
+<span class="t">crui::display</span> display{app, frame};
 </code></pre>
 </figure>
 <ul>
@@ -284,7 +293,10 @@ target_link_libraries(app PRIVATE cppreflectui::signal_type)
 <figure class="code"><div class="bar"><span>C++26</span></div>
 <pre tabindex="0"><code><span class="k">#include</span> &lt;crui/signal_fonts.hpp&gt;      <span class="c">// instead of &lt;crui/signal_type.hpp&gt;</span>
 
-<span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::dark_with_type</span>};
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; = <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::dark_with_type</span>&gt;;
+
+<span class="t">crui::display</span> display{app, frame};
 <span class="t">crui::label</span>({.text = <span class="s">&quot;21.5&quot;</span>, .style = {.text_font = <span class="t">crui::font_of</span>&lt;<span class="s">&quot;text.numeral-m&quot;</span>, <span class="t">crui::signal::type_design</span>&gt;}})
 </code></pre>
 </figure>
@@ -632,8 +644,19 @@ with a knob that lights up while it is dragged would read:</p>
 a selector added there reaches <code>dark</code>, <code>day</code> and
 the themes with fonts.</p>
 <h2 id="give-it-to-a-display">Give it to a display</h2>
-<p>The theme is the last argument of a display. This function draws the
-screen with any theme:</p>
+<p>A program names its themes once, and a display with no theme takes
+the first. This program has two:</p>
+<figure class="code"><figcaption><span>examples/theme/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The two looks: the compiler checks with each that every text can be read.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; =
+  <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::dark</span>, paper&gt;;
+</code></pre>
+</figure>
+<p>A display takes one of them as its last argument. This function draws
+the screen with any of them. A theme that the program does not name
+stops it when a tree is mounted, because the tree's text was checked on
+other colours:</p>
 <figure class="code"><figcaption><span>examples/theme/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">bool</span> draw(<span class="t">crui::application</span>&amp; app, <span class="t">crui::theme_styles</span> theme, <span class="k">const</span> <span class="k">char</span>* file) {
   <span class="t">crui::display</span> display{app, frame, theme};
@@ -659,6 +682,15 @@ the state's enum, <code>crui::signal::mode</code>, with <code>day</code>
 and <code>dark</code>.</p>
 <figure class="code"><figcaption><span>examples/theme_follow/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::state</span> mode{<span class="t">crui::signal::mode::day</span>};
+</code></pre>
+</figure>
+<p>The program names both, so that the text of every tree is checked in
+each:</p>
+<figure class="code"><figcaption><span>examples/theme_follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The looks that the display changes between: the compiler checks with each that every text can be read.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; =
+  <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::day</span>, <span class="t">crui::signal::dark</span>&gt;;
 </code></pre>
 </figure>
 <p>The themes are given to the display after it is made, in the order of

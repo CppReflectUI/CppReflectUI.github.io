@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -171,15 +172,23 @@ Each widget takes its properties in braces, then its children.
 );
 </code></pre>
 </figure>
+<p><strong>A look.</strong> Signal is a theme that comes with
+CppReflectUI. Named here, it is the look of the display, and the
+compiler checks with it that every text can be read.</p>
+<figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The look of the program: the compiler checks with it that every text can be read.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; = <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::dark</span>&gt;;
+</code></pre>
+</figure>
 <p><strong>A main.</strong> Two objects start LVGL and give it a
-display. The display takes a theme: Signal, which comes with
-CppReflectUI. <code>crui::mount</code> creates the widgets.</p>
+display. <code>crui::mount</code> creates the widgets.</p>
 <figure class="code"><figcaption><span>examples/quick_start/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::frame</span>&lt;<span class="n">320</span>, <span class="n">240</span>&gt; frame;  <span class="c">// the display&#x27;s memory</span>
 
 <span class="k">int</span> main() {
-  <span class="t">crui::application</span> app;  <span class="c">// LVGL starts; it stops when app goes out of scope</span>
-  <span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::dark</span>};  <span class="c">// no panel; Signal is the look</span>
+  <span class="t">crui::application</span> app;              <span class="c">// LVGL starts; it stops when app goes out of scope</span>
+  <span class="t">crui::display</span> display{app, frame};  <span class="c">// no panel; its look is the declared one</span>
 
   <span class="k">auto</span> root = <span class="t">crui::mount</span>&lt;ui&gt;(display.screen());  <span class="c">// creates the widgets, and owns them</span>
   <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;

@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html" aria-current="page">Images</a></li>
@@ -171,7 +172,11 @@ picture</h2>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::box</span>(
   {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sky}),
   <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = sun}),
-  <span class="t">crui::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
+  <span class="t">crui::label</span>({
+    .align = <span class="s">&quot;bottom_mid&quot;</span>,
+    .text  = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>,
+    .style = <span class="t">crui::contrast_unchecked</span>&lt;<span class="s">&quot;the text is below the pictures&quot;</span>&gt;,
+  })
 );
 </code></pre>
 </figure>
@@ -291,7 +296,11 @@ else:</p>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::box</span>(
   {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">crui::image_of</span>&lt;<span class="s">&quot;sky&quot;</span>&gt;}),
   <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">crui::image_of</span>&lt;<span class="s">&quot;sun&quot;</span>&gt;}),
-  <span class="t">crui::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>})
+  <span class="t">crui::label</span>({
+    .align = <span class="s">&quot;bottom_mid&quot;</span>,
+    .text  = <span class="s">&quot;Two pictures, no decoder on the device&quot;</span>,
+    .style = <span class="t">crui::contrast_unchecked</span>&lt;<span class="s">&quot;the text is below the pictures&quot;</span>&gt;,
+  })
 );
 </code></pre>
 </figure>
@@ -410,7 +419,11 @@ alt="A dark chart with a grid and a yellow saw-tooth line, and a line of text be
 <figure class="code"><figcaption><span>examples/pixels/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::box</span>(
   {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">crui::image</span>({.align = <span class="s">&quot;center&quot;</span>, .src = <span class="t">crui::bind</span>(chart)}),
-  <span class="t">crui::label</span>({.align = <span class="s">&quot;bottom_mid&quot;</span>, .text = <span class="s">&quot;Drawn by the program, pixel by pixel&quot;</span>})
+  <span class="t">crui::label</span>({
+    .align = <span class="s">&quot;bottom_mid&quot;</span>,
+    .text  = <span class="s">&quot;Drawn by the program, pixel by pixel&quot;</span>,
+    .style = <span class="t">crui::contrast_unchecked</span>&lt;<span class="s">&quot;the text is below the picture&quot;</span>&gt;,
+  })
 );
 </code></pre>
 </figure>

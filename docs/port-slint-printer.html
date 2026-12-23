@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -308,14 +309,17 @@ stops the build. The sub-pages slide in over the page and out again:
 page's root. The holder of the sub-pages takes no clicks itself, so with
 no sub-page shown a tap reaches the page below.</p>
 <figure class="code"><figcaption><span>examples/ports/slint/printer/shell.cpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="c">// A sub-page slides in from the right over the page, and out again.</span>
+<pre tabindex="0"><code><span class="c">// A page of another file is checked in that file, on a white ground.</span>
+<span class="k">constexpr</span> <span class="k">auto</span> white_pages = <span class="t">crui::contrast_unchecked</span>&lt;<span class="s">&quot;every page is white, as the window is&quot;</span>&gt;;
+
+<span class="c">// A sub-page slides in from the right over the page, and out again.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> slide_in =
   <span class="t">crui::transition</span>({.x = {page_width * px, <span class="n">0</span> * px}}, tok.motion.slide_time, tok.motion.slide);
 <span class="k">constexpr</span> <span class="k">auto</span> slide_out =
   <span class="t">crui::transition</span>({.x = {<span class="n">0</span> * px, page_width * px}}, tok.motion.slide_time, tok.motion.slide);
 
 <span class="k">constexpr</span> <span class="k">auto</span> pages = <span class="t">crui::group</span>(
-  {.size = {page_width * px, <span class="n">100</span> * pct}, .x = sidebar_width * px},
+  {.size = {page_width * px, <span class="n">100</span> * pct}, .x = sidebar_width * px, .style = white_pages},
   <span class="t">crui::shown</span>(
     active_page, <span class="t">crui::is</span>&lt;page::home&gt;(home_page), <span class="t">crui::is</span>&lt;page::settings&gt;(settings_page),
     <span class="t">crui::is</span>&lt;page::ink&gt;(ink_page)
@@ -328,6 +332,7 @@ no sub-page shown a tap reaches the page below.</p>
     .clickable = false,
     .size      = {page_width * px, <span class="n">100</span> * pct},
     .x         = sidebar_width * px,
+    .style     = white_pages,
   },
   <span class="t">crui::shown</span>(
     active_subpage, {.enter = slide_in, .leave = slide_out}, <span class="t">crui::is</span>&lt;subpage::none&gt;(),

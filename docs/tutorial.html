@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -481,7 +482,8 @@ widget.</p>
     },
     &quot;checked&quot;: {
       &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.active}&quot;},
-      &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.on-active}&quot;}
+      &quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.on-active}&quot;},
+      &quot;pressed&quot;: {&quot;text_color&quot;: {&quot;$value&quot;: &quot;{color.reading}&quot;}}
     },
     &quot;$extensions&quot;: {
       &quot;io.github.cppreflectui&quot;: {
@@ -1164,6 +1166,15 @@ Display, switches the display between day and dark.</p>
   {.scroll_dir = <span class="s">&quot;none&quot;</span>, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;page&quot;</span>&gt;, .on_swiped = &amp;service_swiped},
   header(<span class="s">&quot;SERVICE&quot;</span>), rows, footer(back(<span class="s">&quot;BACK&quot;</span>, &amp;go&lt;screen::drinks&gt;), nothing)
 );
+</code></pre>
+</figure>
+<p>The program names both themes, and the compiler checks in each that
+every text can be read:</p>
+<figure class="code"><figcaption><span>examples/coffee/7-service/state.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The looks that the display changes between: the compiler checks with each that every text can be read.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; =
+  <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::day</span>, <span class="t">crui::signal::dark</span>&gt;;
 </code></pre>
 </figure>
 <p>The mode is a state. The display follows it with Signal's day and

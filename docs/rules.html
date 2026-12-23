@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -340,6 +341,18 @@ what CppReflectUI has no form for; never to quiet an error.</td>
 <td>Reach a widget of a mounted tree by its id,
 <code>root-&gt;get&lt;"title"&gt;()</code>; never keep a pointer to it
 or search for it at run time.</td>
+</tr>
+<tr>
+<td><a href="#checked-10"><code>checked-10</code></a></td>
+<td>Name the themes of the display once, in the header that every file
+with a tree includes.</td>
+</tr>
+<tr>
+<td><a href="#checked-11"><code>checked-11</code></a></td>
+<td>Say what a text lies on where the compiler cannot tell, with
+<code>crui::text_ground</code>; use
+<code>crui::contrast_unchecked</code> only when nothing can be
+said.</td>
 </tr>
 <tr>
 <td><a href="#expressive-1"><code>expressive-1</code></a></td>
@@ -999,7 +1012,7 @@ much compile work as a whole screen.</p>
 <figure class="code"><figcaption><span>examples/signal_type/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">int</span> main() {
   <span class="t">crui::application</span> app;
-  <span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::dark_with_type</span>};
+  <span class="t">crui::display</span> display{app, frame};
   <span class="k">auto</span> root = <span class="t">crui::mount</span>&lt;ui&gt;(display.screen());
   <span class="k">if</span> (!root) <span class="k">return</span> <span class="n">1</span>;
   <span class="k">return</span> <span class="t">crui::write_png</span>(display.screen(), <span class="s">&quot;signal_type.png&quot;</span>) ? <span class="n">0</span> : <span class="n">2</span>;
@@ -1307,6 +1320,50 @@ message.</p>
 </code></pre>
 </figure>
 <p>Guide: <a href="views.html">Views and ids</a>.</p>
+<h3 id="checked-10">checked-10</h3>
+<p><strong>Name the themes of the display once, in the header that every
+file with a tree includes.</strong></p>
+<p>The compiler checks with them that every text can be read, in each
+state that a style names, and the display takes the first.</p>
+<figure class="code"><figcaption><span>examples/watch/design/design.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The look of the display: the compiler checks with it that every text can be read.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::display_themes</span>&lt;<span class="t">crui::override</span>&gt; = <span class="t">crui::themes_of</span>&lt;<span class="t">crui::signal::dark</span>&gt;;
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>contrast_low</code> pins the
+message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the label &#x27;Save&#x27; cannot be read: #888888 on #ffffff is a contrast of 3.5, and text needs 4.5 (WCAG 2.2). Give the label another text_color or bg_color.
+</code></pre>
+</figure>
+<p>Guide: <a href="contrast.html">Text that can be read</a>.</p>
+<h3 id="checked-11">checked-11</h3>
+<p><strong>Say what a text lies on where the compiler cannot tell, with
+<code>crui::text_ground</code>; use
+<code>crui::contrast_unchecked</code> only when nothing can be
+said.</strong></p>
+<p>A stated ground is still checked, and a text that is not checked
+keeps its reason in the code.</p>
+<figure class="code"><figcaption><span>examples/watch/screens/map.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="t">crui::widget</span>&lt;<span class="s">&quot;arclabel&quot;</span>&gt;({
+    .angle_size            = credit_size,
+    .angle_start           = credit_from,
+    .dir                   = <span class="s">&quot;counter_clockwise&quot;</span>,
+    .radius                = tok.size.map_credit_radius-&gt;raw(),
+    .text                  = <span class="s">&quot;© OpenStreetMap&quot;</span>,
+    .text_horizontal_align = <span class="s">&quot;center&quot;</span>,
+    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground),
+  }),
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>contrast_picture</code> pins
+the message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the compiler cannot tell whether the label &#x27;Berlin&#x27; can be read: a picture may lie under it. Say what the text lies on: .style = ... | crui::text_ground(tok.color.scrim), or its darkest and lightest colour: crui::text_ground(tok.color.night, tok.color.dusk). If nothing can be said, say why: crui::contrast_unchecked&lt;&quot;the user picks the photo&quot;&gt;.
+</code></pre>
+</figure>
+<p>Guide: <a href="contrast.html">Text that can be read</a>.</p>
 <h2 id="expressive">Expressive</h2>
 <p>Write what the screen means, in the words of the product, and let the
 compiler derive the rest.</p>

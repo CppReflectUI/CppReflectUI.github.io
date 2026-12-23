@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -1232,7 +1233,7 @@ map_point centre_now() {
     .radius                = tok.size.map_credit_radius-&gt;raw(),
     .text                  = <span class="s">&quot;© OpenStreetMap&quot;</span>,
     .text_horizontal_align = <span class="s">&quot;center&quot;</span>,
-    .style                 = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text,
+    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground),
   }),
   menu
 );
@@ -1304,7 +1305,7 @@ inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<s
   <span class="k">return</span> <span class="t">crui::button</span>(
     {
       .hidden     = <span class="t">crui::bind</span>(Hidden),
-      .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile&quot;</span>&gt;,
+      .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;tile tile-running&quot;</span>&gt;,
       .on_clicked = [] { nav.go(Opens); },
     },
     icons...,

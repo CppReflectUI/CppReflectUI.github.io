@@ -84,6 +84,7 @@
 <li><a href="../docs/tokens.html">Design tokens</a></li>
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html" aria-current="page">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -255,31 +256,31 @@ for the style properties they set.</p>
    &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.1137, 0.1608, 0.2392], &quot;hex&quot;: &quot;#1d293d&quot;}
   },
   &quot;gray&quot;: {
-   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.3843, 0.4549, 0.5569], &quot;hex&quot;: &quot;#62748e&quot;}
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.3373, 0.4078, 0.502], &quot;hex&quot;: &quot;#566880&quot;}
   },
   &quot;white&quot;: {
    &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [1, 1, 1], &quot;hex&quot;: &quot;#ffffff&quot;}
   },
   &quot;green&quot;: {
-   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.651, 0.2431], &quot;hex&quot;: &quot;#00a63e&quot;}
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.4784, 0.1882], &quot;hex&quot;: &quot;#007a30&quot;}
   },
   &quot;blue&quot;: {
-   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.1686, 0.498, 1], &quot;hex&quot;: &quot;#2b7fff&quot;}
-  },
-  &quot;blue_deep&quot;: {
    &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.0824, 0.3647, 0.9882], &quot;hex&quot;: &quot;#155dfc&quot;}
   },
+  &quot;blue_deep&quot;: {
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.0784, 0.2784, 0.902], &quot;hex&quot;: &quot;#1447e6&quot;}
+  },
   &quot;teal&quot;: {
-   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.7373, 0.4902], &quot;hex&quot;: &quot;#00bc7d&quot;}
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.4784, 0.3333], &quot;hex&quot;: &quot;#007a55&quot;}
   },
   &quot;teal_deep&quot;: {
-   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.6, 0.4], &quot;hex&quot;: &quot;#009966&quot;}
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0, 0.3765, 0.2706], &quot;hex&quot;: &quot;#006045&quot;}
   },
   &quot;red&quot;: {
-   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [1, 0.1255, 0.3373], &quot;hex&quot;: &quot;#ff2056&quot;}
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.7804, 0, 0.2118], &quot;hex&quot;: &quot;#c70036&quot;}
   },
   &quot;red_deep&quot;: {
-   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.9922, 0.2392, 0.4275], &quot;hex&quot;: &quot;#fd3d6d&quot;}
+   &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.6471, 0, 0.2118], &quot;hex&quot;: &quot;#a50036&quot;}
   },
   &quot;ink_pressed&quot;: {
    &quot;$value&quot;: {&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.1922, 0.2549, 0.3451], &quot;hex&quot;: &quot;#314158&quot;}
@@ -375,7 +376,11 @@ for the style properties they set.</p>
   &quot;pressed&quot;: {
    &quot;bg_opa&quot;: {
     &quot;$type&quot;: &quot;number&quot;,
-    &quot;$value&quot;: 0.8
+    &quot;$value&quot;: 0.9
+   },
+   &quot;recolor_opa&quot;: {
+    &quot;$type&quot;: &quot;number&quot;,
+    &quot;$value&quot;: 0
    }
   },
   &quot;$extensions&quot;: {
@@ -868,7 +873,7 @@ design value named in the tree. Both draw the same pixels: the test
         .text_font     = type(t.text_font),
         .width         = t.width,
       },
-      .style_pressed = {.bg_opa = t.pressed.bg_opa},
+      .style_pressed = {.bg_opa = t.pressed.bg_opa, .recolor_opa = t.pressed.recolor_opa},
     },
     <span class="t">crui::label</span>({.text = text})
   );
@@ -925,7 +930,7 @@ comments):</p>
 <tbody>
 <tr>
 <td>Code that says how the screen looks</td>
-<td>162</td>
+<td>166</td>
 <td>22 for the registration, once for the project, and 64 for the
 tree</td>
 </tr>
