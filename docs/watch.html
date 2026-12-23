@@ -1276,9 +1276,17 @@ token, and a screen names a look, never a number. Each font is drawn by
 the compiler in one file of its own, with only the characters the watch
 shows (<a href="fonts.html">Fonts</a>).</p>
 <h2 id="how-it-is-checked">How it is checked</h2>
+<p><code>examples/watch/scenarios/</code> tells the watch as its wearer
+meets it, in <a href="scenarios.html">scenarios</a>: the face and its
+swipes, the launcher, the map and its menu, the route and the way back,
+and a message that arrives. Each step is a sentence and so is each
+expectation, and each scenario is a test of its own,
+<code>watch_scenario_&lt;name&gt;</code>. The job's page on CI shows the
+report of a run.</p>
 <p><code>examples/watch/main.cpp</code> is the test
 <code>example_watch</code>: it turns a knob and swipes a finger through
-every screen, checks what each one shows, and writes the pictures. A
+the screens and writes the pictures, and it checks the screens that have
+no scenario yet (the player, the agenda and the small applications). A
 second test for each picture compares it with the one on this page, so a
 page cannot show what the program no longer draws. The same pages run in
 a desktop window, where the mouse is the finger and the wheel is the

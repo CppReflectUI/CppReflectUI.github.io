@@ -206,6 +206,16 @@ scenario's steps with what held and what did not. With
 <code>--check</code> it exits with 1 when an expectation failed, when a
 scenario did not say its result (a device that restarted in the middle),
 or when it found no scenario.</p>
+<p><code>--run &lt;program&gt; &lt;arguments&gt;</code>, at the end of
+the command, runs the program and reads what it prints;
+<code>--check</code> then also fails when the program ends with another
+status than 0. <code>--log run.log</code> keeps the lines read, and
+<code>--html report.html</code> writes the report as one HTML page that
+needs no other file. The page holds the steps and their results, no
+pictures.</p>
+<p>The watch example keeps its scenarios beside it, in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/scenarios">examples/watch/scenarios</a>, one
+file for each journey and one test for each scenario.</p>
 <h2 id="follow-a-widget-on-the-screen">Follow a widget on the
 screen</h2>
 <p><code>crui::track seen{widget};</code> follows a widget as the user
@@ -293,6 +303,18 @@ shows here</td>
 at the point would reach, as LVGL's pointer finds it, so
 <code>crui::track seen{crui::widget_at(display, middle)};</code> follows
 what is under the finger. It is false where nothing takes a press.</p>
+<p>A scenario also finds what the user reads:
+<code>crui::widget_with_text(display, "ROUTE")</code> is the label that
+shows the text and can be seen, the front-most one if several do. A
+label that is hidden, lies on something hidden, or lies wholly outside
+what it lies on does not count; what is drawn over it is not looked at.
+So
+<code>static_cast&lt;bool&gt;(crui::widget_with_text(display, "ROUTE"))</code>
+says that the word is on the screen, and
+<code>crui::track seen{crui::widget_with_text(display, "ROUTE")};</code>
+follows it, and its <code>first().where</code> is where to tap. The text
+is the whole text of the label, so an icon or a part of a sentence is
+not found this way.</p>
 <p>A track keeps 64 sightings in itself and allocates nothing;
 <code>crui::track&lt;200&gt; seen{widget};</code> keeps more. When it is
 full, its last place holds the newest sighting, so <code>moved()</code>
