@@ -310,25 +310,29 @@ chime, and a platform with a speaker plays it, unless MUTE is on. The
 weather page shows what it is told: a platform that fetched the weather
 calls <code>set_weather</code> with the sky's code, the temperatures and
 the name of the source, and the page names the sky, draws its picture
-and says the source. The map page shows what it is told too: nine tiles
-of 256 px that a platform fills with the tiles around the centre of the
-view (<code>map_centre</code>, <code>map_tile</code>,
-<code>map_holds</code>), a dot at the wearer's place, and the credit of
-the map's source. Beside the clock stand four bars and the number of
-satellites the watch hears (<code>set_map_signal</code>). Without a fix
-the map stays at the last place the board kept and its dot is hollow;
-before any place was ever kept the page says NO PLACE YET. A finger
-moves the map, two fingers size and turn it (on release it glides to the
-nearest zoom), a double tap brings it a zoom nearer, the bezel changes
-the zoom both ways (the map says its zoom for a moment after each
-change), and a finger that stays still for half a second opens a menu,
-while one tap does nothing. The menu's HERE brings the map back to the
-wearer's place, NORTH turns north up and ROUTE opens the navigation,
-where the same hold shows the key MAP that leads back. Its second row
-chooses how large the street names are: as the tiles draw them, half as
-large again (where the watch starts) or twice as large, from tiles one
-or more zooms further out. The board keeps the choice in flash. Every
-application of the launcher opens a screen that works.</p>
+and says the source. The face shows the temperature and the sky's name
+too, and a press there opens the page. Until a platform calls it, both
+say that no weather is known; on the desk
+<code>set_sample_weather</code> tells an invented one. The map page
+shows what it is told too: nine tiles of 256 px that a platform fills
+with the tiles around the centre of the view (<code>map_centre</code>,
+<code>map_tile</code>, <code>map_holds</code>), a dot at the wearer's
+place, and the credit of the map's source. Beside the clock stand four
+bars and the number of satellites the watch hears
+(<code>set_map_signal</code>). Without a fix the map stays at the last
+place the board kept and its dot is hollow; before any place was ever
+kept the page says NO PLACE YET. A finger moves the map, two fingers
+size and turn it (on release it glides to the nearest zoom), a double
+tap brings it a zoom nearer, the bezel changes the zoom both ways (the
+map says its zoom for a moment after each change), and a finger that
+stays still for half a second opens a menu, while one tap does nothing.
+The menu's HERE brings the map back to the wearer's place, NORTH turns
+north up and ROUTE opens the navigation, where the same hold shows the
+key MAP that leads back. Its second row chooses how large the street
+names are: as the tiles draw them, half as large again (where the watch
+starts) or twice as large, from tiles one or more zooms further out. The
+board keeps the choice in flash. Every application of the launcher opens
+a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
 distance to the turn, how far a track has played, the weather.</p>
 <h2 id="the-screens-are-an-enum-and-a-navigator">The screens are an enum
