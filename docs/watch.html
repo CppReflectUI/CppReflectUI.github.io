@@ -232,7 +232,8 @@ alt="Three notifications in a list" /></td>
 <tr>
 <td>Media player</td>
 <td><img src="media/watch-media.png" alt="The player" /></td>
-<td>A turn is the next track, or the one before</td>
+<td>A turn is one step of the volume, and the ring shows it. A swipe to
+the left is the next track, one to the right the track before</td>
 </tr>
 <tr>
 <td>Agenda</td>
@@ -1250,6 +1251,47 @@ the squares move with the map.</li>
 <li>On the board the nine rooms lie in external memory, and the tiles
 come from OpenStreetMap over Wi-Fi, where the map shows its credit.</li>
 </ul>
+<h2 id="the-music">The music</h2>
+<p>The player shows the track, its artist, how far it has played and how
+long it is. A press pauses and plays. A swipe to the left is the next
+track and one to the right the track before. The ring is the volume, and
+a turn of the bezel changes it. The page knows no board: a platform
+tells it what plays and takes what the wearer asked for, and without one
+the page shows tracks of its own.</p>
+<figure class="code"><figcaption><span>examples/watch/screens/pages.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// What a platform that plays music tells the player&#x27;s page: what plays, how far it has played and how long it</span>
+<span class="c">// is (nothing when that is not known), and whether it plays. The page copies the texts. Until a platform tells</span>
+<span class="c">// it something, the page shows tracks of its own.</span>
+<span class="k">struct</span> music_told {
+  <span class="k">const</span> <span class="k">char</span>* title;
+  <span class="k">const</span> <span class="k">char</span>* artist;  <span class="c">// &quot;&quot; when the track names none</span>
+  <span class="t">std::chrono::seconds</span> played;
+  <span class="t">std::chrono::seconds</span> length;
+  <span class="k">bool</span> playing;
+};
+<span class="k">void</span> set_music(<span class="k">const</span> music_told&amp; told);
+<span class="c">// The platform found no music to play: the page says so.</span>
+<span class="k">void</span> set_no_music();
+
+<span class="c">// What the wearer asked of the player since the platform last took it: to play or to pause, and how many</span>
+<span class="c">// tracks on, or back when it is negative.</span>
+<span class="k">struct</span> music_wishes {
+  <span class="t">std::optional</span>&lt;<span class="k">bool</span>&gt; play{};
+  <span class="k">int</span> steps = <span class="n">0</span>;
+};
+music_wishes take_music_wishes();
+</code></pre>
+</figure>
+<p>On the board the music is the card's: the MP3 files of its
+<code>music</code> folder, in the order of their names. The title and
+the artist come from the file's ID3 tag, else from its name, and only
+the letters the watch's fonts draw are shown: ASCII and the Polish
+letters. A ring, a chime or an alarm pauses the song, and the song goes
+on where it was. The song keeps playing when the player is left. The
+watch only reads the card.</p>
+<p>The decoder is <a
+href="https://github.com/esphome-libs/micro-mp3">micro-mp3</a>, which
+the board's build downloads.</p>
 <h2 id="the-design">The design</h2>
 <p>The watch has one token file, <code>design/tokens.json</code>, read
 over Signal's dark file: its looks name Signal's colours, so the file
@@ -1261,18 +1303,18 @@ shows (<a href="fonts.html">Fonts</a>).</p>
 <p><code>examples/watch/scenarios/</code> tells the watch as its wearer
 meets it, in <a href="scenarios.html">scenarios</a>: the face and its
 swipes, the launcher, the map and its menu, the route and the way back,
-and a message that arrives. Each step is a sentence and so is each
-expectation, and each scenario is a test of its own,
-<code>watch_scenario_&lt;name&gt;</code>. The job's page on CI shows the
-report of a run.</p>
+a message that arrives, and the player with a scenario in the platform's
+place. Each step is a sentence and so is each expectation, and each
+scenario is a test of its own, <code>watch_scenario_&lt;name&gt;</code>.
+The job's page on CI shows the report of a run.</p>
 <p><code>examples/watch/main.cpp</code> is the test
 <code>example_watch</code>: it turns a knob and swipes a finger through
 the screens and writes the pictures, and it checks the screens that have
-no scenario yet (the player, the agenda and the small applications). A
-second test for each picture compares it with the one on this page, so a
-page cannot show what the program no longer draws. The same pages run in
-a desktop window, where the mouse is the finger and the wheel is the
-bezel (<code>platform/window.cpp</code>).</p>
+no scenario yet (the agenda and the small applications). A second test
+for each picture compares it with the one on this page, so a page cannot
+show what the program no longer draws. The same pages run in a desktop
+window, where the mouse is the finger and the wheel is the bezel
+(<code>platform/window.cpp</code>).</p>
 <h2 id="the-small-applications-time-that-runs-as-an-animation">The small
 applications: time that runs as an animation</h2>
 <p>The stopwatch and the timer keep time while their screens are away,
@@ -1424,6 +1466,11 @@ board's drivers, at the versions the project's
 sizes of the program.</p>
 <p>What the board fills in needs something beside it:</p>
 <ul>
+<li>The music comes from the card: format it as FAT32 and put MP3 files
+into a folder named <code>music</code> at its top, or send them to the
+card in the watch with
+<code>python3 tools/board_music.py &lt;port&gt; song.mp3</code> and
+restart it.</li>
 <li>The time of day comes from a time server over Wi-Fi or from an
 iPhone, whichever answers first. A server knows no time zone: the watch
 takes it from the iPhone or from the weather's answer for the wearer's
@@ -1448,8 +1495,8 @@ the game and the animated face.</li>
 <li>A reply to a message: it can be dismissed and closed, not
 answered.</li>
 <li>On the desk the weather stands still, and the alarm and the timer
-show their screen without a sound. The board fetches the weather and
-plays the sound.</li>
+show their screen without a sound. The board fetches the weather, plays
+the sound and plays the card's music.</li>
 <li>The calculator's keys are 70 px, below the 94 px a finger gets
 elsewhere: sixteen keys and the result do not fit the round face
 otherwise.</li>
