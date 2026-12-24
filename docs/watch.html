@@ -205,6 +205,18 @@ alt="The menu of the map: HERE, NORTH and GO HERE, and the three sizes of the st
 <td>Nothing</td>
 </tr>
 <tr>
+<td>Map with a route</td>
+<td><img src="media/watch-map-way.png"
+alt="The route as a blue line from the dot at the wearer&#39;s place" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Map menu with a route</td>
+<td><img src="media/watch-map-way-menu.png"
+alt="The menu of the map with PAUSE and STOP above the other keys" /></td>
+<td>Nothing</td>
+</tr>
+<tr>
 <td>Navigation</td>
 <td><img src="media/watch-navigation.png"
 alt="The navigation: a turn to the right in 340 m, into King Street" /></td>
@@ -213,7 +225,7 @@ alt="The navigation: a turn to the right in 340 m, into King Street" /></td>
 <tr>
 <td>Navigation menu</td>
 <td><img src="media/watch-navigation-menu.png"
-alt="The menu of the navigation: the key MAP" /></td>
+alt="The menu of the navigation: PAUSE, MAP and STOP" /></td>
 <td>Nothing</td>
 </tr>
 <tr>
@@ -353,22 +365,26 @@ change), and a finger that stays still for half a second opens a menu,
 while one tap does nothing. The menu's HERE brings the map back to the
 wearer's place, NORTH turns north up, and GO HERE asks for a route to
 the middle of the map, where a mark stands once the map was moved. While
-a route is held the key says ROUTE and opens the navigation, where the
-same hold shows the key MAP that leads back. Its second row chooses how
-large the street names are: as the tiles draw them, half as large again
-(where the watch starts) or twice as large, from tiles one or more zooms
-further out. The board keeps the choice in flash. The navigation says
-how far the next turn is, which way it goes and into which street, when
-the wearer arrives and how far that is, and the ring fills with the way
-done. It knows no service and no receiver: a platform tells it where the
-wearer stands (<code>set_the_place</code>), takes its requests
+a route is held the map draws it, the key says ROUTE and opens the
+navigation, where the same hold shows the key MAP that leads back. Both
+menus then have PAUSE and STOP too. PAUSE keeps the goal and the way,
+which the map draws grey, and asks the service for nothing; the key then
+says GO ON, and the guidance goes on from where the wearer stands. STOP
+ends the route. Its second row chooses how large the street names are:
+as the tiles draw them, half as large again (where the watch starts) or
+twice as large, from tiles one or more zooms further out. The board
+keeps the choice in flash. The navigation says how far the next turn is,
+which way it goes and into which street, when the wearer arrives and how
+far that is, and the ring fills with the way done. It knows no service
+and no receiver: a platform tells it where the wearer stands
+(<code>set_the_place</code>), takes its requests
 (<code>take_a_route_request</code>) and gives each its answer
 (<code>set_the_route</code>, <code>set_no_route</code>). The guidance
 decides the rest without them: when to ask, how long to wait after an
 answer that did not come, and that a wearer who has been off the route
 for 15 seconds needs another one. Without a route the page says why: no
 route, no place, asking, no connection, or no way there. A tap opens the
-options: on foot or by bike, which asks anew, and END ROUTE. A route
+options: on foot or by bike, which asks anew, and STOP ROUTE. A route
 does not survive a restart.</p>
 <p>Every application of the launcher opens a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
@@ -603,6 +619,8 @@ inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<s
 
 <span class="c">// Whether the wearer asked for a route and has not ended it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span> guided{false};
+<span class="c">// The guidance is paused: the route is kept, and nothing is asked or said until it goes on.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span> route_paused{false};
 
 <span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
@@ -1015,6 +1033,21 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="c">// wants, where it lies from the anchor.</span>
 <span class="k">constinit</span> <span class="t">crui::collage_pictures</span>&lt;<span class="n">1</span> + tile_count&gt; pictures;
 
+<span class="c">// The route on the map. Its points are told once, at one zoom, from its first point; a move of the map or</span>
+<span class="c">// another zoom only lays the line anew.</span>
+<span class="k">constexpr</span> <span class="k">int</span> way_zoom = <span class="n">17</span>;
+<span class="k">constinit</span> <span class="t">crui::collage_line</span>&lt;most_route_points&gt; way;
+<span class="k">constinit</span> map_point way_starts{};
+
+<span class="k">void</span> lay_the_way() {
+  <span class="k">const</span> map_point start = at_zoom(way_starts, home.zoom);
+  <span class="k">const</span> <span class="k">int</span> nearer_by   = home.zoom - way_zoom;
+  way.place(
+    {static_cast&lt;<span class="t">std::int32_t</span>&gt;(start.x - anchor.x), static_cast&lt;<span class="t">std::int32_t</span>&gt;(start.y - anchor.y)},
+    {nearer_by &gt;= <span class="n">0</span> ? own_size &lt;&lt; nearer_by : own_size &gt;&gt; -nearer_by}
+  );
+}
+
 <span class="k">void</span> draw_the_ground() {
   <span class="k">for</span> (<span class="k">int</span> y = <span class="n">0</span>; y &lt; checks; ++y)
     <span class="k">for</span> (<span class="k">int</span> x = <span class="n">0</span>; x &lt; checks; ++x)
@@ -1118,7 +1151,8 @@ map_point centre_now() {
 }
 
 <span class="k">void</span> place() {
-  drawn_size             = as_drawn_on_the_face();
+  drawn_size = as_drawn_on_the_face();
+  lay_the_way();
   <span class="k">const</span> map_point centre = centre_now();
   <span class="k">const</span> tile_view view   = tiles_at(centre, across);
   <span class="k">int</span> laid               = <span class="n">0</span>;
@@ -1259,6 +1293,15 @@ map_point centre_now() {
   },
   <span class="t">crui::row</span>(
     {.clickable  = false,
+     .hidden     = <span class="t">crui::bind</span>(no_route),
+     .scrollable = false,
+     .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
+     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-keys&quot;</span>&gt;},
+    pause_key&lt;&amp;close_the_menu&gt;(<span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;),
+    stop_key&lt;&amp;close_the_menu&gt;(<span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;)
+  ),
+  <span class="t">crui::row</span>(
+    {.clickable  = false,
      .scrollable = false,
      .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
      .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-keys&quot;</span>&gt;},
@@ -1313,7 +1356,7 @@ map_point centre_now() {
        .turn  = <span class="t">crui::bind</span>(heading),
        .x     = <span class="t">crui::bind</span>(at_x),
        .y     = <span class="t">crui::bind</span>(at_y)},
-      pictures
+      pictures, way
     )
   ),
   <span class="t">crui::group</span>({
@@ -1856,8 +1899,7 @@ the sound and plays the card's music.</li>
 <li>The calculator's keys are 70 px, below the 94 px a finger gets
 elsewhere: sixteen keys and the result do not fit the round face
 otherwise.</li>
-<li>The route is not drawn on the map, and nothing speaks: the watch
-shows the turns.</li>
+<li>Nothing speaks: the watch shows the turns and the way.</li>
 <li>A browser page.</li>
 </ul>
 <p>The <a href="https://cppreflectui.github.io/status.html">status

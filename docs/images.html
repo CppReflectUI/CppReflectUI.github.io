@@ -613,6 +613,42 @@ copied in strips that fit it. The pixels are the same.</li>
 <li>A picture is at most 32767 pixels a side. Nothing is allocated, and
 no picture of the widget is kept.</li>
 </ul>
+<h3 id="a-line-over-the-pictures">A line over the pictures</h3>
+<p>A route on a map, or a track on a plan, is a
+<code>crui::collage_line</code>: a line through many points that lies
+over the pictures and moves, grows and turns with them.</p>
+<figure class="code"><figcaption><span>tests/collage.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="t">std::size_t</span> most_points = <span class="n">200</span>;
+<span class="k">constinit</span> <span class="t">crui::collage_pictures</span>&lt;<span class="n">1</span>&gt; none;
+<span class="k">constinit</span> <span class="t">crui::collage_line</span>&lt;most_points&gt; way;
+<span class="k">constexpr</span> <span class="k">auto</span> lined_screen = <span class="t">crui::group</span>(
+  {.scroll_dir = <span class="s">&quot;none&quot;</span>, .size = {across * px, across * px}, .style = bare},
+  <span class="t">crui::collage</span>({.scale = <span class="t">crui::bind</span>(zoom), .turn = <span class="t">crui::bind</span>(heading), .x = <span class="t">crui::bind</span>(moved)}, none, way)
+);
+</code></pre>
+</figure>
+<ul>
+<li><code>put(points)</code> copies the points, each a
+<code>crui::point</code> of the collage, and shows the line. It takes
+any range of them, and says false when the line has no room for
+all.</li>
+<li><code>draw_as({.color, .width, .edge_color, .edge_width})</code>
+says how it looks. The width is of the screen: it stays when the collage
+is sized. The edge, on both sides, keeps the line apart from a picture
+of a near colour.</li>
+<li><code>place(at, scale)</code> lays the line's point (0, 0) at
+<code>at</code> of the collage, the line sized by <code>scale</code>
+about it. A map that moves on or changes its zoom calls it, and puts the
+points once.</li>
+<li><code>hide()</code> takes the line away, and a later
+<code>put</code> shows it again.</li>
+<li>The collage keeps the address of the line: declare it at namespace
+scope.</li>
+<li>Only the points near what is drawn cost time, so a line may have
+thousands of them. Until its first <code>put</code> a line is all zeros,
+so a device can keep a large one in external memory with nothing in
+flash.</li>
+</ul>
 <h3 id="the-pictures-as-its-children">The pictures as its children</h3>
 <p>When the program knows its pictures where it writes the tree, they
 are the collage's children instead of slots it fills. Each is written as
