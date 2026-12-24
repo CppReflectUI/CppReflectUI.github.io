@@ -387,10 +387,18 @@ and joins a Wi-Fi network to fetch the weather of that place.</p>
 <p>The network's name and password are typed once, over USB, with
 <code>python3 tools/board_wifi.py &lt;port&gt;</code>: the watch keeps
 them in its flash, not encrypted, and the console never shows them. The
-place leaves the watch only made coarse to about a kilometre, in the
-request for the weather to <a
-href="https://open-meteo.com/">Open-Meteo</a>, and the console says
-whether the receiver has a fix, never where.</p>
+place leaves the watch in three ways, and the console says whether the
+receiver has a fix, never where:</p>
+<ul>
+<li>Made coarse to about a kilometre, in the request for the weather to
+<a href="https://open-meteo.com/">Open-Meteo</a>.</li>
+<li>As the map tiles in view, which the watch asks of <a
+href="https://www.openstreetmap.org/">OpenStreetMap</a>.</li>
+<li>Exact, together with the goal, when the wearer asks for a route, to
+the <a href="https://github.com/valhalla/valhalla">Valhalla</a> server
+of <a href="https://www.fossgis.de/">FOSSGIS</a>.
+<code>idf.py menuconfig</code> names another server.</li>
+</ul>
 <p>The agenda reads a calendar through its link, which
 <code>python3 tools/board_calendar.py &lt;port&gt;</code> sends to the
 board once. The link is a secret and is kept as the password is: in the

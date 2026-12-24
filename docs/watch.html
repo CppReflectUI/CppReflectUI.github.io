@@ -200,12 +200,13 @@ that stays still opens the map's menu</td>
 <tr>
 <td>Map menu</td>
 <td><img src="media/watch-map-menu.png"
-alt="The menu of the map: HERE, NORTH and ROUTE, and the three sizes of the street names" /></td>
+alt="The menu of the map: HERE, NORTH and GO HERE, and the three sizes of the street names" /></td>
 <td>Nothing</td>
 </tr>
 <tr>
 <td>Navigation</td>
-<td><img src="media/watch-navigation.png" alt="The navigation" /></td>
+<td><img src="media/watch-navigation.png"
+alt="The navigation: a turn to the right in 340 m, into King Street" /></td>
 <td>Nothing</td>
 </tr>
 <tr>
@@ -215,9 +216,9 @@ alt="The menu of the navigation: the key MAP" /></td>
 <td>Nothing</td>
 </tr>
 <tr>
-<td>Map options</td>
+<td>Route options</td>
 <td><img src="media/watch-map-options.png"
-alt="The options of the route" /></td>
+alt="The options of the route: on foot, by bike, and its end" /></td>
 <td>A turn moves the focus, a press switches the focused choice</td>
 </tr>
 <tr>
@@ -349,14 +350,28 @@ nearest zoom), a double tap brings it a zoom nearer, the bezel changes
 the zoom both ways (the map says its zoom for a moment after each
 change), and a finger that stays still for half a second opens a menu,
 while one tap does nothing. The menu's HERE brings the map back to the
-wearer's place, NORTH turns north up and ROUTE opens the navigation,
-where the same hold shows the key MAP that leads back. Its second row
-chooses how large the street names are: as the tiles draw them, half as
-large again (where the watch starts) or twice as large, from tiles one
-or more zooms further out. The board keeps the choice in flash. Every
-application of the launcher opens a screen that works.</p>
+wearer's place, NORTH turns north up, and GO HERE asks for a route to
+the middle of the map, where a mark stands once the map was moved. While
+a route is held the key says ROUTE and opens the navigation, where the
+same hold shows the key MAP that leads back. Its second row chooses how
+large the street names are: as the tiles draw them, half as large again
+(where the watch starts) or twice as large, from tiles one or more zooms
+further out. The board keeps the choice in flash. The navigation says
+how far the next turn is, which way it goes and into which street, when
+the wearer arrives and how far that is, and the ring fills with the way
+done. It knows no service and no receiver: a platform tells it where the
+wearer stands (<code>set_the_place</code>), takes its requests
+(<code>take_a_route_request</code>) and gives each its answer
+(<code>set_the_route</code>, <code>set_no_route</code>). The guidance
+decides the rest without them: when to ask, how long to wait after an
+answer that did not come, and that a wearer who has been off the route
+for 15 seconds needs another one. Without a route the page says why: no
+route, no place, asking, no connection, or no way there. A tap opens the
+options: on foot or by bike, which asks anew, and END ROUTE. A route
+does not survive a restart.</p>
+<p>Every application of the launcher opens a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
-steps, the battery, the distance to the turn, how far a track has
+steps, the battery, the way along an invented route, how far a track has
 played, the weather.</p>
 <h2 id="the-screens-are-an-enum-and-a-navigator">The screens are an enum
 and a navigator</h2>
@@ -585,6 +600,9 @@ alt="The volume: a ring, the number and two buttons" /></p>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; clock{<span class="s">&quot;--:--&quot;</span>};
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; date{<span class="s">&quot;NO TIME YET&quot;</span>};
 
+<span class="c">// Whether the wearer asked for a route and has not ended it.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span> guided{false};
+
 <span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
 
@@ -617,6 +635,7 @@ enum class map_names { as_drawn, half_again, twice };
   <span class="c">// The day the glasses were drunk on, in days since 1970; 0 while the watch knew no day.</span>
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, last_day&gt; glasses_day{<span class="t">crui::counter</span>{<span class="n">0</span>}};
   <span class="t">crui::state</span>&lt;map_names&gt; street_names{map_names::as_drawn};
+  <span class="t">crui::state</span>&lt;travel&gt; goes{travel::on_foot};  <span class="c">// how the wearer goes on a route</span>
 };
 inline <span class="k">constinit</span> settings kept;
 
@@ -1014,6 +1033,7 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">constinit</span> <span class="t">crui::state</span> live_is_hidden{true};
 <span class="k">constinit</span> <span class="t">crui::state</span> kept_is_hidden{true};
 <span class="k">constinit</span> <span class="t">crui::state</span> heard{<span class="t">crui::counter</span>{}};
+<span class="k">constinit</span> <span class="t">crui::state</span> aim_is_hidden{true};
 
 <span class="k">void</span> mark_the_place() {
   place_is_told  = placed;
@@ -1112,6 +1132,9 @@ map_point centre_now() {
   <span class="k">const</span> <span class="t">crui::point</span> dot = on_the_face(home);
   dot_x                 = <span class="t">crui::length</span>{dot.x * px};
   dot_y                 = <span class="t">crui::length</span>{dot.y * px};
+  <span class="c">// A mark says what the middle is once the map was moved off the wearer&#x27;s place.</span>
+  <span class="k">constexpr</span> <span class="k">int</span> near_home = tok.size.target-&gt;raw() / <span class="n">2</span>;
+  aim_is_hidden           = !placed || <span class="t">std::hypot</span>(dot.x, dot.y) &lt; near_home;
 }
 
 <span class="c">// Makes what the middle of the face shows the anchor, no further from home than `furthest` each way.</span>
@@ -1194,8 +1217,10 @@ map_point centre_now() {
   close_the_menu();
   heading = <span class="t">crui::decidegrees</span>{<span class="n">0</span>};
 }
+<span class="c">// The middle of the map is where the wearer goes; while a route is held the key shows it.</span>
 <span class="k">void</span> show_the_route() {
   close_the_menu();
+  <span class="k">if</span> (!guided.get()) go_to(place_of(centre_now()));
   nav.replace(screen::navigation);
 }
 <span class="k">template</span> &lt;map_names Chosen&gt;
@@ -1203,6 +1228,10 @@ map_point centre_now() {
   close_the_menu();
   set_map_names(Chosen);
 }
+
+<span class="k">constinit</span> <span class="t">crui::computed</span> route_word{
+  [](<span class="k">bool</span> on_a_route) { <span class="k">return</span> on_a_route ? <span class="s">&quot;ROUTE&quot;</span> : <span class="s">&quot;GO HERE&quot;</span>; }, guided
+};
 
 <span class="k">constexpr</span> <span class="k">auto</span> menu_key(<span class="t">crui::tree_node</span> <span class="k">auto</span> art, <span class="k">const</span> <span class="k">char</span>* name, <span class="t">crui::tree_handler</span> <span class="k">auto</span> then) {
   <span class="k">return</span> <span class="t">crui::button</span>(
@@ -1234,7 +1263,11 @@ map_point centre_now() {
      .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-keys&quot;</span>&gt;},
     menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;crosshair&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;HERE&quot;</span>, &amp;show_my_place),
     menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;navigation-arrow&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;NORTH&quot;</span>, &amp;turn_north_up),
-    menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;signpost&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;ROUTE&quot;</span>, &amp;show_the_route)
+    <span class="t">crui::button</span>(
+      {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;, .on_clicked = &amp;show_the_route},
+      <span class="t">crui::icon</span>&lt;<span class="s">&quot;signpost&quot;</span>&gt;({.style = control_icons}),
+      <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(route_word), .style = label_text})
+    )
   ),
   <span class="t">crui::row</span>(
     {.clickable  = false,
@@ -1297,6 +1330,11 @@ map_point centre_now() {
     .x          = <span class="t">crui::bind</span>(dot_x),
     .y          = <span class="t">crui::bind</span>(dot_y),
     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-place-kept&quot;</span>&gt;,
+  }),
+  <span class="t">crui::label</span>({
+    .hidden = <span class="t">crui::bind</span>(aim_is_hidden),
+    .text   = <span class="t">crui::glyph</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;,
+    .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-aim&quot;</span>&gt; | control_icons | <span class="t">crui::text_ground</span>(tok.color.map_ground),
   }),
   <span class="t">crui::row</span>(
     {
@@ -1786,6 +1824,14 @@ and sends it to the watch.</li>
 the watch (<a href="#join-a-wi-fi-network">Join a Wi-Fi network</a>), or
 let <code>python3 tools/board_wifi.py &lt;port&gt;</code> (it needs
 pyserial) ask for one and send it to the watch.</li>
+<li>The routes come from the <a
+href="https://github.com/valhalla/valhalla">Valhalla</a> server that
+FOSSGIS runs for everyone, over Wi-Fi. A route needs the exact place of
+the wearer and of the goal, so these two leave the watch, and only after
+GO HERE: the first time, when the wearer changes between walking and
+cycling, and again when the wearer has left the route. The server allows
+one request a second and promises nothing;
+<code>idf.py menuconfig</code> names another one under Watch.</li>
 <li>They also need a place, which comes from the satellite receiver that
 only the -G version of the board has.</li>
 </ul>
@@ -1803,6 +1849,8 @@ the sound and plays the card's music.</li>
 <li>The calculator's keys are 70 px, below the 94 px a finger gets
 elsewhere: sixteen keys and the result do not fit the round face
 otherwise.</li>
+<li>The route is not drawn on the map, and nothing speaks: the watch
+shows the turns.</li>
 <li>A browser page.</li>
 </ul>
 <p>The <a href="https://cppreflectui.github.io/status.html">status
