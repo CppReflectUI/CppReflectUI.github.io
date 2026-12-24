@@ -273,7 +273,10 @@ linker knows. The first match wins</td>
 </tbody>
 </table></div>
 <p>A pattern is a shell pattern: <code>*</code> stands for any text. A
-new screen needs a line in the port file.</p>
+new screen or source file needs a line in the port file. For the watch,
+the test <code>resource_report_tools</code> checks every source of its
+<code>main/CMakeLists.txt</code> against the port file without a
+build.</p>
 <p>Two source files of one name in one library have one name in the
 linker map, and no pattern can tell them apart. Give their object a
 bucket of its own, with a name that says so, or rename one of them.</p>
