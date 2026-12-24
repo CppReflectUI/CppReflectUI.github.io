@@ -1731,6 +1731,8 @@ enum class wifi_is {
 };
 
 <span class="k">void</span> set_wifi(<span class="t">std::span</span>&lt;<span class="k">const</span> wifi_told&gt; networks, <span class="k">bool</span> looking);
+<span class="c">// Wi-Fi did not start: nothing will be looked for until the next start of the watch.</span>
+<span class="k">void</span> set_no_wifi();
 
 <span class="c">// What the wearer wants of the platform since it last took it.</span>
 <span class="k">struct</span> wifi_join {
