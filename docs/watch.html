@@ -326,28 +326,37 @@ code, the temperatures and the name of the source, and the page names
 the sky, draws its picture and says the source. The face shows the
 temperature and the sky's name too, and a press there opens the page.
 Until a platform calls it, both say that no weather is known; on the
-desk <code>set_sample_weather</code> tells an invented one. The map page
-shows what it is told too: nine tiles of 256 px that a platform fills
-with the tiles around the centre of the view (<code>map_centre</code>,
-<code>map_tile</code>, <code>map_holds</code>), a dot at the wearer's
-place, and the credit of the map's source. Beside the clock stand four
-bars and the number of satellites the watch hears
-(<code>set_map_signal</code>). Without a fix the map stays at the last
-place the board kept and its dot is hollow; before any place was ever
-kept the page says NO PLACE YET. A finger moves the map, two fingers
-size and turn it (on release it glides to the nearest zoom), a double
-tap brings it a zoom nearer, the bezel changes the zoom both ways (the
-map says its zoom for a moment after each change), and a finger that
-stays still for half a second opens a menu, while one tap does nothing.
-The menu's HERE brings the map back to the wearer's place, NORTH turns
-north up and ROUTE opens the navigation, where the same hold shows the
-key MAP that leads back. Its second row chooses how large the street
-names are: as the tiles draw them, half as large again (where the watch
-starts) or twice as large, from tiles one or more zooms further out. The
-board keeps the choice in flash. Every application of the launcher opens
-a screen that works.</p>
+desk <code>set_sample_weather</code> tells an invented one. The steps
+and the battery work the same way: a platform that measures them calls
+<code>set_steps</code> and <code>set_battery</code>, and the face shows
+<code>--</code> for what no platform has told, or for a battery that is
+not there. The ring is the steps against a goal of 10,000 a day. Until a
+platform writes the time the face says NO TIME YET.
+<code>set_sample_day</code> tells an invented day on the desk.</p>
+<p><img src="media/watch-face-unknown.png"
+alt="The face before anything is known: no time, no steps, no weather, no battery" /></p>
+<p>The map page shows what it is told too: nine tiles of 256 px that a
+platform fills with the tiles around the centre of the view
+(<code>map_centre</code>, <code>map_tile</code>,
+<code>map_holds</code>), a dot at the wearer's place, and the credit of
+the map's source. Beside the clock stand four bars and the number of
+satellites the watch hears (<code>set_map_signal</code>). Without a fix
+the map stays at the last place the board kept and its dot is hollow;
+before any place was ever kept the page says NO PLACE YET. A finger
+moves the map, two fingers size and turn it (on release it glides to the
+nearest zoom), a double tap brings it a zoom nearer, the bezel changes
+the zoom both ways (the map says its zoom for a moment after each
+change), and a finger that stays still for half a second opens a menu,
+while one tap does nothing. The menu's HERE brings the map back to the
+wearer's place, NORTH turns north up and ROUTE opens the navigation,
+where the same hold shows the key MAP that leads back. Its second row
+chooses how large the street names are: as the tiles draw them, half as
+large again (where the watch starts) or twice as large, from tiles one
+or more zooms further out. The board keeps the choice in flash. Every
+application of the launcher opens a screen that works.</p>
 <p>What a device would measure stands still here: the time of day, the
-distance to the turn, how far a track has played, the weather.</p>
+steps, the battery, the distance to the turn, how far a track has
+played, the weather.</p>
 <h2 id="the-screens-are-an-enum-and-a-navigator">The screens are an enum
 and a navigator</h2>
 <p>Which screen the watch shows, and which it goes back to, is one
@@ -570,9 +579,10 @@ alt="The volume: a ring, the number and two buttons" /></p>
 </figure>
 <p>What the turn changes is ordinary state:</p>
 <figure class="code"><figcaption><span>examples/watch/state.hpp</span><span>C++26</span></figcaption>
-<pre tabindex="0"><code><span class="c">// The time of day and the date, as the watch shows them. The platform&#x27;s clock writes them; here they stand still.</span>
-inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; clock{<span class="s">&quot;10:09&quot;</span>};
-inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; date{<span class="s">&quot;THU 10 DEC&quot;</span>};
+<pre tabindex="0"><code><span class="c">// The time of day and the date, as the watch shows them. The platform&#x27;s clock writes them:</span>
+<span class="c">// until it knows the time, the watch says so.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; clock{<span class="s">&quot;--:--&quot;</span>};
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; date{<span class="s">&quot;NO TIME YET&quot;</span>};
 
 <span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
