@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Settings that outlive a restart: CppReflectUI</title>
+<meta name="description" content="What the user has set comes back when the device starts again: crui::keeper reads a struct of states from a store at the start, and writes each one a while after it changed.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/keeping-settings.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Settings that outlive a restart: CppReflectUI">
+<meta property="og:description" content="What the user has set comes back when the device starts again: crui::keeper reads a struct of states from a store at the start, and writes each one a while after it changed.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/keeping-settings.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Settings that outlive a restart: CppReflectUI", "description": "What the user has set comes back when the device starts again: crui::keeper reads a struct of states from a store at the start, and writes each one a while after it changed.", "url": "https://cppreflectui.github.io/docs/keeping-settings.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="keeping-settings.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html" aria-current="page">Settings that outlive a restart</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="settings-that-outlive-a-restart">Settings that outlive a
+restart</h1>
+<p>What the user has set comes back when the device starts again:
+<code>crui::keeper</code> reads a struct of states from a store at the
+start, and writes each one a while after it changed.</p>
+<p>Header: <code>&lt;crui/keep.hpp&gt;</code>.</p>
+<h2 id="the-settings">The settings</h2>
+<figure class="code"><figcaption><span>examples/keep/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>enum class mode { day, dark };
+
+<span class="k">struct</span> settings {
+  <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, <span class="n">100</span>&gt; volume{<span class="t">crui::counter</span>{<span class="n">40</span>}};  <span class="c">// in percent</span>
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; muted{false};
+  <span class="t">crui::state</span>&lt;mode&gt; colours{mode::day};
+};
+<span class="k">constinit</span> settings kept;
+</code></pre>
+</figure>
+<p>Every member is kept, and the member's name is its key in the store.
+So there is no list beside the struct in which a new setting can be
+forgotten. A state that starts anew each time, such as a stopwatch that
+runs, stays outside the struct.</p>
+<p>The members are ordinary states: a widget follows them, a handler
+assigns them, and a <code>crui::computed</code> reads them.</p>
+<figure class="code"><figcaption><span>examples/keep/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
+  <span class="t">crui::slider</span>({.value = <span class="t">crui::bind</span>(kept.volume)}),
+  <span class="t">crui::label</span>({.hidden = <span class="t">crui::bind</span>(kept.muted), .text = <span class="t">crui::bind</span>(kept.volume, <span class="s">&quot;{} %&quot;</span>)}),
+  <span class="t">crui::button</span>(
+    {.on_clicked = [] { kept.muted = !kept.muted.get(); }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Mute&quot;</span>})
+  )
+);
+</code></pre>
+</figure>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Member</th>
+<th scope="col">What it may hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crui::state_between&lt;T, Least, Most&gt;</code></td>
+<td>A number: a <code>crui::counter</code>, a named number or a
+quantity, from <code>Least</code> to <code>Most</code></td>
+</tr>
+<tr>
+<td><code>crui::state&lt;bool&gt;</code></td>
+<td>A bool</td>
+</tr>
+<tr>
+<td><code>crui::state&lt;E&gt;</code></td>
+<td>An enumerator of the enum <code>E</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A text, a colour and a length are not kept: keep the number, the bool
+or the enum they are made from.</p>
+<h2 id="the-store">The store</h2>
+<p>The library knows no flash and no file. A store is any object with
+these two functions:</p>
+<figure class="code"><figcaption><span>examples/keep/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Each write adds a line, so the last line of a key is the one that holds.</span>
+class text_file {
+  <span class="t">std::string</span> path_;
+
+ public:
+  explicit text_file(<span class="t">std::string</span> path) : path_{<span class="t">std::move</span>(path)} {}
+
+  <span class="t">std::optional</span>&lt;<span class="t">std::int32_t</span>&gt; read(<span class="k">const</span> <span class="k">char</span>* key) {
+    <span class="t">std::ifstream</span> lines{path_};
+    <span class="t">std::optional</span>&lt;<span class="t">std::int32_t</span>&gt; found;
+    <span class="t">std::string</span> name;
+    <span class="k">for</span> (<span class="t">std::int32_t</span> number = <span class="n">0</span>; lines &gt;&gt; name &gt;&gt; number;)
+      <span class="k">if</span> (name == key) found = number;
+    <span class="k">return</span> found;
+  }
+
+  <span class="k">bool</span> write(<span class="k">const</span> <span class="k">char</span>* key, <span class="t">std::int32_t</span> number) {
+    <span class="t">std::ofstream</span> lines{path_, <span class="t">std::ios::app</span>};
+    lines &lt;&lt; key &lt;&lt; &#x27; &#x27; &lt;&lt; number &lt;&lt; &#x27;\n&#x27;;
+    <span class="k">return</span> static_cast&lt;<span class="k">bool</span>&gt;(lines);
+  }
+};
+</code></pre>
+</figure>
+<p><code>read</code> gives nothing for a key that was never written.
+<code>write</code> says whether the number is stored. A key has at most
+15 characters, the most that the store of ESP-IDF takes. <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/ports/esp32s3_amoled_175/board/flash.cpp">The
+watch's store</a> on an ESP32-S3 is this pair of functions over that
+store.</p>
+<h2 id="the-keeper">The keeper</h2>
+<figure class="code"><figcaption><span>examples/keep/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="t">crui::application</span> app;
+  text_file store{argv[<span class="n">1</span>]};
+  <span class="t">crui::keeper</span> keeps{store, kept};  <span class="c">// the settings are read here, before anything shows them</span>
+
+  <span class="t">crui::display</span> display{app, frame};
+  <span class="k">const</span> <span class="k">auto</span> shown = <span class="t">crui::mount</span>&lt;ui&gt;(display.screen());
+</code></pre>
+</figure>
+<p>Make it after the application and before the tree is mounted, so that
+the first frame shows the values that were kept.</p>
+<ul>
+<li><strong>Writing.</strong> A change is written once nothing kept has
+changed for two seconds: a slider that is dragged is one write and not
+fifty. <code>crui::keeper keeps{store, kept, {.rest = 500 * ms}}</code>
+waits for another time. Only a value that differs from what the store
+has is written.</li>
+<li><strong>Losing power.</strong> What changed within that time is
+lost. <code>keeps.save()</code> writes at once, for a program that knows
+that it ends, and the destructor of the keeper calls it.</li>
+<li><strong>A store that refuses.</strong> <code>save()</code> is false,
+and the value is written after the next change.</li>
+</ul>
+<figure class="code"><figcaption><span>examples/keep/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="c">// This program ends now, so it does not wait until the settings have rested.</span>
+  <span class="k">return</span> keeps.save() ? <span class="n">0</span> : <span class="n">4</span>;
+</code></pre>
+</figure>
+<p>A value that never rests, such as a clock or an animation, is never
+written: keep none here.</p>
+<h2 id="what-is-read-is-checked">What is read is checked</h2>
+<p>A store is outside the program: it may be damaged, or written by an
+older version. A number outside its range, and a number that no
+enumerator has, is not taken, and the state keeps its default. That is
+why a number needs a range:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui::keeper: `volume` is a number with no range, so a wrong number in the store could not be told from a right one. Say what it may be: crui::state_between&lt;crui::counter, 0, 100&gt;.
+</code></pre>
+</figure>
+<p>An enum is kept by the numbers of its enumerators. Give them numbers
+of their own, <code>enum class mode { day = 1, dark = 2 }</code>, if
+their order may change in a later version. A member with a new name has
+a new key, so it starts from its default.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<ul>
+<li>a number has no range (<code>keep_no_range</code>), its range is the
+wrong way round (<code>state_between_reversed</code>), or a bool has one
+(<code>state_between_bool</code>);</li>
+<li>the default of a number lies outside its range
+(<code>state_between_start</code>);</li>
+<li>a member is no state (<code>keep_no_state</code>), or holds a text,
+a colour or a length (<code>keep_text</code>);</li>
+<li>a name is too long for a key (<code>keep_long_name</code>), or the
+struct has no member (<code>keep_nothing</code>).</li>
+</ul>
+<p>A program that sets a number outside its range at run time breaks a
+contract when the value is written.</p>
+
+    <p class="doc-source"><a href="keeping-settings.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/keeping-settings.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

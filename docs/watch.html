@@ -69,6 +69,7 @@
 <li><a href="../docs/values.html">Values and units</a></li>
 <li><a href="../docs/mounting.html">Where a tree lives</a></li>
 <li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
 </ul>
 <p class="group">A screen that changes</p>
 <ul>
@@ -140,7 +141,7 @@ round display, turned by a bezel and moved by a finger. It lives in <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/README.md">examples/watch</a>, and every picture
 on this page is written by its test.</p>
 <p>Header: none of its own. It uses <code>&lt;crui/crui.hpp&gt;</code>,
-<code>&lt;crui/look.hpp&gt;</code>,
+<code>&lt;crui/keep.hpp&gt;</code>, <code>&lt;crui/look.hpp&gt;</code>,
 <code>&lt;crui/navigator.hpp&gt;</code>,
 <code>&lt;crui/shown.hpp&gt;</code>, <code>&lt;crui/list.hpp&gt;</code>,
 <code>&lt;crui/icons.hpp&gt;</code>,
@@ -555,7 +556,7 @@ alt="The volume: a ring, the number and two buttons" /></p>
     .clickable = false,
     .range     = {<span class="n">0</span>, loudest.value},
     .rotation  = <span class="n">270</span> * <span class="t">crui::deg</span>,
-    .value     = <span class="t">crui::bind</span>(volume),
+    .value     = <span class="t">crui::bind</span>(kept.volume),
     .style     = <span class="t">crui::look</span>&lt;<span class="s">&quot;ring&quot;</span>&gt; | <span class="t">crui::style</span>({.arc_rounded = false}) |
              <span class="t">crui::on</span>(<span class="s">&quot;indicator&quot;</span>, {.arc_rounded = false}),
   }),
@@ -565,7 +566,7 @@ alt="The volume: a ring, the number and two buttons" /></p>
     <span class="t">crui::label</span>({.text = <span class="s">&quot;VOLUME&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;muted&quot;</span>&gt; | label_text}),
     <span class="t">crui::group</span>(
       {.size = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;reading-row&quot;</span>&gt;},
-      <span class="t">crui::label</span>({.id = <span class="s">&quot;value&quot;</span>, .text = <span class="t">crui::bind</span>(volume, <span class="s">&quot;{}&quot;</span>), .style = reading_text}),
+      <span class="t">crui::label</span>({.id = <span class="s">&quot;value&quot;</span>, .text = <span class="t">crui::bind</span>(kept.volume, <span class="s">&quot;{}&quot;</span>), .style = reading_text}),
       <span class="t">crui::label</span>({.text = <span class="s">&quot;%&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;unit&quot;</span>&gt; | unit_text})
     ),
     <span class="t">crui::group</span>(
@@ -587,35 +588,64 @@ inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<s
 <span class="c">// The code a phone asks the wearer to type while the two pair, or nothing: the platform writes it.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; pairing_code{<span class="s">&quot;&quot;</span>};
 
-<span class="c">// What the quick settings switch for the whole watch. The platform follows them: the link to the</span>
-<span class="c">// phone, whether a new notification shows at once, and how bright the panel is.</span>
-inline <span class="k">constinit</span> <span class="t">crui::state</span> bluetooth_on{true};
-inline <span class="k">constinit</span> <span class="t">crui::state</span> popups_on{true};
-
-<span class="c">// The speaker is silent while this is on: no ring and no chime. A notification that is shown at</span>
-<span class="c">// once asks for a chime, which the platform takes.</span>
-inline <span class="k">constinit</span> <span class="t">crui::state</span> muted{false};
-inline <span class="k">constinit</span> <span class="k">bool</span> chime_waits = false;
-
+<span class="c">// The volume and the light in percent and in levels, the alarm in minutes after midnight.</span>
+inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
+inline <span class="k">constexpr</span> <span class="t">crui::counter</span> volume_step{<span class="n">5</span>};
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> brightest{<span class="n">3</span>};
-inline <span class="k">constinit</span> <span class="t">crui::state</span> brightness{brightest};
+inline <span class="k">constexpr</span> <span class="k">int</span> minutes_a_day = <span class="n">24</span> * <span class="n">60</span>;
+inline <span class="k">constexpr</span> <span class="t">crui::counter</span> longest_timer{<span class="n">60</span>};  <span class="c">// minutes</span>
+inline <span class="k">constexpr</span> <span class="t">crui::counter</span> most_glasses{<span class="n">12</span>};
+inline <span class="k">constexpr</span> <span class="k">int</span> last_day = <span class="n">100</span>&#x27;<span class="n">000</span>;  <span class="c">// in days since 1970: past the year 2200</span>
+
+<span class="c">// How large the map writes the names of its streets, as a multiple of how the tiles have them.</span>
+enum class map_names { as_drawn, half_again, twice };
+
+<span class="c">// What the wearer has set, and what outlives a restart: a platform with a store gives it to a crui::keeper</span>
+<span class="c">// before the watch starts. A value that starts anew each time (the torch, a stopwatch that runs, the breaths)</span>
+<span class="c">// is a state elsewhere. The platform follows some of them: the link to the phone, how bright the panel is, and</span>
+<span class="c">// the speaker, which is silent while `muted` is on.</span>
+<span class="k">struct</span> settings {
+  <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, loudest.value&gt; volume{<span class="t">crui::counter</span>{<span class="n">40</span>}};
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; muted{false};
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; popups{true};  <span class="c">// a new notification shows at once</span>
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; phone{true};
+  <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">1</span>, brightest.value&gt; brightness{brightest};
+  <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, minutes_a_day - <span class="n">1</span>&gt; alarm{<span class="t">crui::counter</span>{<span class="n">7</span> * <span class="n">60</span>}};
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; alarm_on{false};
+  <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">1</span>, longest_timer.value&gt; timer{<span class="t">crui::counter</span>{<span class="n">5</span>}};
+  <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, most_glasses.value&gt; glasses{<span class="t">crui::counter</span>{<span class="n">0</span>}};
+  <span class="c">// The day the glasses were drunk on, in days since 1970; 0 while the watch knew no day.</span>
+  <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, last_day&gt; glasses_day{<span class="t">crui::counter</span>{<span class="n">0</span>}};
+  <span class="t">crui::state</span>&lt;map_names&gt; street_names{map_names::as_drawn};
+};
+inline <span class="k">constinit</span> settings kept;
+
+<span class="c">// A notification that is shown at once asks for a chime, which the platform takes.</span>
+inline <span class="k">constinit</span> <span class="k">bool</span> chime_waits = false;
 
 <span class="c">// One level brighter, and from the brightest to the dimmest.</span>
 inline <span class="k">void</span> next_brightness() {
-  brightness.update([](<span class="t">crui::counter</span> level) {
+  kept.brightness.update([](<span class="t">crui::counter</span> level) {
     <span class="k">return</span> <span class="t">crui::counter</span>{level.value &gt;= brightest.value ? <span class="n">1</span> : level.value + <span class="n">1</span>};
   });
 }
 
-<span class="c">// The volume, in percent of the loudest.</span>
-inline <span class="k">constexpr</span> <span class="t">crui::counter</span> loudest{<span class="n">100</span>};
-inline <span class="k">constexpr</span> <span class="t">crui::counter</span> volume_step{<span class="n">5</span>};
-
-inline <span class="k">constinit</span> <span class="t">crui::state</span> volume{<span class="t">crui::counter</span>{<span class="n">40</span>}};
+<span class="c">// How bright the panel is, in percent: the level of the wearer, and all it has while the torch is lit.</span>
+inline <span class="k">constexpr</span> <span class="t">crui::percent</span> light_of_level[] = {
+  <span class="t">crui::percent</span>{<span class="n">15</span>}, <span class="t">crui::percent</span>{<span class="n">45</span>}, <span class="t">crui::percent</span>{<span class="n">100</span>}
+};
+static_assert(<span class="t">std::size</span>(light_of_level) == brightest.value, <span class="s">&quot;each level has its light&quot;</span>);
+inline <span class="k">constinit</span> <span class="t">crui::computed</span> panel_light{
+  [](<span class="t">crui::counter</span> level, <span class="k">bool</span> torch) {
+    <span class="k">return</span> torch ? light_of_level[brightest.value - <span class="n">1</span>] : light_of_level[level.value - <span class="n">1</span>];
+  },
+  kept.brightness,
+  torch_on
+};
 
 <span class="c">// Louder by `steps` steps, or quieter when it is negative, between silence and the loudest.</span>
 inline <span class="k">void</span> turn_volume(<span class="t">crui::counter</span> steps) {
-  volume.update([&amp;](<span class="t">crui::counter</span> v) {
+  kept.volume.update([&amp;](<span class="t">crui::counter</span> v) {
     <span class="k">const</span> <span class="k">int</span> to = v.value + steps.value * volume_step.value;
     <span class="k">return</span> <span class="t">crui::counter</span>{to &lt; <span class="n">0</span> ? <span class="n">0</span> : to &gt; loudest.value ? loudest.value : to};
   });
@@ -729,13 +759,71 @@ moves a state, and <a href="gestures.html">Swipes, holds and drags</a> a
 drag.</p>
 <h2 id="the-agenda-a-long-list-through-a-window">The agenda: a long list
 through a window</h2>
-<p>The agenda holds three days of entries and builds the widgets of six
-rows. <code>crui::each_visible</code> shows the rows that a window
-covers; the list stands where a state says, and a turn or a finger moves
-that state. A swipe to the left is the next day, and one to the right
-the day before.</p>
+<p>The agenda shows three days of the wearer's calendar, up to 16 rows a
+day, and builds the widgets of six rows. <code>crui::each_visible</code>
+shows the rows that a window covers; the list stands where a state says,
+and a turn or a finger moves that state. A swipe to the left is the next
+day, and one to the right the day before.</p>
 <p><img src="media/watch-agenda.png"
 alt="Today&#39;s entries, the next one at the centre" /></p>
+<p>The platform tells the entries and the time, and the screen does the
+rest:</p>
+<figure class="code"><figcaption><span>examples/watch/calendar.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>inline <span class="k">constexpr</span> <span class="t">std::size_t</span> calendar_text_bytes = <span class="n">64</span>;
+
+<span class="c">// An entry of the calendar, in the time of the wearer&#x27;s wall. One of whole days ends at the midnight</span>
+<span class="c">// after its last day.</span>
+<span class="k">struct</span> appointment {
+  <span class="t">std::chrono::local_seconds</span> from{};
+  <span class="t">std::chrono::local_seconds</span> to{};
+  <span class="k">bool</span> whole_days = false;
+  <span class="k">char</span> title[calendar_text_bytes]{};
+  <span class="k">char</span> place[calendar_text_bytes]{};
+};
+
+enum class calendar_is {
+  missing,            <span class="c">// the watch was told of no calendar</span>
+  awaited,            <span class="c">// there is one, and it was not read yet</span>
+  no_calendar_there,  <span class="c">// the link was asked, and gave none</span>
+  read
+};
+
+<span class="c">// The entries are copied, in the order of their start, and those that do not fit are counted with the</span>
+<span class="c">// `not_shown`: entries the platform had no room for or could not read. The agenda shows the day before</span>
+<span class="c">// today, today and the day after; a platform that tells a day more has tomorrow ready at midnight.</span>
+inline <span class="k">constexpr</span> <span class="t">std::size_t</span> most_appointments = <span class="n">40</span>;
+<span class="k">void</span> set_calendar(calendar_is is, <span class="t">std::span</span>&lt;<span class="k">const</span> appointment&gt; entries = {}, <span class="k">int</span> not_shown = <span class="n">0</span>);
+
+<span class="c">// The time on the wearer&#x27;s wall. It may be told often: the agenda changes with the minute.</span>
+<span class="k">void</span> set_wall_time(<span class="t">std::chrono::local_seconds</span> now);
+
+<span class="c">// Three invented days (sample_calendar.cpp), for a watch with no calendar.</span>
+<span class="k">void</span> set_sample_calendar();
+</code></pre>
+</figure>
+<p>What a row says changes with the minute: how long the running entry
+still takes, when the next one begins, and otherwise where it is or how
+long it lasts. <code>write_the_rows</code> in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/calendar.cpp">calendar.cpp</a> works that out
+with no screen, so its test needs none. Entries that do not fit, and
+entries the platform could not read, are counted in the last row of
+today, so nothing is missing in silence.</p>
+<p>A watch with nothing to show says why:</p>
+<p><img src="media/watch-agenda-none.png"
+alt="The agenda of a watch with no calendar" /></p>
+<p>On the ESP32-S3 board the entries come from a calendar link in the
+iCalendar format, over Wi-Fi and HTTPS, twice an hour. Send the link
+once with <code>python3 tools/board_calendar.py &lt;port&gt;</code>; in
+Google Calendar it is the "Secret address in iCal format" of a
+calendar's settings. A link that gives no calendar is asked again every
+minute, and the agenda says so. The link is a secret, since whoever has
+it reads the calendar: the watch keeps it in its flash, not encrypted,
+and the console never shows it or a word of an entry. The reader (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/ports/esp32s3_amoled_175/watch/main/ical.cpp">ical.cpp</a>)
+takes the file in pieces and keeps only the days it needs, so an export
+of many years fits. It follows repeated entries, their exceptions and
+the time zones the file explains; it counts, and does not show, the rare
+rules it cannot follow, such as the nth week of a year.</p>
 <p>The screen is <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/screens/agenda.cpp">screens/agenda.cpp</a>, and
 <a href="lists.html">Lists</a> explains the window.</p>
@@ -1412,17 +1500,18 @@ shows (<a href="fonts.html">Fonts</a>).</p>
 <p><code>examples/watch/scenarios/</code> tells the watch as its wearer
 meets it, in <a href="scenarios.html">scenarios</a>: the face and its
 swipes, the launcher, the map and its menu, the route and the way back,
-a message that arrives, and the player with a scenario in the platform's
-place. Each step is a sentence and so is each expectation, and each
-scenario is a test of its own, <code>watch_scenario_&lt;name&gt;</code>.
-The job's page on CI shows the report of a run.</p>
+a message that arrives, the agenda as its day passes, and the player
+with a scenario in the platform's place. Each step is a sentence and so
+is each expectation, and each scenario is a test of its own,
+<code>watch_scenario_&lt;name&gt;</code>. The job's page on CI shows the
+report of a run.</p>
 <p><code>examples/watch/main.cpp</code> is the test
 <code>example_watch</code>: it turns a knob and swipes a finger through
 the screens and writes the pictures, and it checks the screens that have
-no scenario yet (the agenda and the small applications). A second test
-for each picture compares it with the one on this page, so a page cannot
-show what the program no longer draws. The same pages run in a desktop
-window, where the mouse is the finger and the wheel is the bezel
+no scenario yet (the small applications). A second test for each picture
+compares it with the one on this page, so a page cannot show what the
+program no longer draws. The same pages run in a desktop window, where
+the mouse is the finger and the wheel is the bezel
 (<code>platform/window.cpp</code>).</p>
 <h2 id="the-small-applications-time-that-runs-as-an-animation">The small
 applications: time that runs as an animation</h2>
@@ -1676,12 +1765,26 @@ iPhone, whichever answers first. A server knows no time zone: the watch
 takes it from the iPhone or from the weather's answer for the wearer's
 place, and keeps it for the next start. Until it knows both, the clock
 stands still.</li>
+<li>What the wearer sets is kept in the chip's flash by one
+<code>crui::keeper</code> over the struct of settings above: it comes
+back after a restart. <a href="keeping-settings.html">Settings that
+outlive a restart</a> says how. The player goes on with its song where
+it was, paused. The glasses of water belong to their day and start from
+0 on the next.</li>
+<li>LIGHT sets the brightness of the panel, in three levels; a lit torch
+takes all of it. PHONE ends the link to the iPhone and allows it again,
+and the pairing stays.</li>
+<li>The button BOOT is the press of the bezel, since the rim of the
+glass can be turned by a finger but not pressed.</li>
 <li>The notifications come from an iPhone: pair it with
 <code>ReflectWatch</code> in Settings, Bluetooth, and type the code the
 watch shows.</li>
-<li>The weather and the map need Wi-Fi: join a network on the watch (<a
-href="#join-a-wi-fi-network">Join a Wi-Fi network</a>), or let
-<code>python3 tools/board_wifi.py &lt;port&gt;</code> (it needs
+<li>The agenda needs the link of a calendar:
+<code>python3 tools/board_calendar.py &lt;port&gt;</code> asks for it
+and sends it to the watch.</li>
+<li>The weather, the map and the agenda need Wi-Fi: join a network on
+the watch (<a href="#join-a-wi-fi-network">Join a Wi-Fi network</a>), or
+let <code>python3 tools/board_wifi.py &lt;port&gt;</code> (it needs
 pyserial) ask for one and send it to the watch.</li>
 <li>They also need a place, which comes from the satellite receiver that
 only the -G version of the board has.</li>

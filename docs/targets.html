@@ -69,6 +69,7 @@
 <li><a href="../docs/values.html">Values and units</a></li>
 <li><a href="../docs/mounting.html">Where a tree lives</a></li>
 <li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
 </ul>
 <p class="group">A screen that changes</p>
 <ul>
@@ -390,6 +391,12 @@ place leaves the watch only made coarse to about a kilometre, in the
 request for the weather to <a
 href="https://open-meteo.com/">Open-Meteo</a>, and the console says
 whether the receiver has a fix, never where.</p>
+<p>The agenda reads a calendar through its link, which
+<code>python3 tools/board_calendar.py &lt;port&gt;</code> sends to the
+board once. The link is a secret and is kept as the password is: in the
+flash, not encrypted, and never shown on the console. The watch asks the
+link's own server for the calendar twice an hour, and sends it
+nothing.</p>
 <p>Wi-Fi beside Bluetooth needs the chip's own RAM, so the display sends
 its pieces from two buffers of 20 lines each and Wi-Fi runs as a station
 with few buffers; <code>docs/research/watch-live-data.md</code> has the
