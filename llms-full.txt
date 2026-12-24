@@ -4437,7 +4437,7 @@ What is planned for the tree is on the [status page](https://cppreflectui.github
 
 ## Names
 
-`<crui/crui.hpp>` declares `crui::group`, `crui::column`, `crui::row`, `crui::widget`, `crui::props`, `crui::mount` and `crui::place`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. Which properties a widget has, and what each takes, is in the reference data: [lvgl-v9.6.0.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json).
+`<crui/crui.hpp>` declares `crui::group`, `crui::column`, `crui::row`, `crui::widget`, `crui::props`, `crui::mount` and `crui::place`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. Which properties a widget has, and what each takes, is in the reference data: [lvgl-v9.6.1.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.1.json).
 
 <!-- https://cppreflectui.github.io/docs/state.md -->
 
@@ -4769,7 +4769,7 @@ What is planned for state is on the [status page](https://cppreflectui.github.io
 
 ## Names
 
-`<crui/crui.hpp>` declares `crui::state`, `crui::bind`, `crui::computed`, `crui::effect`, `crui::dependency`, `crui::state_value` and `crui::counter`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. Which properties a widget has, and what each takes, is in the reference data: [lvgl-v9.6.0.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json).
+`<crui/crui.hpp>` declares `crui::state`, `crui::bind`, `crui::computed`, `crui::effect`, `crui::dependency`, `crui::state_value` and `crui::counter`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. Which properties a widget has, and what each takes, is in the reference data: [lvgl-v9.6.1.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.1.json).
 
 <!-- https://cppreflectui.github.io/docs/views.md -->
 
@@ -4886,7 +4886,7 @@ What is planned is on the [status page](https://cppreflectui.github.io/status.ht
 
 ## Names
 
-`<crui/crui.hpp>` declares `crui::view`, `crui::owned`, `crui::weak` and `crui::mounted`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. The getters and setters each widget has are in the reference data: [lvgl-v9.6.0.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json).
+`<crui/crui.hpp>` declares `crui::view`, `crui::owned`, `crui::weak` and `crui::mounted`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. The getters and setters each widget has are in the reference data: [lvgl-v9.6.1.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.1.json).
 
 <!-- https://cppreflectui.github.io/docs/values.md -->
 
@@ -5067,7 +5067,7 @@ What is planned is on the [status page](https://cppreflectui.github.io/status.ht
 
 ## Names
 
-`<crui/crui.hpp>` declares `crui::length`, `crui::angle`, `crui::decidegrees`, `crui::nonnegative`, `crui::scale`, `crui::duration` and the units of `crui::units`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. What each property takes, and the names of each enum, are in the reference data: [lvgl-v9.6.0.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json).
+`<crui/crui.hpp>` declares `crui::length`, `crui::angle`, `crui::decidegrees`, `crui::nonnegative`, `crui::scale`, `crui::duration` and the units of `crui::units`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. What each property takes, and the names of each enum, are in the reference data: [lvgl-v9.6.1.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.1.json).
 
 <!-- https://cppreflectui.github.io/docs/mounting.md -->
 
@@ -5094,7 +5094,7 @@ A `crui::mounted` is never copied or moved. LVGL's handler on the root widget po
 
 What a `set` costs in stack on a Cortex-M4: <!-- number: set_stack.bytes -->2,600<!-- /number --> bytes for plain properties (`set({.value = 60})`, the nightly probe of <!-- number: set_stack.date -->2026-11-30<!-- /number -->), the same with a named style or a look, since the call holds a reference to it, and more with a style written inline as `crui::style({...})`, which is built in the call (not measured since a handler became one pointer, 24994e3c). The budget of 4 KB that every pull request and every night check covers the first two. On a small stack, name the style or use a look.
 
-A mount is also refused with `crui::mount_error::out_of_memory` when LVGL's heap has less room in one piece than the longest list of styles a widget can have: 1008 bytes on a 64-bit target, 504 on a 32-bit one. LVGL v9.6.0 and the v10 pin grow a widget's list of styles without checking the allocation (lvgl/lvgl#11014), so CppReflectUI makes sure, before each style it adds, that the list could grow to its longest. A version of LVGL with the fix of lvgl/lvgl#11015 reports the failure itself; CppReflectUI then uses LVGL's answer and checks nothing beforehand.
+A mount is also refused with `crui::mount_error::out_of_memory` when LVGL's heap has less room in one piece than the longest list of styles a widget can have: 1008 bytes on a 64-bit target, 504 on a 32-bit one. LVGL v9.6.1 and the v10 pin grow a widget's list of styles without checking the allocation (lvgl/lvgl#11014), so CppReflectUI makes sure, before each style it adds, that the list could grow to its longest. A version of LVGL with the fix of lvgl/lvgl#11015 reports the failure itself; CppReflectUI then uses LVGL's answer and checks nothing beforehand.
 
 A function may return `crui::mount<ui>(parent)`, and a struct may hold one as a member initialised from it: the result is built in place. A named `crui::mounted` cannot be returned, and a `std::vector` cannot hold one.
 
@@ -5763,7 +5763,7 @@ What is planned for lists is on the [status page](https://cppreflectui.github.io
 
 ## Names
 
-`<crui/list.hpp>` declares `crui::list`, `crui::list_error`, `crui::each`, `crui::each_visible` with its `crui::visible_options`, `crui::row_view` and the `crui::bind` of a field, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. The properties a row template can set, and the names in quotes they take, are in the reference data: [lvgl-v9.6.0.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json).
+`<crui/list.hpp>` declares `crui::list`, `crui::list_error`, `crui::each`, `crui::each_visible` with its `crui::visible_options`, `crui::row_view` and the `crui::bind` of a field, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them. The properties a row template can set, and the names in quotes they take, are in the reference data: [lvgl-v9.6.1.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.1.json).
 
 <!-- https://cppreflectui.github.io/docs/repetition.md -->
 
@@ -8533,7 +8533,7 @@ What is planned is on the [status page](https://cppreflectui.github.io/status.ht
 
 ## Names
 
-`<crui/crui.hpp>` declares `crui::application`, `crui::display`, `crui::frame`, `crui::band`, `crui::pictures`, `crui::placed_picture`, `crui::picture_panel`, `crui::kept_frames`, `crui::kept_frames_for`, `crui::pictures_for`, `crui::screen_memory`, `crui::drawn_lines`, `crui::whole_frame_panel`, `crui::area` and `crui::in_loop`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them; `<crui/host.hpp>` declares `crui::host`. The widgets and properties of a screen are in the reference data: [lvgl-v9.6.0.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.0.json).
+`<crui/crui.hpp>` declares `crui::application`, `crui::display`, `crui::frame`, `crui::band`, `crui::pictures`, `crui::placed_picture`, `crui::picture_panel`, `crui::kept_frames`, `crui::kept_frames_for`, `crui::pictures_for`, `crui::screen_memory`, `crui::drawn_lines`, `crui::whole_frame_panel`, `crui::area` and `crui::in_loop`, as [headers.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/headers.json) lists them; `<crui/host.hpp>` declares `crui::host`. The widgets and properties of a screen are in the reference data: [lvgl-v9.6.1.json](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/reference/lvgl-v9.6.1.json).
 
 <!-- https://cppreflectui.github.io/docs/input.md -->
 
@@ -9961,7 +9961,7 @@ The port has the same screens and the same behaviour.
 It is about 1800 lines of C++, with its screenshot tool and window, and a token file of about 470 lines.
 The test `ports_printer` shows every page on each push and compares it with a reference picture.
 The two pictures above are written by the test `ports_printer_shot`, which runs the port's own screenshot tool.
-On LVGL v9.6.0, the tests `ports_printer_picture_home` and `ports_printer_picture_copy` fail when a picture here differs from what the port draws.
+On LVGL v9.6.1, the tests `ports_printer_picture_home` and `ports_printer_picture_copy` fail when a picture here differs from what the port draws.
 
 ## Build and run
 
@@ -10581,7 +10581,7 @@ The tests are `tests/examples_get_started.cpp` and `tests/examples_widgets_*.cpp
 | LVGL `widgets`: buttonmatrix, dropdown, roller, spinbox, textarea, image, scale, keyboard | 32 | 50 | Same pixels, also after a choice, a key or a click |
 | Other `widgets` (the spinner so far), `layouts`, `styles`, `event`, `anim`, `scroll` and the rest | 1 | 193 | Same pixels, also after time |
 
-That is 85 of 299 examples, and 81 of the 163 widget examples.
+That is 85 of 300 examples, and 81 of the 164 widget examples.
 [examples/README.md](../examples/README.md) holds the current table, and the list of what is not ported.
 
 ## A skipped example is a finding
@@ -10597,7 +10597,7 @@ For you, a finding is a warning.
 If your UI uses the same feature, expect the same gap.
 Look in the table before you start a port, and write your own gaps down, as the examples do.
 
-Every widget folder of LVGL v9.6.0 has been tried. [ported-examples.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/ported-examples.md) says what each example that waits needs.
+Every widget folder of LVGL v9.6.1 has been tried. [ported-examples.md](https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/ported-examples.md) says what each example that waits needs.
 
 ## Rules for a port
 
