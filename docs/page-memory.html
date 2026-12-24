@@ -154,7 +154,7 @@ Everything that is not part of a page comes from one shared pool of
 <h2 id="what-is-in-a-pages-block">What is in a page's block</h2>
 <ul>
 <li>What LVGL allocates while the page is built: its widgets, their
-styles and handlers, and their constant texts.</li>
+styles and handlers, and their texts.</li>
 <li>Not the rows of <code>crui::each</code> or
 <code>crui::each_visible</code>: their number comes from the data.</li>
 <li>Not what the page allocates later, such as a longer text set by a
@@ -165,9 +165,10 @@ long as the state.</li>
 <p>All of that is in the shared pool.</p>
 <h2 id="the-size-of-a-block">The size of a block</h2>
 <p>The compiler adds up, for each widget, the size of LVGL's struct, an
-allowance for the widget, one for each property set, and the constant
-texts. A page that needs more than its block is not an error: what does
-not fit comes from the shared pool.</p>
+allowance for the widget, one for each property set, one for each style
+of a part or a state, and the texts. A text that follows a state counts
+as one of 31 characters. A page that needs more than its block is not an
+error: what does not fit comes from the shared pool.</p>
 <p>A slot of <code>crui::shown</code> holds its page and the page's
 block, so the node needs as many blocks as <code>.alive</code>. With
 pages of other files (<code>crui::page</code>), each slot is one
