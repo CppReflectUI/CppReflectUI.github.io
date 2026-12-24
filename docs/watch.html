@@ -97,6 +97,7 @@
 <p class="group">The program</p>
 <ul>
 <li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
 <li><a href="../docs/input.html">A pointer</a></li>
 <li><a href="../docs/encoder.html">A rotary encoder</a></li>
 <li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
@@ -1422,7 +1423,9 @@ alt="The face with a song, the timer and the stopwatch running" /></p>
 <pre tabindex="0"><code><span class="c">// The song: whether it plays, how far it is, and whether the face shows it. A song that is paused stays there</span>
 <span class="c">// for a while.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span> song_plays{false};
+<span class="c">// sample: begin</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; song_played{<span class="s">&quot;1:44&quot;</span>};
+<span class="c">// sample: end</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span> song_on_the_face{false};
 
 <span class="c">// The timer: whether it runs down, and the time left.</span>
@@ -1792,7 +1795,9 @@ board's drivers, at the versions the project's
 <code>dependencies.lock</code> pins. <code>idf.py</code> takes
 <code>-p &lt;port&gt;</code> when it does not find the board by itself.
 <code>tools/esp32s3-run.sh</code> builds without flashing and prints the
-sizes of the program.</p>
+sizes of the program. The build fails when the image holds a sample text
+of the desk's watch that is not listed as known (<a
+href="shipped-text.html">Text that must not ship</a>).</p>
 <p>What the board fills in needs something beside it:</p>
 <ul>
 <li>The music comes from the card: format it as FAT32 and put MP3 files
