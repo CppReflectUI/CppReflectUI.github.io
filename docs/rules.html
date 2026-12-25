@@ -1398,13 +1398,15 @@ said.</strong></p>
 keeps its reason in the code.</p>
 <figure class="code"><figcaption><span>examples/watch/screens/map.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code>  <span class="t">crui::widget</span>&lt;<span class="s">&quot;arclabel&quot;</span>&gt;({
+    .alt                   = <span class="t">crui::bind</span>(kept.map_dark),
     .angle_size            = credit_size,
     .angle_start           = credit_from,
     .dir                   = <span class="s">&quot;counter_clockwise&quot;</span>,
     .radius                = tok.size.map_credit_radius-&gt;raw(),
     .text                  = <span class="s">&quot;© OpenStreetMap&quot;</span>,
     .text_horizontal_align = <span class="s">&quot;center&quot;</span>,
-    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground),
+    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground) |
+             <span class="t">crui::on</span>(<span class="s">&quot;alt&quot;</span>, <span class="t">crui::text_ground</span>(tok.color.map_ground_dark)),
   }),
 </code></pre>
 </figure>

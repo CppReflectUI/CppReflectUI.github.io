@@ -146,8 +146,8 @@ it lies on. A label that is too faint for its button stops the build,
 and the message names both colours.</p>
 <p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core. The examples
 below also use <code>&lt;crui/look.hpp&gt;</code>,
-<code>&lt;crui/png.hpp&gt;</code> and
-<code>&lt;crui/shown.hpp&gt;</code>.</p>
+<code>&lt;crui/png.hpp&gt;</code>, <code>&lt;crui/shown.hpp&gt;</code>
+and <code>&lt;crui/icons.hpp&gt;</code>.</p>
 <h2 id="the-smallest-example">The smallest example</h2>
 <p>There is nothing to write. This screen does not compile:</p>
 <figure class="code"><figcaption><span>tests/fail/contrast_low.cpp</span><span>C++26</span></figcaption>
@@ -225,13 +225,15 @@ compiler then checks the text against that colour. This is the credit of
 the watch's map, which lies on the rim around the map:</p>
 <figure class="code"><figcaption><span>examples/watch/screens/map.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code>  <span class="t">crui::widget</span>&lt;<span class="s">&quot;arclabel&quot;</span>&gt;({
+    .alt                   = <span class="t">crui::bind</span>(kept.map_dark),
     .angle_size            = credit_size,
     .angle_start           = credit_from,
     .dir                   = <span class="s">&quot;counter_clockwise&quot;</span>,
     .radius                = tok.size.map_credit_radius-&gt;raw(),
     .text                  = <span class="s">&quot;© OpenStreetMap&quot;</span>,
     .text_horizontal_align = <span class="s">&quot;center&quot;</span>,
-    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground),
+    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground) |
+             <span class="t">crui::on</span>(<span class="s">&quot;alt&quot;</span>, <span class="t">crui::text_ground</span>(tok.color.map_ground_dark)),
   }),
 </code></pre>
 </figure>
@@ -242,9 +244,24 @@ text must then be readable on both and on all between them.</p>
 <p><code>crui::contrast_unchecked&lt;"why"&gt;</code> says that nothing
 can be said, and why. The text is not checked, and the reason stays in
 the code for the next reader. An empty reason does not compile.</p>
-<p>Both are parts of a style, joined with <code>|</code>. They hold in
-every state, so they stand beside <code>crui::on</code>, not in it, and
-a theme cannot hold them.</p>
+<p>Both are parts of a style, joined with <code>|</code>, and a theme
+cannot hold them. They hold in every state, so they stand beside
+<code>crui::on</code>, not in it, with one exception: the ground of one
+state. A look that changes with a state, such as the dark form of the
+watch's map (<code>.alt</code>), has another ground there, and a
+<code>crui::text_ground</code> alone in the <code>crui::on</code> of
+that state says it. The last one that holds in a state wins, as any
+style does, and a part of a widget has none of its own:</p>
+<figure class="code"><figcaption><span>examples/watch/screens/map.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="t">crui::label</span>({
+    .alt    = <span class="t">crui::bind</span>(kept.map_dark),
+    .hidden = <span class="t">crui::bind</span>(aim_is_hidden),
+    .text   = <span class="t">crui::glyph</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;,
+    .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-aim&quot;</span>&gt; | control_icons | <span class="t">crui::text_ground</span>(tok.color.map_ground) |
+             <span class="t">crui::on</span>(<span class="s">&quot;alt&quot;</span>, <span class="t">crui::text_ground</span>(tok.color.map_ground_dark)),
+  }),
+</code></pre>
+</figure>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p>A text over a picture:</p>
 <figure class="code"><figcaption><span>tests/fail/contrast_picture.cpp</span><span>C++26</span></figcaption>

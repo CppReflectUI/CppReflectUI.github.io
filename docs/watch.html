@@ -153,6 +153,7 @@ on this page is written by its test.</p>
 <code>&lt;crui/icons.hpp&gt;</code>,
 <code>&lt;crui/gesture.hpp&gt;</code>,
 <code>&lt;crui/collage.hpp&gt;</code>,
+<code>&lt;crui/color_rule.hpp&gt;</code>,
 <code>&lt;crui/painted.hpp&gt;</code> and
 <code>&lt;crui/pixels.hpp&gt;</code> in the code of this page.</p>
 <p><img src="media/watch-face.png"
@@ -206,8 +207,15 @@ that stays still opens the map's menu</td>
 <tr>
 <td>Map menu</td>
 <td><img src="media/watch-map-menu.png"
-alt="The menu of the map: HERE, NORTH and GO HERE, and the three sizes of the street names" /></td>
+alt="The menu of the map: HERE, NORTH and GO HERE, the three sizes of the street names, and DARK" /></td>
 <td>Nothing</td>
+</tr>
+<tr>
+<td>Dark map</td>
+<td><img src="media/watch-map-dark.png"
+alt="The same map dark, with the same blue water, dark plates and a dark credit" /></td>
+<td>As the map; DARK in the menu turns it back, and the choice is kept
+over a restart</td>
 </tr>
 <tr>
 <td>Map with a route</td>
@@ -675,6 +683,7 @@ enum class map_names { as_drawn, half_again, twice };
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, last_day&gt; glasses_day{<span class="t">crui::counter</span>{<span class="n">0</span>}};
   <span class="t">crui::state</span>&lt;map_names&gt; street_names{map_names::as_drawn};
   <span class="t">crui::state</span>&lt;travel&gt; goes{travel::on_foot};  <span class="c">// how the wearer goes on a route</span>
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; map_dark{false};          <span class="c">// the map is drawn with its lightness inverted</span>
 };
 inline <span class="k">constinit</span> settings kept;
 
@@ -1064,6 +1073,7 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">struct</span> written {
   tile which;
   <span class="k">bool</span> any;
+  <span class="k">bool</span> dark;  <span class="c">// the mode the pixels were written in: a tile of the other one is not shown</span>
 };
 <span class="k">constinit</span> written held[tile_count]{};
 <span class="c">// Where a tile has not come the map shows squares of two of its own colours, as maps do: one small</span>
@@ -1072,6 +1082,19 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">constexpr</span> <span class="k">int</span> checks = <span class="n">2</span> * check;  <span class="c">// the picture: two squares by two</span>
 <span class="k">constinit</span> <span class="t">crui::pixel_room</span>&lt;checks, checks&gt; ground_room;
 <span class="k">constinit</span> <span class="t">crui::pixels</span>&lt;checks, checks&gt; ground{ground_room};
+
+<span class="c">// A dark colour of the tokens is the rule&#x27;s own: the plates then lie on the dark map as the light ones on</span>
+<span class="c">// the light.</span>
+<span class="k">constexpr</span> <span class="k">bool</span> is_dark_form(<span class="k">const</span> <span class="k">auto</span>&amp; dark, <span class="k">const</span> <span class="k">auto</span>&amp; light) {
+  <span class="k">const</span> <span class="k">auto</span> ruled = <span class="t">crui::lightness_inverted</span>(*light);
+  <span class="k">return</span> (*dark).red == ruled.red &amp;&amp; (*dark).green == ruled.green &amp;&amp; (*dark).blue == ruled.blue;
+}
+static_assert(is_dark_form(tok.color.map_ground_dark, tok.color.map_ground));
+static_assert(is_dark_form(tok.color.map_ink_dark, tok.color.map_ink));
+static_assert(is_dark_form(tok.color.map_ink_muted_dark, tok.color.map_ink_muted));
+
+<span class="c">// A colour of a token as the map draws it now.</span>
+<span class="k">auto</span> in_map_colours(<span class="k">const</span> <span class="k">auto</span>&amp; colour) { <span class="k">return</span> map_colours()(*colour); }
 
 <span class="c">// The collage of the map: the ground under all, then each tile that the platform has written and the view</span>
 <span class="c">// wants, where it lies from the anchor.</span>
@@ -1082,6 +1105,17 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">constexpr</span> <span class="k">int</span> way_zoom = <span class="n">17</span>;
 <span class="k">constinit</span> <span class="t">crui::collage_line</span>&lt;most_route_points&gt; way;
 <span class="k">constinit</span> map_point way_starts{};
+<span class="k">constinit</span> <span class="k">bool</span> way_is_muted = false;  <span class="c">// while the route is paused</span>
+
+<span class="c">// The line&#x27;s colours, as the map&#x27;s are now.</span>
+<span class="k">void</span> colour_the_way() {
+  way.draw_as({
+    .color      = in_map_colours(way_is_muted ? tok.color.map_ink_muted : tok.color.map_way),
+    .width      = tok.size.map_way,
+    .edge_color = in_map_colours(tok.color.map_ground),
+    .edge_width = tok.size.map_way_edge,
+  });
+}
 
 <span class="k">void</span> lay_the_way() {
   <span class="k">const</span> map_point start = at_zoom(way_starts, home.zoom);
@@ -1093,11 +1127,11 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 }
 
 <span class="k">void</span> draw_the_ground() {
+  <span class="k">const</span> <span class="k">auto</span> plain   = in_map_colours(tok.color.map_ground);
+  <span class="k">const</span> <span class="k">auto</span> checked = in_map_colours(tok.color.map_check);
   <span class="k">for</span> (<span class="k">int</span> y = <span class="n">0</span>; y &lt; checks; ++y)
     <span class="k">for</span> (<span class="k">int</span> x = <span class="n">0</span>; x &lt; checks; ++x)
-      ground.put(
-        x, y, (x / check + y / check) % <span class="n">2</span> == <span class="n">0</span> ? tok.color.map_ground : tok.color.map_check
-      );
+      ground.put(x, y, (x / check + y / check) % <span class="n">2</span> == <span class="n">0</span> ? plain : checked);
   ground.changed();
 }
 
@@ -1132,12 +1166,14 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">constexpr</span> <span class="k">int</span> bars_wide =
   bar_step * static_cast&lt;<span class="k">int</span>&gt;(<span class="t">std::size</span>(bar_counts)) - tok.size.map_bar_gap-&gt;raw();
 
-<span class="k">void</span> paint_the_bars(<span class="t">crui::painted_line</span>&amp; line, <span class="t">crui::counter</span> count) {
+<span class="c">// It follows kept.map_dark too, so that the bars are drawn again in the other colours.</span>
+<span class="k">void</span> paint_the_bars(<span class="t">crui::painted_line</span>&amp; line, <span class="t">crui::counter</span> count, <span class="k">bool</span>) {
+  <span class="k">const</span> <span class="k">auto</span> lit = in_map_colours(tok.color.map_ink), unlit = in_map_colours(tok.color.map_ink_off);
   <span class="k">for</span> (<span class="k">int</span> x = line.left(); x &lt; line.right(); ++x) {
     <span class="k">const</span> <span class="k">auto</span> bar = static_cast&lt;<span class="t">std::size_t</span>&gt;(x / bar_step);
     <span class="k">if</span> (bar &gt;= <span class="t">std::size</span>(bar_counts) || x % bar_step &gt;= bar_wide) continue;
     <span class="k">if</span> (line.y() &lt; bar_tallest - bar_low - static_cast&lt;<span class="k">int</span>&gt;(bar) * bar_rise) continue;
-    line.put(x, count.value &gt;= bar_counts[bar] ? tok.color.map_ink : tok.color.map_ink_off);
+    line.put(x, count.value &gt;= bar_counts[bar] ? lit : unlit);
   }
 }
 
@@ -1183,7 +1219,9 @@ map_point centre_now() {
 
 <span class="c">// Puts the tile of `slot` on the collage, if it has come. True when it did.</span>
 <span class="k">bool</span> lay(<span class="t">std::size_t</span> slot, <span class="k">const</span> placed_tile&amp; wanted, map_point centre) {
-  <span class="k">if</span> (!wanted.exists || !held[slot].any || held[slot].which != wanted.which) {
+  <span class="k">const</span> <span class="k">bool</span> there =
+    held[slot].any &amp;&amp; held[slot].which == wanted.which &amp;&amp; held[slot].dark == kept.map_dark.get();
+  <span class="k">if</span> (!wanted.exists || !there) {
     pictures.hide(<span class="n">1</span> + slot);
     <span class="k">return</span> false;
   }
@@ -1298,6 +1336,10 @@ map_point centre_now() {
   size = <span class="t">crui::scale</span>{};
   rest_on(home);
 }
+<span class="k">void</span> turn_dark_or_light() {
+  close_the_menu();
+  kept.map_dark = !kept.map_dark.get();
+}
 <span class="k">void</span> turn_north_up() {
   close_the_menu();
   heading = <span class="t">crui::decidegrees</span>{<span class="n">0</span>};
@@ -1320,7 +1362,7 @@ map_point centre_now() {
 
 <span class="k">constexpr</span> <span class="k">auto</span> menu_key(<span class="t">crui::tree_node</span> <span class="k">auto</span> art, <span class="k">const</span> <span class="k">char</span>* name, <span class="t">crui::tree_handler</span> <span class="k">auto</span> then) {
   <span class="k">return</span> <span class="t">crui::button</span>(
-    {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;, .on_clicked = then},
+    {.alt = <span class="t">crui::bind</span>(kept.map_dark), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;, .on_clicked = then},
     art,
     <span class="t">crui::label</span>({.text = name, .style = label_text})
   );
@@ -1328,7 +1370,10 @@ map_point centre_now() {
 <span class="k">template</span> &lt;<span class="k">auto</span>&amp; On&gt;
 <span class="k">constexpr</span> <span class="k">auto</span> names_key(<span class="t">crui::tree_node</span> <span class="k">auto</span> art, <span class="k">const</span> <span class="k">char</span>* name, <span class="t">crui::tree_handler</span> <span class="k">auto</span> then) {
   <span class="k">return</span> <span class="t">crui::button</span>(
-    {.checked = <span class="t">crui::bind</span>(On), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;, .on_clicked = then},
+    {.alt        = <span class="t">crui::bind</span>(kept.map_dark),
+     .checked    = <span class="t">crui::bind</span>(On),
+     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;,
+     .on_clicked = then},
     art,
     <span class="t">crui::label</span>({.text = name, .style = label_text})
   );
@@ -1358,7 +1403,9 @@ map_point centre_now() {
     menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;crosshair&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;HERE&quot;</span>, &amp;show_my_place),
     menu_key(<span class="t">crui::icon</span>&lt;<span class="s">&quot;navigation-arrow&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;NORTH&quot;</span>, &amp;turn_north_up),
     <span class="t">crui::button</span>(
-      {.style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;, .on_clicked = &amp;show_the_route},
+      {.alt        = <span class="t">crui::bind</span>(kept.map_dark),
+       .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-key&quot;</span>&gt;,
+       .on_clicked = &amp;show_the_route},
       <span class="t">crui::icon</span>&lt;<span class="s">&quot;signpost&quot;</span>&gt;({.style = control_icons}),
       <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(route_word), .style = label_text})
     )
@@ -1377,11 +1424,28 @@ map_point centre_now() {
     names_key&lt;names_twice&gt;(
       <span class="t">crui::label</span>({.text = <span class="s">&quot;Aa&quot;</span>, .style = title_text}), <span class="s">&quot;2X&quot;</span>, &amp;choose_names&lt;map_names::twice&gt;
     )
+  ),
+  <span class="t">crui::row</span>(
+    {.clickable  = false,
+     .scrollable = false,
+     .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
+     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-keys&quot;</span>&gt;},
+    names_key&lt;kept.map_dark&gt;(
+      <span class="t">crui::icon</span>&lt;<span class="s">&quot;moon&quot;</span>&gt;({.style = control_icons}), <span class="s">&quot;DARK&quot;</span>, &amp;turn_dark_or_light
+    )
   )
 );
 
 <span class="k">void</span> moved(<span class="t">crui::length</span>, <span class="t">crui::length</span>, <span class="t">crui::scale</span>, <span class="t">crui::decidegrees</span>) { place(); }
 <span class="k">constinit</span> <span class="t">crui::effect</span> view_follows{&amp;moved, at_x, at_y, size, heading};
+
+<span class="c">// What the page draws itself follows DARK; the tiles of the other mode hide until the platform writes them.</span>
+<span class="k">void</span> colour_the_map(<span class="k">bool</span>) {
+  draw_the_ground();
+  colour_the_way();
+  place();
+}
+<span class="k">constinit</span> <span class="t">crui::effect</span> colours_follow{&amp;colour_the_map, kept.map_dark};
 
 <span class="k">constexpr</span> <span class="k">auto</span> map = <span class="t">crui::group</span>(
   {
@@ -1426,12 +1490,15 @@ map_point centre_now() {
     .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-place-kept&quot;</span>&gt;,
   }),
   <span class="t">crui::label</span>({
+    .alt    = <span class="t">crui::bind</span>(kept.map_dark),
     .hidden = <span class="t">crui::bind</span>(aim_is_hidden),
     .text   = <span class="t">crui::glyph</span>&lt;<span class="s">&quot;plus&quot;</span>&gt;,
-    .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-aim&quot;</span>&gt; | control_icons | <span class="t">crui::text_ground</span>(tok.color.map_ground),
+    .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-aim&quot;</span>&gt; | control_icons | <span class="t">crui::text_ground</span>(tok.color.map_ground) |
+             <span class="t">crui::on</span>(<span class="s">&quot;alt&quot;</span>, <span class="t">crui::text_ground</span>(tok.color.map_ground_dark)),
   }),
   <span class="t">crui::row</span>(
     {
+      .alt        = <span class="t">crui::bind</span>(kept.map_dark),
       .clickable  = false,
       .hidden     = <span class="t">crui::bind</span>(zoom_is_said),
       .scrollable = false,
@@ -1446,16 +1513,18 @@ map_point centre_now() {
         .size       = {bars_wide * px, bar_tallest * px},
         .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-grid&quot;</span>&gt;,
       },
-      <span class="t">crui::painted</span>(&amp;paint_the_bars, heard)
+      <span class="t">crui::painted</span>(&amp;paint_the_bars, heard, kept.map_dark)
     ),
     <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(heard, <span class="s">&quot;{}&quot;</span>), .style = label_text})
   ),
   <span class="t">crui::label</span>({
+    .alt    = <span class="t">crui::bind</span>(kept.map_dark),
     .hidden = <span class="t">crui::bind</span>(zoom_unsaid),
     .text   = <span class="t">crui::bind</span>(zoom_said),
     .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-zoom&quot;</span>&gt; | label_text,
   }),
   <span class="t">crui::label</span>({
+    .alt    = <span class="t">crui::bind</span>(kept.map_dark),
     .hidden = <span class="t">crui::bind</span>(tiles_are_there),
     .text   = <span class="s">&quot;NO TILES YET&quot;</span>,
     .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-cue&quot;</span>&gt; | label_text,
@@ -1468,24 +1537,33 @@ map_point centre_now() {
       .size       = {<span class="t">crui::size_content</span>, <span class="t">crui::size_content</span>},
       .style      = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-none&quot;</span>&gt;,
     },
-    <span class="t">crui::label</span>({.text = <span class="s">&quot;NO PLACE YET&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-note&quot;</span>&gt; | label_text}),
     <span class="t">crui::label</span>(
-      {.text = <span class="s">&quot;Looking for satellites&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-note-muted&quot;</span>&gt; | caption_text}
+      {.alt   = <span class="t">crui::bind</span>(kept.map_dark),
+       .text  = <span class="s">&quot;NO PLACE YET&quot;</span>,
+       .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-note&quot;</span>&gt; | label_text}
+    ),
+    <span class="t">crui::label</span>(
+      {.alt   = <span class="t">crui::bind</span>(kept.map_dark),
+       .text  = <span class="s">&quot;Looking for satellites&quot;</span>,
+       .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-note-muted&quot;</span>&gt; | caption_text}
     )
   ),
   <span class="t">crui::arc</span>({
+    .alt       = <span class="t">crui::bind</span>(kept.map_dark),
     .bg_angles = {credit_from, credit_to},
     .clickable = false,
     .style     = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-rim&quot;</span>&gt; | <span class="t">crui::style</span>({.arc_rounded = false}),
   }),
   <span class="t">crui::widget</span>&lt;<span class="s">&quot;arclabel&quot;</span>&gt;({
+    .alt                   = <span class="t">crui::bind</span>(kept.map_dark),
     .angle_size            = credit_size,
     .angle_start           = credit_from,
     .dir                   = <span class="s">&quot;counter_clockwise&quot;</span>,
     .radius                = tok.size.map_credit_radius-&gt;raw(),
     .text                  = <span class="s">&quot;© OpenStreetMap&quot;</span>,
     .text_horizontal_align = <span class="s">&quot;center&quot;</span>,
-    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground),
+    .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-credit&quot;</span>&gt; | caption_text | <span class="t">crui::text_ground</span>(tok.color.map_ground) |
+             <span class="t">crui::on</span>(<span class="s">&quot;alt&quot;</span>, <span class="t">crui::text_ground</span>(tok.color.map_ground_dark)),
   }),
   menu
 );
