@@ -171,6 +171,11 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 <code>crui::collage_stroke</code></td>
 </tr>
 <tr>
+<td><code>&lt;crui/color_rule.hpp&gt;</code></td>
+<td><code>crui::color_kept</code>, <code>crui::color_rule</code>,
+<code>crui::lightness_inverted</code></td>
+</tr>
+<tr>
 <td><code>&lt;crui/encoded_image.hpp&gt;</code></td>
 <td><code>crui::encoded_image</code></td>
 </tr>
@@ -245,7 +250,8 @@ reflection (<code>docs/reference/headers.json</code>).</p>
 </tr>
 <tr>
 <td><code>&lt;crui/pixels.hpp&gt;</code></td>
-<td><code>crui::pixel_room</code>, <code>crui::pixels</code></td>
+<td><code>crui::pixel_room</code>, <code>crui::pixel_writer</code>,
+<code>crui::pixels</code></td>
 </tr>
 <tr>
 <td><code>&lt;crui/pointer.hpp&gt;</code></td>
@@ -365,9 +371,12 @@ error line. For <code>crui::theme({...})</code> GCC says
 and the note below it quotes the line
 <code>crui::theme is in &lt;crui/theme.hpp&gt;</code>.</p>
 <p>A class that is no template (<code>crui::scaled_font</code>,
-<code>crui::typeface</code>, <code>crui::pointer_feed</code>) cannot be
-declared without its header, so for it the compiler says only that the
-name does not exist. These are the messages, and what to add:</p>
+<code>crui::typeface</code>, <code>crui::pointer_feed</code>,
+<code>crui::pixel_writer</code>) cannot be declared without its header,
+and a rule for colours (<code>crui::lightness_inverted</code>,
+<code>crui::color_kept</code>) is one plain function, so for them the
+compiler says only that the name does not exist. These are the messages,
+and what to add:</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>

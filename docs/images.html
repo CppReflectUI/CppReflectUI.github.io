@@ -146,7 +146,8 @@ decoder and no heap.</p>
 decodes; <code>&lt;crui/pixels.hpp&gt;</code>,
 <code>&lt;crui/painted.hpp&gt;</code> for a picture the program writes,
 <code>&lt;crui/collage.hpp&gt;</code> for several of them in one
-collage.</p>
+collage, <code>&lt;crui/color_rule.hpp&gt;</code> for a rule that
+changes the colours where a picture is decoded.</p>
 <p>A picture decoded by the compiler is in
 <code>#include &lt;crui/image.hpp&gt;</code>, and one decoded on the
 device in <code>#include &lt;crui/encoded_image.hpp&gt;</code> (see <a
@@ -242,6 +243,50 @@ coloured pixels.</li>
 <li>The colour comes from a token: <code>.image_recolor</code> with
 <code>.image_recolor_opa</code> of 255.</li>
 </ul>
+<h2 id="other-colours-from-the-same-file">Other colours from the same
+file</h2>
+<p>A light picture often needs a dark form, and a second file for it is
+twice the art to draw. A colour rule makes the dark form from the same
+file: a function that says what each colour becomes, asked where the
+picture is decoded. It is in
+<code>#include &lt;crui/color_rule.hpp&gt;</code>.</p>
+<p><img src="media/color_rule.png"
+alt="The map of a small town twice: pale with blue water, and dark with the same blue water" /></p>
+<figure class="code"><figcaption><span>examples/color_rule/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// An invented town, with a palette of seven colours.</span>
+<span class="k">constexpr</span> unsigned <span class="k">char</span> town_png[] = {
+<span class="k">#embed</span> <span class="s">&quot;town.png&quot;</span>
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> by_day   = <span class="t">crui::image_file</span>&lt;town_png&gt;;
+<span class="k">constexpr</span> <span class="k">auto</span> by_night = <span class="t">crui::image_file</span>&lt;town_png, <span class="t">crui::lightness_inverted</span>&gt;;
+</code></pre>
+</figure>
+<ul>
+<li><code>crui::lightness_inverted</code> turns the lightness round and
+keeps the hue and the saturation, as HSL defines them: white becomes
+black, a pale blue a deep one. Applied to its own result it gives the
+first colour again, exactly.</li>
+<li>A full yellow, red or blue is halfway between black and white in
+HSL, so it stays as it is, and a bright line stays bright.</li>
+<li>A rule is a <code>crui::color_rule</code>, a function that takes one
+colour and gives one. Your own may be a lambda, whose colour has the
+channels <code>red</code>, <code>green</code> and <code>blue</code>:
+<code>crui::image_file&lt;town_png, [](auto c) { c.blue = 0; return c; }&gt;</code>.</li>
+<li>The compiler asks the rule, so the device does nothing. The picture
+with a rule is a second picture in flash, and costs compile time of its
+own; a file that shows both decodes them once.</li>
+<li>The rule gets the colour of the file, before a display of 16 bits
+rounds it, and never the transparency, which stays.</li>
+<li>A mask has no colours, and LVGL decodes a
+<code>crui::encoded_image</code> each time it is drawn: neither takes a
+rule.</li>
+<li>This is not the style <code>image_recolor</code>, which mixes one
+colour into a picture each time it is drawn.</li>
+</ul>
+<p>A picture that the program decodes while it runs takes the same
+rules: see <a href="#a-decoder-and-its-colours">A decoder and its
+colours</a>.</p>
 <h2 id="what-a-picture-costs">What a picture costs</h2>
 <p>Measured on 2026-12-02 with <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/docs_measure.py">docs_measure.py</a>,
@@ -480,6 +525,45 @@ application. A task of another thread hands the bytes over first.</li>
 <li>It is written for LVGL's image cache turned off, which is LVGL's
 default. With the cache on, LVGL may keep drawing the pixels it
 remembered.</li>
+</ul>
+<h3 id="a-decoder-and-its-colours">A decoder and its colours</h3>
+<p>A decoder reads the colours of a file: a palette and a place in it
+for each pixel, or three or four bytes for each pixel.
+<code>crui::pixel_writer</code> writes such rows into a
+<code>crui::pixels</code>, in the display's form and with each colour as
+a rule has it (<a href="#other-colours-from-the-same-file">Other colours
+from the same file</a>):</p>
+<figure class="code"><figcaption><span>tests/color_rule.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">int</span> side = <span class="n">4</span>;
+<span class="k">constinit</span> <span class="t">crui::pixel_room</span>&lt;side, side&gt; room;
+<span class="k">constinit</span> <span class="t">crui::pixels</span> tile{room};
+
+<span class="c">// What a decoder hands over: the colours of a palette, and for each pixel its place among them.</span>
+<span class="k">struct</span> decoded {
+  <span class="t">std::span</span>&lt;<span class="k">const</span> <span class="t">std::uint8_t</span>&gt; palette;  <span class="c">// red, green and blue of each colour</span>
+  <span class="t">std::span</span>&lt;<span class="k">const</span> <span class="t">std::uint8_t</span>&gt; places;
+};
+
+<span class="k">void</span> show(<span class="k">const</span> decoded&amp; file, <span class="k">bool</span> dark) {
+  <span class="t">crui::pixel_writer</span> writer{dark ? <span class="t">crui::lightness_inverted</span> : <span class="t">crui::color_kept</span>};
+  writer.palette(file.palette);
+  <span class="k">for</span> (<span class="k">int</span> y = <span class="n">0</span>; y &lt; tile.height(); ++y)
+    writer.put_indexed(tile.row(y), file.places.subspan(static_cast&lt;<span class="t">std::size_t</span>&gt;(y * side), side));
+  tile.changed();
+}
+</code></pre>
+</figure>
+<ul>
+<li>The rule is chosen while the program runs.
+<code>crui::color_kept</code> is the one that changes nothing.</li>
+<li>A palette is asked about once for each of its colours, whatever the
+size of the picture. <code>put_rgb</code> and <code>put_rgba</code> ask
+once for each pixel; <code>put_rgba</code> does not read the alpha,
+because a <code>crui::pixels</code> is opaque.</li>
+<li>For another rule, decode the picture again: the pixels of a 16-bit
+display are rounded, so they are no longer the colours of the file.</li>
+<li>The writer holds the palette, 512 bytes on a 16-bit display and 1024
+otherwise. Nothing is allocated.</li>
 </ul>
 <h2 id="a-sheet-the-program-paints">A sheet the program paints</h2>
 <p>A picture that moves a great deal, such as a map that turns under a
