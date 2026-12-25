@@ -217,6 +217,22 @@ status than 0. <code>--log run.log</code> keeps the lines read, and
 <code>--html report.html</code> writes the report as one HTML page that
 needs no other file. The page holds the steps and their results, no
 pictures.</p>
+<h2 id="what-must-hold-all-the-way">What must hold all the way</h2>
+<p>Some things must hold at every step, whatever the scenario is about.
+<code>s.throughout(sentence, &amp;check)</code> names one, with a
+function that says whether it holds now. <code>crui::play</code> asks
+after each step, a program on a device calls <code>s.look()</code> where
+it steps its application, and the scenario says once at its end whether
+it held all the way. A scenario watches at most
+<code>crui::most_watched</code> things, 4.</p>
+<p><code>crui::undrawn_text(display)</code> is made for it. It is the
+front-most label that the user can see and whose text holds a character
+that its font, and the fonts that one falls back to, cannot draw: LVGL
+draws an empty box for such a character. It gives the label and the
+character, and is false when every label is drawn whole. So a text that
+comes from outside the program, such as a name in another language,
+fails a scenario on any page it passes, without an expectation written
+for it. It reads labels only.</p>
 <p>The watch example keeps its scenarios beside it, in <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/scenarios">examples/watch/scenarios</a>, one
 file for each journey and one test for each scenario.</p>
