@@ -203,6 +203,7 @@ The table is written from what each header declares, read by reflection (`docs/r
 | `<crui/resolver.hpp>` | `crui::resolved_tokens` |
 | `<crui/runtime.hpp>` | `crui::load_error`, `crui::load_failure`, `crui::runtime` |
 | `<crui/scaled_font.hpp>` | `crui::scaled_font` |
+| `<crui/screen_rest.hpp>` | `crui::attention`, `crui::rest_options`, `crui::rest_when`, `crui::screen_hold`, `crui::screen_light`, `crui::screen_rest` |
 | `<crui/shown.hpp>` | `crui::page`, `crui::page_of`, `crui::shown`, `crui::transition`, `crui::when` |
 | `<crui/theme.hpp>` | `crui::theme` |
 | `<crui/touch.hpp>` | `crui::touch`, `crui::touch_feed`, `crui::touch_feeder` |
@@ -3141,7 +3142,7 @@ See [Themes](themes.md), [Looks](looks.md) and [Settings](settings.md).
 A whole application to read before you start your own: a watch on a round display, turned by a bezel and moved by a finger.
 It lives in [examples/watch](../examples/watch/README.md), and every picture on this page is written by its test.
 
-Header: none of its own. It uses `<crui/crui.hpp>`, `<crui/keep.hpp>`, `<crui/look.hpp>`, `<crui/navigator.hpp>`, `<crui/shown.hpp>`, `<crui/list.hpp>`, `<crui/icons.hpp>`, `<crui/gesture.hpp>`, `<crui/collage.hpp>`, `<crui/painted.hpp>` and `<crui/pixels.hpp>` in the code of this page.
+Header: none of its own. It uses `<crui/crui.hpp>`, `<crui/keep.hpp>`, `<crui/look.hpp>`, `<crui/navigator.hpp>`, `<crui/screen_rest.hpp>`, `<crui/shown.hpp>`, `<crui/list.hpp>`, `<crui/icons.hpp>`, `<crui/gesture.hpp>`, `<crui/collage.hpp>`, `<crui/painted.hpp>` and `<crui/pixels.hpp>` in the code of this page.
 
 ![The watch face: the time, the date and three complications](media/watch-face.png)
 
@@ -3185,7 +3186,8 @@ A rotary encoder is the bezel, and a pointer is the finger.
 The face is home, with the notifications to its left and the volume to its right: a swipe to the side goes from one to the next.
 A swipe down that starts at the top edge of any screen brings the quick settings over it, and a swipe up from the bottom edge goes back from every screen.
 On the face that swipe brings the launcher, which a swipe down from the top edge sends back too. An application takes the launcher's place, so the way back from it is the face; a message comes over the open screen, so the way back from it is that screen.
-The quick settings hold what acts for the whole watch: the link to the phone, whether a new notification shows at once, the mute of the speaker, the torch, how bright the panel is, and the Wi-Fi.
+The quick settings hold what acts for the whole watch: the link to the phone, whether a new notification shows at once, the mute of the speaker, the torch, how bright the panel is, the Wi-Fi, and when the screen goes dark.
+While the arm is down the screen rests: it dims to the lowest brightness at once, and ten seconds later it is off. It comes back when the wrist turns up, on a touch, a turn or a press of the bezel, which do nothing else on a dark screen, and for a notification that pops up. The tile says RAISE for that, + STILL when the screen also rests after a minute in which the watch lay still, and REST OFF when it never does. The open page stays, and only the torch keeps its light. [A screen that rests](screen-rest.md) says how. On the desk's window the keys A, S and L stand for the sensor: the arm is down, the watch lies still, the wearer looks.
 The pages make no sound themselves: they say that the alarm rings, that the timer is up, or that a notification wants a chime, and a platform with a speaker plays it, unless MUTE is on.
 The weather page shows what it is told: a platform that fetched the weather calls `set_weather` with the sky's code, the temperatures and the name of the source, and the page names the sky, draws its picture and says the source. The face shows the temperature and the sky's name too, and a press there opens the page. Until a platform calls it, both say that no weather is known; on the desk `set_sample_weather` tells an invented one.
 The steps and the battery work the same way: a platform that measures them calls `set_steps` and `set_battery`, and the face shows `--` for what no platform has told, or for a battery that is not there. The ring is the steps against a goal of 10,000 a day. Until a platform writes the time the face says NO TIME YET. `set_sample_day` tells an invented day on the desk.
@@ -3457,6 +3459,7 @@ struct settings {
   crui::state<bool> popups{true};  // a new notification shows at once
   crui::state<bool> phone{true};
   crui::state_between<crui::counter, 1, brightest.value> brightness{brightest};
+  crui::state<crui::rest_when> rests{crui::rest_when::away};  // when the screen goes dark
   crui::state_between<crui::counter, 0, minutes_a_day - 1> alarm{crui::counter{7 * 60}};
   crui::state<bool> alarm_on{false};
   crui::state_between<crui::counter, 1, longest_timer.value> timer{crui::counter{5}};
@@ -3478,17 +3481,40 @@ inline void next_brightness() {
   });
 }
 
-// How bright the panel is, in percent: the level of the wearer, and all it has while the torch is lit.
+// Never, while the arm is down, and also while the watch lies still: one tap goes on to the next.
+inline void next_rest() {
+  kept.rests.update([](crui::rest_when now) {
+    if (now == crui::rest_when::never) return crui::rest_when::away;
+    if (now == crui::rest_when::away) return crui::rest_when::away_or_still;
+    return crui::rest_when::never;
+  });
+}
+
+// The screen rests while nobody looks at the watch. The platform tells it what its motion sensor sees:
+// rest.set_attention(crui::attention::away). Only the torch keeps its light.
+inline constinit crui::screen_rest rest{{
+  .when      = kept.rests,
+  .lit_while = torch_on,
+  .lit_for   = *tok.duration.rest_lit,
+  .still_for = *tok.duration.rest_still,
+  .off_after = *tok.duration.rest_off,
+}};
+
+// How bright the panel is, in percent: the level of the wearer, all it has while the torch is lit, the
+// dimmest level while the screen begins to rest, and nothing once it is off.
 inline constexpr crui::percent light_of_level[] = {
   crui::percent{15}, crui::percent{45}, crui::percent{100}
 };
 static_assert(std::size(light_of_level) == brightest.value, "each level has its light");
 inline constinit crui::computed panel_light{
-  [](crui::counter level, bool torch) {
+  [](crui::counter level, bool torch, crui::screen_light light) {
+    if (light == crui::screen_light::off) return crui::percent{0};
+    if (light == crui::screen_light::dim) return light_of_level[0];
     return torch ? light_of_level[brightest.value - 1] : light_of_level[level.value - 1];
   },
   kept.brightness,
-  torch_on
+  torch_on,
+  rest.level()
 };
 
 // Louder by `steps` steps, or quieter when it is negative, between silence and the loudest.
@@ -4583,6 +4609,7 @@ What the board fills in needs something beside it:
 - The time of day comes from a time server over Wi-Fi or from an iPhone, whichever answers first. A server knows no time zone: the watch takes it from the iPhone or from the weather's answer for the wearer's place, and keeps it for the next start. Until it knows both, the clock stands still.
 - What the wearer sets is kept in the chip's flash by one `crui::keeper` over the struct of settings above: it comes back after a restart. [Settings that outlive a restart](keeping-settings.md) says how. The player goes on with its song where it was, paused. The glasses of water belong to their day and start from 0 on the next.
 - LIGHT sets the brightness of the panel, in three levels; a lit torch takes all of it. PHONE ends the link to the iPhone and allows it again, and the pairing stays.
+- The screen does not rest on the board yet: its motion sensor does not tell the watch where the arm is.
 - The button BOOT is the press of the bezel, since the rim of the glass can be turned by a finger but not pressed.
 - The notifications come from an iPhone: pair it with `ReflectWatch` in Settings, Bluetooth, and type the code the watch shows.
 - The agenda needs the link of a calendar: `python3 tools/board_calendar.py <port>` asks for it and sends it to the watch.
@@ -9692,6 +9719,141 @@ A platform object, such as a window with a mouse wheel, is given to the encoder:
 | `crui::turned` without its header | `crui::turned is in <crui/encoder.hpp>: add #include <crui/encoder.hpp>` | `missing_header_turned` |
 | An encoder of a temporary display | `the encoder keeps a pointer to its display: declare the display first, then the encoder` | `encoder_temporary_display` |
 
+<!-- https://cppreflectui.github.io/docs/screen-rest.md -->
+
+# A screen that rests
+
+A battery lasts longer when the screen is dark while nobody looks at it. A `crui::screen_rest` dims the screen of a display, turns it off a while later, and lights it again when somebody looks at it or touches it.
+
+Header: `<crui/screen_rest.hpp>`.
+
+The platform says what its sensor sees, and nothing more. When to dim, how long to wait and what keeps the light are decided in the library, on the application's clock, so a test steps through a minute of rest in a moment.
+
+## The smallest example
+
+<!-- snippet: tests/screen_rest.cpp policy -->
+```cpp
+// What the wearer chose, and what must stay lit.
+constinit crui::state<crui::rest_when> rests{crui::rest_when::away};
+constinit crui::state<bool> torch{false};
+constinit crui::state<crui::percent> brightness{80 * pct};
+
+constinit crui::screen_rest rest{{.when = rests, .lit_while = torch}};
+
+// The light of the panel: the wearer's own, less while the screen rests.
+constinit crui::computed light{
+    [](crui::percent own, crui::screen_light now) {
+      if (now == crui::screen_light::off) return 0 * pct;
+      return now == crui::screen_light::dim ? 10 * pct : own;
+    },
+    brightness, rest.level()};
+```
+
+The rest never writes to the wearer's own brightness. `rest.level()` is a `crui::state` with the values `lit`, `dim` and `off`, and the program makes the light of its panel from both.
+
+Start it once the display is made, and let the panel follow the light:
+
+<!-- snippet: tests/screen_rest.cpp start -->
+```cpp
+  rest.start(display);
+  crui::effect shines{&shine, light};
+  shines.start();
+```
+
+## What the platform says
+
+<!-- snippet: tests/screen_rest.cpp platform -->
+```cpp
+  rest.set_attention(crui::attention::away);  // the sensor sees the arm go down
+```
+
+| `crui::attention` | When a platform says it | What the screen does |
+|---|---|---|
+| `looked_at` | The wrist turned up, somebody came near. It holds until the platform says something else | Lit |
+| `away` | The arm is down, or nobody is near. Also when the device lies still, turned away | Dims at once |
+| `still` | The sensor sees no movement. Say so at once: the library counts the time | Dims when nothing was touched for `.still_for` |
+
+A device without a sensor says `still` once, at its start: its screen then dims after a time without a touch.
+
+## What brings the light back
+
+- The platform says `looked_at`.
+- An input of a `crui::pointer`, a `crui::touch` or a `crui::encoder` of the display. **The press that wakes a screen presses nothing:** no widget hears of it, nor of its moves and its release, so a tap in the dark starts nothing. The next press is an ordinary one. A turn of a knob that wakes does nothing either until the knob has stood still for 300 ms, so one movement of the hand is one waking. This holds for a dim screen as for one that is off.
+- `rest.wake()`, for something that happened, and `rest.wake(time)` for as long as that needs:
+
+<!-- snippet: tests/screen_rest.cpp wake -->
+```cpp
+  rest.wake(5 * crui::sec);  // a message arrived: time to read it
+```
+
+While the device is still turned away, the light stays for `.lit_for` after the last input. While a finger is down it stays.
+
+## What keeps the light
+
+`.lit_while` names a `crui::state<bool>`, such as a torch: the screen is lit while it is true. A task or a scope holds the light with an object:
+
+<!-- snippet: tests/screen_rest.cpp hold -->
+```cpp
+// The screen is lit until the measurement is over, or its page is gone.
+crui::task<> measure() {
+  const auto lit = rest.hold();
+  co_await crui::sleep(30 * crui::sec);
+}
+```
+
+The hold ends with the task, and the task ends with the widget it was given to, so a page that is closed keeps nothing lit:
+
+<!-- snippet: tests/screen_rest.cpp spawn -->
+```cpp
+  const bool measuring = crui::spawn(measure(), page);
+```
+
+## The options
+
+| Option | Default | What it says |
+|---|---|---|
+| `.when` | `crui::rest_when::away_or_still` | `never`, `away` (lying still is no reason) or `away_or_still`. Or a `crui::state` of it, which the wearer sets and a [`crui::keeper`](keeping-settings.md) keeps |
+| `.lit_while` | none | A `crui::state<bool>` that keeps the screen lit |
+| `.lit_for` | 10 s | How long the light stays after an input or a `wake()` while the screen is turned away |
+| `.still_for` | 60 s | How long after the last input a device that lies still dims |
+| `.off_after` | 10 s | How long the screen is dim before it goes off |
+| `.goes_off` | `true` | `false`: the screen stays dim |
+
+## Off
+
+While the screen is off its display is not visible: `display.visible()` is false, nothing is drawn, and what follows the display pauses, as for a window that is hidden. The two do not undo each other: a window that is hidden and shown again while the screen rests stays dark. The library does not hide the panel itself, because a hidden window gets no input that could wake it. A platform that can switch its panel off does so when the level is `off`.
+
+When the light comes back the screen is drawn whole. Until that frame is there, a panel may show the one it had last.
+
+## Tools and tests
+
+A device on a desk is turned away and lies still, which is a nuisance for whoever takes pictures of its screen. A tool says what the sensor would:
+
+- `rest.pretend(crui::attention::looked_at)`: the screen stays lit, whatever the sensor sees.
+- `rest.pretend(crui::attention::away)`: the screen rests, by its own rules.
+- `rest.stop_pretending()`: the sensor's word counts again.
+
+It is no setting, and nothing of it is kept. A [scenario](scenarios.md) reads `rest.level()` as any other state.
+
+## Limits and costs
+
+- One `crui::screen_rest` for a display. It allocates one timer and one event of LVGL in `start()`, and nothing afterwards (test `screen_rest`).
+- It ends with its display and may then be started on another one.
+- The first press after the screen went dark is lost on purpose. A device whose first press must count, such as a big emergency key, keeps its screen lit.
+- A keypad does not wake the screen: there is no keypad object yet.
+
+## The compiler's messages
+
+| Mistake | Message | Test |
+|---|---|---|
+| `crui::screen_rest` without its header | `crui::screen_rest is in <crui/screen_rest.hpp>: add #include <crui/screen_rest.hpp>` | `missing_header_screen_rest` |
+| A temporary state for `.when` | `the screen follows the state: give it one that lives as long` | `screen_rest_temporary_state` |
+| A temporary state for `.lit_while` | `the screen follows the state: give it one that lives as long` | `screen_rest_temporary_switch` |
+
+Starting it twice, starting a second one on the same display and `wake()` for no time are violated preconditions, which stop the program.
+
+The [watch](watch.md) rests this way: a tile of its quick settings chooses among the three levels.
+
 <!-- https://cppreflectui.github.io/docs/gestures.md -->
 
 # Swipes, holds and drags
@@ -11661,7 +11823,7 @@ End-to-end tests drive the program as its user does:
 
 | What | How it is proved | Where it runs |
 |---|---|---|
-| [Scenarios](scenarios.md): a test moves a finger and a bezel, and says each step and expectation as a sentence | The watch runs <!-- number: count.watch_scenarios -->63<!-- /number --> of them from [examples/watch/scenarios](../examples/watch/scenarios), one test each, listed in [its CMakeLists.txt](../examples/watch/CMakeLists.txt). The clock is moved by the test, on a host | `ci.yml` job `host`; the report is on the page of the `host-v96` run |
+| [Scenarios](scenarios.md): a test moves a finger and a bezel, and says each step and expectation as a sentence | The watch runs <!-- number: count.watch_scenarios -->69<!-- /number --> of them from [examples/watch/scenarios](../examples/watch/scenarios), one test each, listed in [its CMakeLists.txt](../examples/watch/CMakeLists.txt). The clock is moved by the test, on a host | `ci.yml` job `host`; the report is on the page of the `host-v96` run |
 | What is drawn does not change unnoticed | <!-- number: count.reference_pictures -->35<!-- /number --> reference pictures in [tests/ref](../tests/ref), and pictures of the watch and of the documentation compared byte for byte with [docs/media](https://github.com/CppReflectUI/CppReflectUI/tree/main/docs/media). Some, the watch's among them, are compared on LVGL v9.6.1 only | `ci.yml` job `host` |
 | The logic of the watch and of its board port that needs no screen or no board, such as the route, the calendar reader and the MP3 reader | Tests built for the host by [the watch's CMakeLists.txt](../examples/watch/CMakeLists.txt) | `ci.yml` job `host` |
 

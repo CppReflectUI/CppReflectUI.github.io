@@ -102,6 +102,7 @@
 <li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
 <li><a href="../docs/input.html">A pointer</a></li>
 <li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/screen-rest.html">A screen that rests</a></li>
 <li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
 <li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
 <li><a href="../docs/settings.html">Project settings</a></li>
@@ -147,6 +148,7 @@ on this page is written by its test.</p>
 <p>Header: none of its own. It uses <code>&lt;crui/crui.hpp&gt;</code>,
 <code>&lt;crui/keep.hpp&gt;</code>, <code>&lt;crui/look.hpp&gt;</code>,
 <code>&lt;crui/navigator.hpp&gt;</code>,
+<code>&lt;crui/screen_rest.hpp&gt;</code>,
 <code>&lt;crui/shown.hpp&gt;</code>, <code>&lt;crui/list.hpp&gt;</code>,
 <code>&lt;crui/icons.hpp&gt;</code>,
 <code>&lt;crui/gesture.hpp&gt;</code>,
@@ -335,22 +337,32 @@ place, so the way back from it is the face; a message comes over the
 open screen, so the way back from it is that screen. The quick settings
 hold what acts for the whole watch: the link to the phone, whether a new
 notification shows at once, the mute of the speaker, the torch, how
-bright the panel is, and the Wi-Fi. The pages make no sound themselves:
-they say that the alarm rings, that the timer is up, or that a
-notification wants a chime, and a platform with a speaker plays it,
-unless MUTE is on. The weather page shows what it is told: a platform
-that fetched the weather calls <code>set_weather</code> with the sky's
-code, the temperatures and the name of the source, and the page names
-the sky, draws its picture and says the source. The face shows the
-temperature and the sky's name too, and a press there opens the page.
-Until a platform calls it, both say that no weather is known; on the
-desk <code>set_sample_weather</code> tells an invented one. The steps
-and the battery work the same way: a platform that measures them calls
-<code>set_steps</code> and <code>set_battery</code>, and the face shows
-<code>--</code> for what no platform has told, or for a battery that is
-not there. The ring is the steps against a goal of 10,000 a day. Until a
-platform writes the time the face says NO TIME YET.
-<code>set_sample_day</code> tells an invented day on the desk.</p>
+bright the panel is, the Wi-Fi, and when the screen goes dark. While the
+arm is down the screen rests: it dims to the lowest brightness at once,
+and ten seconds later it is off. It comes back when the wrist turns up,
+on a touch, a turn or a press of the bezel, which do nothing else on a
+dark screen, and for a notification that pops up. The tile says RAISE
+for that, + STILL when the screen also rests after a minute in which the
+watch lay still, and REST OFF when it never does. The open page stays,
+and only the torch keeps its light. <a href="screen-rest.html">A screen
+that rests</a> says how. On the desk's window the keys A, S and L stand
+for the sensor: the arm is down, the watch lies still, the wearer looks.
+The pages make no sound themselves: they say that the alarm rings, that
+the timer is up, or that a notification wants a chime, and a platform
+with a speaker plays it, unless MUTE is on. The weather page shows what
+it is told: a platform that fetched the weather calls
+<code>set_weather</code> with the sky's code, the temperatures and the
+name of the source, and the page names the sky, draws its picture and
+says the source. The face shows the temperature and the sky's name too,
+and a press there opens the page. Until a platform calls it, both say
+that no weather is known; on the desk <code>set_sample_weather</code>
+tells an invented one. The steps and the battery work the same way: a
+platform that measures them calls <code>set_steps</code> and
+<code>set_battery</code>, and the face shows <code>--</code> for what no
+platform has told, or for a battery that is not there. The ring is the
+steps against a goal of 10,000 a day. Until a platform writes the time
+the face says NO TIME YET. <code>set_sample_day</code> tells an invented
+day on the desk.</p>
 <p><img src="media/watch-face-unknown.png"
 alt="The face before anything is known: no time, no steps, no weather, no battery" /></p>
 <p>The map page shows what it is told too: nine tiles of 256 px that a
@@ -652,6 +664,7 @@ enum class map_names { as_drawn, half_again, twice };
   <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; popups{true};  <span class="c">// a new notification shows at once</span>
   <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; phone{true};
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">1</span>, brightest.value&gt; brightness{brightest};
+  <span class="t">crui::state</span>&lt;<span class="t">crui::rest_when</span>&gt; rests{<span class="t">crui::rest_when::away</span>};  <span class="c">// when the screen goes dark</span>
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, minutes_a_day - <span class="n">1</span>&gt; alarm{<span class="t">crui::counter</span>{<span class="n">7</span> * <span class="n">60</span>}};
   <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; alarm_on{false};
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">1</span>, longest_timer.value&gt; timer{<span class="t">crui::counter</span>{<span class="n">5</span>}};
@@ -673,17 +686,40 @@ inline <span class="k">void</span> next_brightness() {
   });
 }
 
-<span class="c">// How bright the panel is, in percent: the level of the wearer, and all it has while the torch is lit.</span>
+<span class="c">// Never, while the arm is down, and also while the watch lies still: one tap goes on to the next.</span>
+inline <span class="k">void</span> next_rest() {
+  kept.rests.update([](<span class="t">crui::rest_when</span> now) {
+    <span class="k">if</span> (now == <span class="t">crui::rest_when::never</span>) <span class="k">return</span> <span class="t">crui::rest_when::away</span>;
+    <span class="k">if</span> (now == <span class="t">crui::rest_when::away</span>) <span class="k">return</span> <span class="t">crui::rest_when::away_or_still</span>;
+    <span class="k">return</span> <span class="t">crui::rest_when::never</span>;
+  });
+}
+
+<span class="c">// The screen rests while nobody looks at the watch. The platform tells it what its motion sensor sees:</span>
+<span class="c">// rest.set_attention(crui::attention::away). Only the torch keeps its light.</span>
+inline <span class="k">constinit</span> <span class="t">crui::screen_rest</span> rest{{
+  .when      = kept.rests,
+  .lit_while = torch_on,
+  .lit_for   = *tok.duration.rest_lit,
+  .still_for = *tok.duration.rest_still,
+  .off_after = *tok.duration.rest_off,
+}};
+
+<span class="c">// How bright the panel is, in percent: the level of the wearer, all it has while the torch is lit, the</span>
+<span class="c">// dimmest level while the screen begins to rest, and nothing once it is off.</span>
 inline <span class="k">constexpr</span> <span class="t">crui::percent</span> light_of_level[] = {
   <span class="t">crui::percent</span>{<span class="n">15</span>}, <span class="t">crui::percent</span>{<span class="n">45</span>}, <span class="t">crui::percent</span>{<span class="n">100</span>}
 };
 static_assert(<span class="t">std::size</span>(light_of_level) == brightest.value, <span class="s">&quot;each level has its light&quot;</span>);
 inline <span class="k">constinit</span> <span class="t">crui::computed</span> panel_light{
-  [](<span class="t">crui::counter</span> level, <span class="k">bool</span> torch) {
+  [](<span class="t">crui::counter</span> level, <span class="k">bool</span> torch, <span class="t">crui::screen_light</span> light) {
+    <span class="k">if</span> (light == <span class="t">crui::screen_light::off</span>) <span class="k">return</span> <span class="t">crui::percent</span>{<span class="n">0</span>};
+    <span class="k">if</span> (light == <span class="t">crui::screen_light::dim</span>) <span class="k">return</span> light_of_level[<span class="n">0</span>];
     <span class="k">return</span> torch ? light_of_level[brightest.value - <span class="n">1</span>] : light_of_level[level.value - <span class="n">1</span>];
   },
   kept.brightness,
-  torch_on
+  torch_on,
+  rest.level()
 };
 
 <span class="c">// Louder by `steps` steps, or quieter when it is negative, between silence and the loudest.</span>
@@ -1876,6 +1912,8 @@ it was, paused. The glasses of water belong to their day and start from
 <li>LIGHT sets the brightness of the panel, in three levels; a lit torch
 takes all of it. PHONE ends the link to the iPhone and allows it again,
 and the pairing stays.</li>
+<li>The screen does not rest on the board yet: its motion sensor does
+not tell the watch where the arm is.</li>
 <li>The button BOOT is the press of the bezel, since the rim of the
 glass can be turned by a finger but not pressed.</li>
 <li>The notifications come from an iPhone: pair it with

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>A screen that rests: CppReflectUI</title>
+<meta name="description" content="A battery lasts longer when the screen is dark while nobody looks at it. A crui::screen_rest dims the screen of a display, turns it off a while later, and lights it again when somebody looks at it or touches it.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/screen-rest.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="A screen that rests: CppReflectUI">
+<meta property="og:description" content="A battery lasts longer when the screen is dark while nobody looks at it. A crui::screen_rest dims the screen of a display, turns it off a while later, and lights it again when somebody looks at it or touches it.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/screen-rest.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A screen that rests: CppReflectUI", "description": "A battery lasts longer when the screen is dark while nobody looks at it. A crui::screen_rest dims the screen of a display, turns it off a while later, and lights it again when somebody looks at it or touches it.", "url": "https://cppreflectui.github.io/docs/screen-rest.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="screen-rest.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/screen-rest.html" aria-current="page">A screen that rests</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/evidence.html">What is checked, and where</a></li>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="a-screen-that-rests">A screen that rests</h1>
+<p>A battery lasts longer when the screen is dark while nobody looks at
+it. A <code>crui::screen_rest</code> dims the screen of a display, turns
+it off a while later, and lights it again when somebody looks at it or
+touches it.</p>
+<p>Header: <code>&lt;crui/screen_rest.hpp&gt;</code>.</p>
+<p>The platform says what its sensor sees, and nothing more. When to
+dim, how long to wait and what keeps the light are decided in the
+library, on the application's clock, so a test steps through a minute of
+rest in a moment.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<figure class="code"><figcaption><span>tests/screen_rest.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// What the wearer chose, and what must stay lit.</span>
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::rest_when</span>&gt; rests{<span class="t">crui::rest_when::away</span>};
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; torch{false};
+<span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="t">crui::percent</span>&gt; brightness{<span class="n">80</span> * pct};
+
+<span class="k">constinit</span> <span class="t">crui::screen_rest</span> rest{{.when = rests, .lit_while = torch}};
+
+<span class="c">// The light of the panel: the wearer&#x27;s own, less while the screen rests.</span>
+<span class="k">constinit</span> <span class="t">crui::computed</span> light{
+    [](<span class="t">crui::percent</span> own, <span class="t">crui::screen_light</span> now) {
+      <span class="k">if</span> (now == <span class="t">crui::screen_light::off</span>) <span class="k">return</span> <span class="n">0</span> * pct;
+      <span class="k">return</span> now == <span class="t">crui::screen_light::dim</span> ? <span class="n">10</span> * pct : own;
+    },
+    brightness, rest.level()};
+</code></pre>
+</figure>
+<p>The rest never writes to the wearer's own brightness.
+<code>rest.level()</code> is a <code>crui::state</code> with the values
+<code>lit</code>, <code>dim</code> and <code>off</code>, and the program
+makes the light of its panel from both.</p>
+<p>Start it once the display is made, and let the panel follow the
+light:</p>
+<figure class="code"><figcaption><span>tests/screen_rest.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  rest.start(display);
+  <span class="t">crui::effect</span> shines{&amp;shine, light};
+  shines.start();
+</code></pre>
+</figure>
+<h2 id="what-the-platform-says">What the platform says</h2>
+<figure class="code"><figcaption><span>tests/screen_rest.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  rest.set_attention(<span class="t">crui::attention::away</span>);  <span class="c">// the sensor sees the arm go down</span>
+</code></pre>
+</figure>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col"><code>crui::attention</code></th>
+<th scope="col">When a platform says it</th>
+<th scope="col">What the screen does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>looked_at</code></td>
+<td>The wrist turned up, somebody came near. It holds until the platform
+says something else</td>
+<td>Lit</td>
+</tr>
+<tr>
+<td><code>away</code></td>
+<td>The arm is down, or nobody is near. Also when the device lies still,
+turned away</td>
+<td>Dims at once</td>
+</tr>
+<tr>
+<td><code>still</code></td>
+<td>The sensor sees no movement. Say so at once: the library counts the
+time</td>
+<td>Dims when nothing was touched for <code>.still_for</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A device without a sensor says <code>still</code> once, at its start:
+its screen then dims after a time without a touch.</p>
+<h2 id="what-brings-the-light-back">What brings the light back</h2>
+<ul>
+<li>The platform says <code>looked_at</code>.</li>
+<li>An input of a <code>crui::pointer</code>, a <code>crui::touch</code>
+or a <code>crui::encoder</code> of the display. <strong>The press that
+wakes a screen presses nothing:</strong> no widget hears of it, nor of
+its moves and its release, so a tap in the dark starts nothing. The next
+press is an ordinary one. A turn of a knob that wakes does nothing
+either until the knob has stood still for 300 ms, so one movement of the
+hand is one waking. This holds for a dim screen as for one that is
+off.</li>
+<li><code>rest.wake()</code>, for something that happened, and
+<code>rest.wake(time)</code> for as long as that needs:</li>
+</ul>
+<figure class="code"><figcaption><span>tests/screen_rest.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  rest.wake(<span class="n">5</span> * <span class="t">crui::sec</span>);  <span class="c">// a message arrived: time to read it</span>
+</code></pre>
+</figure>
+<p>While the device is still turned away, the light stays for
+<code>.lit_for</code> after the last input. While a finger is down it
+stays.</p>
+<h2 id="what-keeps-the-light">What keeps the light</h2>
+<p><code>.lit_while</code> names a <code>crui::state&lt;bool&gt;</code>,
+such as a torch: the screen is lit while it is true. A task or a scope
+holds the light with an object:</p>
+<figure class="code"><figcaption><span>tests/screen_rest.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// The screen is lit until the measurement is over, or its page is gone.</span>
+<span class="t">crui::task</span>&lt;&gt; measure() {
+  <span class="k">const</span> <span class="k">auto</span> lit = rest.hold();
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(<span class="n">30</span> * <span class="t">crui::sec</span>);
+}
+</code></pre>
+</figure>
+<p>The hold ends with the task, and the task ends with the widget it was
+given to, so a page that is closed keeps nothing lit:</p>
+<figure class="code"><figcaption><span>tests/screen_rest.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">const</span> <span class="k">bool</span> measuring = <span class="t">crui::spawn</span>(measure(), page);
+</code></pre>
+</figure>
+<h2 id="the-options">The options</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Option</th>
+<th scope="col">Default</th>
+<th scope="col">What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.when</code></td>
+<td><code>crui::rest_when::away_or_still</code></td>
+<td><code>never</code>, <code>away</code> (lying still is no reason) or
+<code>away_or_still</code>. Or a <code>crui::state</code> of it, which
+the wearer sets and a <a
+href="keeping-settings.html"><code>crui::keeper</code></a> keeps</td>
+</tr>
+<tr>
+<td><code>.lit_while</code></td>
+<td>none</td>
+<td>A <code>crui::state&lt;bool&gt;</code> that keeps the screen
+lit</td>
+</tr>
+<tr>
+<td><code>.lit_for</code></td>
+<td>10 s</td>
+<td>How long the light stays after an input or a <code>wake()</code>
+while the screen is turned away</td>
+</tr>
+<tr>
+<td><code>.still_for</code></td>
+<td>60 s</td>
+<td>How long after the last input a device that lies still dims</td>
+</tr>
+<tr>
+<td><code>.off_after</code></td>
+<td>10 s</td>
+<td>How long the screen is dim before it goes off</td>
+</tr>
+<tr>
+<td><code>.goes_off</code></td>
+<td><code>true</code></td>
+<td><code>false</code>: the screen stays dim</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="off">Off</h2>
+<p>While the screen is off its display is not visible:
+<code>display.visible()</code> is false, nothing is drawn, and what
+follows the display pauses, as for a window that is hidden. The two do
+not undo each other: a window that is hidden and shown again while the
+screen rests stays dark. The library does not hide the panel itself,
+because a hidden window gets no input that could wake it. A platform
+that can switch its panel off does so when the level is
+<code>off</code>.</p>
+<p>When the light comes back the screen is drawn whole. Until that frame
+is there, a panel may show the one it had last.</p>
+<h2 id="tools-and-tests">Tools and tests</h2>
+<p>A device on a desk is turned away and lies still, which is a nuisance
+for whoever takes pictures of its screen. A tool says what the sensor
+would:</p>
+<ul>
+<li><code>rest.pretend(crui::attention::looked_at)</code>: the screen
+stays lit, whatever the sensor sees.</li>
+<li><code>rest.pretend(crui::attention::away)</code>: the screen rests,
+by its own rules.</li>
+<li><code>rest.stop_pretending()</code>: the sensor's word counts
+again.</li>
+</ul>
+<p>It is no setting, and nothing of it is kept. A <a
+href="scenarios.html">scenario</a> reads <code>rest.level()</code> as any
+other state.</p>
+<h2 id="limits-and-costs">Limits and costs</h2>
+<ul>
+<li>One <code>crui::screen_rest</code> for a display. It allocates one
+timer and one event of LVGL in <code>start()</code>, and nothing
+afterwards (test <code>screen_rest</code>).</li>
+<li>It ends with its display and may then be started on another
+one.</li>
+<li>The first press after the screen went dark is lost on purpose. A
+device whose first press must count, such as a big emergency key, keeps
+its screen lit.</li>
+<li>A keypad does not wake the screen: there is no keypad object
+yet.</li>
+</ul>
+<h2 id="the-compilers-messages">The compiler's messages</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mistake</th>
+<th scope="col">Message</th>
+<th scope="col">Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crui::screen_rest</code> without its header</td>
+<td><code>crui::screen_rest is in &lt;crui/screen_rest.hpp&gt;: add #include &lt;crui/screen_rest.hpp&gt;</code></td>
+<td><code>missing_header_screen_rest</code></td>
+</tr>
+<tr>
+<td>A temporary state for <code>.when</code></td>
+<td><code>the screen follows the state: give it one that lives as long</code></td>
+<td><code>screen_rest_temporary_state</code></td>
+</tr>
+<tr>
+<td>A temporary state for <code>.lit_while</code></td>
+<td><code>the screen follows the state: give it one that lives as long</code></td>
+<td><code>screen_rest_temporary_switch</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Starting it twice, starting a second one on the same display and
+<code>wake()</code> for no time are violated preconditions, which stop
+the program.</p>
+<p>The <a href="watch.html">watch</a> rests this way: a tile of its quick
+settings chooses among the three levels.</p>
+
+    <p class="doc-source"><a href="screen-rest.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/screen-rest.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
