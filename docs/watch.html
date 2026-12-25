@@ -183,7 +183,7 @@ encoder is the bezel, and a pointer is the finger.</p>
 <td><img src="media/watch-quick-settings.png"
 alt="The quick settings" /></td>
 <td>A turn moves the focus among the tiles, a press presses the focused
-one</td>
+one; RESTART takes a hold</td>
 </tr>
 <tr>
 <td>Volume</td>
@@ -345,16 +345,25 @@ place, so the way back from it is the face; a message comes over the
 open screen, so the way back from it is that screen. The quick settings
 hold what acts for the whole watch: the link to the phone, whether a new
 notification shows at once, the mute of the speaker, the torch, how
-bright the panel is, the Wi-Fi, and when the screen goes dark. While the
-arm is down the screen rests: it dims to the lowest brightness at once,
-and ten seconds later it is off. It comes back when the wrist turns up,
-on a touch, a turn or a press of the bezel, which do nothing else on a
-dark screen, and for a notification that pops up. An alarm, a timer
-whose time is up and the code of a phone that pairs bring it back too,
-and it stays lit until the wearer has answered. The tile says RAISE for
-that, + STILL when the screen also rests after a minute in which the
-watch lay still, and REST OFF when it never does. The open page stays,
-and besides these three only the torch keeps its light. <a
+bright the panel is, the Wi-Fi, when the screen goes dark, and
+RESTART.</p>
+<p>RESTART does nothing on a tap. A finger, or the button of the bezel,
+stays on it for 1.5 s while the ring of the face fills
+(<code>crui::hold</code>), and lifting it earlier empties the ring. The
+pages then count the request in <code>watch::restarts_asked</code> and
+show the face; the platform follows the state. The ESP32-S3 board writes
+the changed settings and takes the power off the whole board and gives
+it back, or restarts the processor alone when the power chip does not
+take it. On the desk nothing restarts: the state and the face are what
+shows it. While the arm is down the screen rests: it dims to the lowest
+brightness at once, and ten seconds later it is off. It comes back when
+the wrist turns up, on a touch, a turn or a press of the bezel, which do
+nothing else on a dark screen, and for a notification that pops up. An
+alarm, a timer whose time is up and the code of a phone that pairs bring
+it back too, and it stays lit until the wearer has answered. The tile
+says RAISE for that, + STILL when the screen also rests after a minute
+in which the watch lay still, and REST OFF when it never does. The open
+page stays, and besides these three only the torch keeps its light. <a
 href="screen-rest.html">A screen that rests</a> says how. On the desk's
 window the keys A, S and L stand for the sensor: the arm is down, the
 watch lies still, the wearer looks. On the board the motion chip says
@@ -663,6 +672,16 @@ inline <span class="k">constexpr</span> <span class="k">int</span> minutes_a_day
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> longest_timer{<span class="n">60</span>};  <span class="c">// minutes</span>
 inline <span class="k">constexpr</span> <span class="t">crui::counter</span> most_glasses{<span class="n">12</span>};
 inline <span class="k">constexpr</span> <span class="k">int</span> last_day = <span class="n">100</span>&#x27;<span class="n">000</span>;  <span class="c">// in days since 1970: past the year 2200</span>
+
+<span class="c">// How many times the wearer has asked for the watch to start anew: the platform follows it and restarts</span>
+<span class="c">// what it runs on. The settings stay, so a platform with a store saves them first.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span> restarts_asked{<span class="t">crui::counter</span>{<span class="n">0</span>}};
+
+<span class="c">// Asks for the restart, and shows the face, as a watch that has just started does.</span>
+inline <span class="k">void</span> ask_for_a_restart() {
+  restarts_asked.update([](<span class="t">crui::counter</span> n) { <span class="k">return</span> <span class="t">crui::counter</span>{n.value + <span class="n">1</span>}; });
+  show_the_face();
+}
 
 <span class="c">// How large the map writes the names of its streets, as a multiple of how the tiles have them.</span>
 enum class map_names { as_drawn, half_again, twice };
