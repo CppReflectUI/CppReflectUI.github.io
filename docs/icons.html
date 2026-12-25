@@ -87,6 +87,7 @@
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html" aria-current="page">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -209,7 +210,10 @@ which the library carries. It is under the MIT licence
 (<code>include/crui/icons/LICENSE-Phosphor.txt</code>).</li>
 <li><code>crui::glyphs&lt;"arrow-left", "gear"&gt;</code> is the list of
 characters for the typeface's fourth value. Four icons make a font of
-four glyphs.</li>
+four glyphs. A font of icons that is drawn in a file of its own names
+them on its token instead, <code>"icons": "arrow-left gear"</code> (<a
+href="glyphs.html#say-on-the-token-what-the-font-holds">Text that its font
+can draw</a>).</li>
 <li>The size, the family and the weight of the icons are a typography
 token, <code>icon.md</code>: the token file decides how large the icons
 are, as it does for text.</li>

@@ -87,6 +87,7 @@
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -235,6 +236,17 @@ href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/touch_size.cp
 with a running LVGL</td>
 <td><code>rules.small_touch_targets</code></td>
 </tr>
+<tr>
+<td>The font of a fixed text in a mounted tree has a glyph for each of
+its characters; a font that the compiler does not know needs a
+statement. It reads constant trees only: <a
+href="glyphs.html#what-it-does-not-check">what it does not check</a></td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/glyphs_missing.cpp">glyphs_missing.cpp</a>
+and the other <code>glyphs_*</code> tests; <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/glyphs.cpp">glyphs.cpp</a> compares the result with a
+running LVGL</td>
+<td><code>rules.undrawn_text</code></td>
+</tr>
 </tbody>
 </table></div>
 <p>A way back is checked for a program whose screens are a <a
@@ -243,11 +255,12 @@ href="navigation.html"><code>crui::navigator</code></a>:
 back does not compile (<a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/navigator_no_back.cpp">navigator_no_back.cpp</a>). A
 program that switches pages from a <code>crui::state</code> gets no such
-check. <strong>"The text fits its widget" and "the font holds every
-character of a fixed text" are not built in the compiler</strong>: <a
+check. <strong>"The text fits its widget" is not built in the
+compiler</strong>: <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/app-rules.md">the
-research note</a> keeps them. At run time a scenario fails when a label
-on the screen holds a character its font cannot draw (<a
+research note</a> keeps it. For a text that changes, the compiler cannot
+look its characters up: at run time a scenario fails when a label on the
+screen holds a character its font cannot draw (<a
 href="scenarios.html#what-must-hold-all-the-way"><code>crui::undrawn_text</code></a>);
 the watch's scenarios all watch for it.</p>
 <div class="table" tabindex="0"><table>

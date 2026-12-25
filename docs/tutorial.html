@@ -87,6 +87,7 @@
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -389,10 +390,10 @@ widget.</p>
   },
   &quot;text&quot;: {
     &quot;$type&quot;: &quot;typography&quot;,
-    &quot;title&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 24, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 600, &quot;letterSpacing&quot;: {&quot;value&quot;: 2, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.1667}},
+    &quot;title&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 24, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 600, &quot;letterSpacing&quot;: {&quot;value&quot;: 2, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.1667}, &quot;$extensions&quot;: {&quot;io.github.cppreflectui&quot;: {&quot;extra_characters&quot;: &quot;\u20ac&quot;}}},
     &quot;label&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 700, &quot;letterSpacing&quot;: {&quot;value&quot;: 1, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.25}},
     &quot;price&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.display}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 24, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 700, &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.1667}},
-    &quot;currency&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 13, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 600, &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.3846}},
+    &quot;currency&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 13, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 600, &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.3846}, &quot;$extensions&quot;: {&quot;io.github.cppreflectui&quot;: {&quot;extra_characters&quot;: &quot;\u20ac&quot;}}},
     &quot;caption&quot;: {&quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 13, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 500, &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.3846}}
   },
   &quot;page&quot;: {
@@ -581,7 +582,12 @@ one with <code>crui::font_of</code>:</p>
 its TrueType file, once, in <code>font_text_&lt;name&gt;.cpp</code>:
 drawn in place, every font would hold its memory in the compiler until
 the end of <code>main.cpp</code>. The build stops before the link when a
-file names a font that no file draws.</p>
+file names a font that no file draws. Which characters the font holds is
+said on its token in <code>tokens.json</code>,
+<code>"extra_characters": "\u20ac"</code>, the euro sign: the file that
+draws the font reads it there, and the files that name the font are
+checked against it (<a href="glyphs.html">Text that its font can
+draw</a>).</p>
 <figure class="code"><figcaption><span>examples/coffee/1-screen/font_text_title.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">#include</span> <span class="s">&quot;design.hpp&quot;</span>
 
@@ -593,7 +599,7 @@ file names a font that no file draws.</p>
 <span class="k">constexpr</span> unsigned <span class="k">char</span> face_ttf[] = {
 <span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-SemiBold.ttf&quot;</span>
 };
-<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">crui::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">600</span>, face_ttf, <span class="t">crui::ascii_plus</span>&lt;<span class="s">&quot;€&quot;</span>&gt;}});
+<span class="k">constexpr</span> <span class="k">auto</span> type = <span class="t">crui::typeface</span>({{<span class="s">&quot;Barlow&quot;</span>, <span class="n">600</span>, face_ttf}});
 
 }  <span class="c">// namespace</span>
 

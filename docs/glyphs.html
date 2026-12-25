@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Text that its font can draw: CppReflectUI</title>
+<meta name="description" content="The compiler checks that the font of every fixed text has a glyph for each of its characters. A letter that the font does not have stops the build, and the message names the text, the letter and the font. On a device LVGL draws an empty box there, or nothing.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/glyphs.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Text that its font can draw: CppReflectUI">
+<meta property="og:description" content="The compiler checks that the font of every fixed text has a glyph for each of its characters. A letter that the font does not have stops the build, and the message names the text, the letter and the font. On a device LVGL draws an empty box there, or nothing.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/glyphs.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Text that its font can draw: CppReflectUI", "description": "The compiler checks that the font of every fixed text has a glyph for each of its characters. A letter that the font does not have stops the build, and the message names the text, the letter and the font. On a device LVGL draws an empty box there, or nothing.", "url": "https://cppreflectui.github.io/docs/glyphs.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="glyphs.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html" aria-current="page">Text that its font can draw</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/evidence.html">What is checked, and where</a></li>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="text-that-its-font-can-draw">Text that its font can draw</h1>
+<p>The compiler checks that the font of every fixed text has a glyph for
+each of its characters. A letter that the font does not have stops the
+build, and the message names the text, the letter and the font. On a
+device LVGL draws an empty box there, or nothing.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core;
+<code>&lt;crui/font.hpp&gt;</code> and
+<code>&lt;crui/scaled_font.hpp&gt;</code> for the fonts of the examples,
+<code>&lt;crui/icons.hpp&gt;</code> for the names of icons.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>There is nothing to write. This screen does not compile:</p>
+<figure class="code"><figcaption><span>tests/fail/glyphs_missing.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A character that LVGL&#x27;s own font does not have.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::label</span>({.text = <span class="s">&quot;Piątek&quot;</span>});
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the label &#x27;Piątek&#x27; cannot be drawn whole: LVGL&#x27;s own font Montserrat has no &#x27;ą&#x27; (U+0105). Give the text a font of your own that has it: .style = {.text_font = ...} (docs/fonts.md).
+</code></pre>
+</figure>
+<h2 id="how-it-works">How it works</h2>
+<p>Where a tree is mounted, the compiler walks it once. It carries the
+font downward as LVGL inherits it, from the theme, the
+<code>.look</code>, the <code>.style</code> and the widget around, and
+looks up every character of every constant text in the font that draws
+it.</p>
+<ul>
+<li><strong>Which texts</strong>: the <code>.text</code> of a label, a
+button's label, a checkbox, a dropdown and a text area, the options of a
+dropdown and a roller, a placeholder, and an icon. Of a number that
+follows a state, the ten digits and the words beside it.</li>
+<li><strong>Which fonts</strong>: the font at rest and the one that a
+state names, such as
+<code>crui::on("pressed", {.text_font = ...})</code>; the font of a
+roller's selected row and of a placeholder; the font of the list that a
+dropdown opens, which is that of the screen.</li>
+<li><strong>What a font holds</strong> the compiler reads from the font
+itself where this file draws it, and from its typography token where
+another file does. LVGL's own Montserrat is known too. A font that falls
+back to another has the characters of both.</li>
+<li><strong>A font that it does not know is an error too</strong>, until
+the code says what the font holds.</li>
+<li><strong>It costs the program nothing.</strong> The check is gone
+when the compiler is done.</li>
+</ul>
+<p>A text that comes while the program runs is out of the compiler's
+sight. For that there is <code>crui::undrawn_text(display)</code>, which
+a <a href="scenarios.html">scenario</a> watches while the program
+runs.</p>
+<h2 id="say-on-the-token-what-the-font-holds">Say on the token what the
+font holds</h2>
+<p>A project draws each font in a file of its own, and the other files
+know only its name (<a
+href="fonts.html#fonts-of-a-project-in-several-files">Fonts</a>). So the
+typography token says which characters the font holds. The file that
+draws the font reads them there, and so does every file that names
+it:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>&quot;currency&quot;: {
+  &quot;$value&quot;: {&quot;fontFamily&quot;: &quot;{font.text}&quot;, &quot;fontSize&quot;: {&quot;value&quot;: 13, &quot;unit&quot;: &quot;px&quot;}, &quot;fontWeight&quot;: 600,
+             &quot;letterSpacing&quot;: {&quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot;}, &quot;lineHeight&quot;: 1.3846},
+  &quot;$extensions&quot;: {&quot;io.github.cppreflectui&quot;: {&quot;extra_characters&quot;: &quot;\u20ac&quot;}}
+}
+</code></pre>
+</figure>
+<p>Write a character outside ASCII by its number, <code>\u20ac</code>
+for the euro sign: <code>#embed</code> puts the file into a text of
+<code>char</code>, and GCC refuses other bytes there. Design tools leave
+<code>$extensions</code> as it is.</p>
+<p>One of these goes under <code>$extensions</code>,
+<code>io.github.cppreflectui</code>:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Key</th>
+<th scope="col">The font holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>the characters from the space to the tilde</td>
+</tr>
+<tr>
+<td><code>"extra_characters": "\u20ac\u00b7"</code></td>
+<td>those, and these</td>
+</tr>
+<tr>
+<td><code>"characters": "0123456789:"</code></td>
+<td>these and no others</td>
+</tr>
+<tr>
+<td><code>"icons": "check gear"</code></td>
+<td>the icons of these names (<a href="icons.html">Icons</a>); a file with
+a tree in this font includes <code>&lt;crui/icons.hpp&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A text with a letter that the token does not name stops the build,
+with the line to change:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the label &#x27;Piątek 5 €&#x27; cannot be drawn whole: the font text.title has no &#x27;ą&#x27; (U+0105). Add it to the typography token text.title: &quot;$extensions&quot;: {&quot;io.github.cppreflectui&quot;: {&quot;extra_characters&quot;: &quot;\u0105&quot;}}.
+</code></pre>
+</figure>
+<p>A typeface in the file of a font that names other characters than the
+token is a compile error, because no other file could know them.</p>
+<h2 id="say-what-an-unknown-font-holds">Say what an unknown font
+holds</h2>
+<p>The compiler cannot look into a font that the device draws
+(<code>crui::scaled_font</code>), a <code>crui::sized_font</code> of
+another file, or a font of LVGL's converter in a file of C. Say what it
+holds, beside the font: <code>crui::font_holds(...)</code>. The icons of
+the watch's launcher grow with the finger; one file draws their sizes,
+and the set of characters is a constant that this file and the launcher
+share:</p>
+<figure class="code"><figcaption><span>examples/watch/screens/launcher.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>      <span class="t">crui::icon</span>&lt;Icon&gt;(
+        {.style = <span class="t">crui::style</span>({.text_font = <span class="t">crui::bind</span>(tile_icons, icon_side&lt;At&gt;)}) |
+                  <span class="t">crui::font_holds</span>(tile_glyphs)}
+      ),
+</code></pre>
+</figure>
+<p>A build of LVGL whose default font is one of your own is the same
+case: name a font in the theme's <code>.screen</code>, or state what it
+holds.</p>
+<p>The compiler believes the statement and checks the text against it.
+It does not replace what the compiler knows: for a font that it can
+read, the font decides.</p>
+<p>Where nothing can be said, say why:
+<code>crui::glyphs_unchecked&lt;"the file holds every letter of Europe"&gt;</code>
+leaves out the widget and the widgets in it. An empty reason does not
+compile. Both hold in every state, so they stand beside
+<code>crui::on</code>, not in it, and a theme cannot hold them.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>A font that is drawn in this file, for a clock:</p>
+<figure class="code"><figcaption><span>tests/fail/glyphs_drawn.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A font of this file, drawn for a clock.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/font.hpp&gt;</span>
+
+<span class="k">constexpr</span> unsigned <span class="k">char</span> barlow_ttf[] = {
+<span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-Medium.ttf&quot;</span>
+};
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::label</span>({.text = <span class="s">&quot;21%&quot;</span>, .style = {.text_font = <span class="t">crui::raw</span>(<span class="t">crui::font</span>&lt;barlow_ttf&gt;(<span class="n">24</span> * px, <span class="s">&quot;0123456789:&quot;</span>))}});
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the label &#x27;21%&#x27; cannot be drawn whole: its font has no &#x27;%&#x27; (U+0025). Draw the font with it: crui::ascii_plus&lt;&quot;%&quot;&gt; as the characters of its crui::typeface or crui::font.
+</code></pre>
+</figure>
+<p>A font that the device draws:</p>
+<figure class="code"><figcaption><span>tests/fail/glyphs_device.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A font that the device draws.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;crui/scaled_font.hpp&gt;</span>
+
+<span class="k">constexpr</span> unsigned <span class="k">char</span> barlow_ttf[] = {
+<span class="k">#embed</span> <span class="s">&quot;fonts/Barlow-Medium.ttf&quot;</span>
+};
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+<span class="k">constinit</span> <span class="t">crui::scaled_font</span> growing{barlow_ttf, <span class="t">crui::raw</span>(<span class="n">24</span> * px)};
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::label</span>({.text = <span class="s">&quot;Save&quot;</span>, .style = <span class="t">crui::style</span>({.text_font = <span class="t">crui::bind</span>(growing)})});
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the compiler cannot tell whether the label &#x27;Save&#x27; can be drawn whole: its font is drawn while the program runs, or follows a state. Say which characters the font holds: .style = ... | crui::font_holds(&quot;0123456789&quot;). If nothing can be said, say why: crui::glyphs_unchecked&lt;&quot;the file holds every letter of Europe&quot;&gt;.
+</code></pre>
+</figure>
+<p>The other mistakes are the tests <code>glyphs_*</code> of
+<code>tests/fail/</code>: an icon that the token does not name, a list
+that a dropdown opens in another font, a page of another file in a
+widget with a font of its own, a statement in a theme or in
+<code>crui::on</code>, and a statement that says nothing.</p>
+<h2 id="what-it-does-not-check">What it does not check</h2>
+<p>The check reads a constant tree. It says nothing about these, and
+gives no message for them:</p>
+<ul>
+<li>A text that follows a state, a field of a row, and the words of a
+format in <code>crui::computed</code>: only the digits of a number and
+the words beside it are known. The minus of a negative number is not
+looked up.</li>
+<li>The symbols that LVGL draws by itself: the arrow of a dropdown and
+the tick of a checkbox. A font of your own has no arrow, so a dropdown
+in it shows an empty box; <a href="themes.html">Signal's fonts</a> are
+such fonts.</li>
+<li>The texts of a keyboard, a button matrix, a table, a calendar, a
+scale, a span group, a tab view and a list, and the digits of a
+spinbox.</li>
+<li>What the program changes later: <code>view.set({...})</code>, a
+widget made at run time, a document of <code>crui::runtime</code>,
+<code>crui::painted</code>, and everything done through
+<code>raw()</code>.</li>
+<li>A tree mounted in a widget that has a font of its own: the walk
+starts with the font of the screen.</li>
+<li>Whether a statement is true, and whether two glyphs look right
+beside each other.</li>
+</ul>
+<h2 id="turn-it-off">Turn it off</h2>
+<p>A program that shows its texts some other way sets the key
+<code>rules.undrawn_text</code> of the <a href="settings.html">settings
+file</a> to <code>true</code>:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;rules&quot;: {&quot;undrawn_text&quot;: true}}
+</code></pre>
+</figure>
+<h2 id="what-it-costs">What it costs</h2>
+<p>At run time nothing. At compile time the walk is part of every file
+that mounts a tree; <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/app-rules.md#what-the-glyph-rule-costs">the
+research note</a> has the measurements.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a href="rules.html#checked-14"><code>checked-14</code></a>: Say which
+characters a font holds on its typography token, not in the file that
+draws it: <code>extra_characters</code>, <code>characters</code> or
+<code>icons</code>.</li>
+<li><a href="rules.html#checked-15"><code>checked-15</code></a>: State
+what a font holds beside it when the compiler cannot read it:
+<code>crui::font_holds(characters)</code>. Use
+<code>crui::glyphs_unchecked</code> only when nothing can be said.</li>
+</ul>
+<h2 id="names">Names</h2>
+<p><code>crui::font_holds</code> and
+<code>crui::glyphs_unchecked</code>, both in the core.</p>
+
+    <p class="doc-source"><a href="glyphs.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/glyphs.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

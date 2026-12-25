@@ -87,6 +87,7 @@
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -148,16 +149,18 @@ key.</p>
 <h2 id="the-file">The file</h2>
 <p>The file has four sections. <code>allow</code> says what the program
 may use: everything is allowed by default. <code>rules</code> relaxes
-the library's own strictness: everything is strict by default. Two of
+the library's own strictness: everything is strict by default. Three of
 its keys turn off a check of the screens: <code>unreadable_text</code>,
 that every text can be read (<a href="contrast.html#turn-it-off">Text that
-can be read</a>), and <code>small_touch_targets</code>, that a finger
-can hit what it presses (<a href="touch-size.html#turn-it-off">Large
-enough for a finger</a>). <code>limits</code> bounds what the compiler
-does. <code>hardware</code> states facts of the chip, so that the
-library can choose how to work on it; it changes speed and never what is
-drawn. Its one key is <code>data_cache</code>, the data cache that
-memory outside the chip is read through, as an amount in <code>B</code>,
+can be read</a>), <code>small_touch_targets</code>, that a finger can
+hit what it presses (<a href="touch-size.html#turn-it-off">Large enough
+for a finger</a>), and <code>undrawn_text</code>, that a font has every
+character of a fixed text (<a href="glyphs.html#turn-it-off">Text that its
+font can draw</a>). <code>limits</code> bounds what the compiler does.
+<code>hardware</code> states facts of the chip, so that the library can
+choose how to work on it; it changes speed and never what is drawn. Its
+one key is <code>data_cache</code>, the data cache that memory outside
+the chip is read through, as an amount in <code>B</code>,
 <code>KiB</code> or <code>MiB</code>
 (<code>"hardware": {"data_cache": {"value": 64, "unit": "KiB"}}</code>
 on an ESP32-S3). <code>crui::collage</code> reads large pictures in

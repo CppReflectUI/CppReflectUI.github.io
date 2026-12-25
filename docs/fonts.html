@@ -87,6 +87,7 @@
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
 <li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
 <li><a href="../docs/fonts.html" aria-current="page">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -214,7 +215,8 @@ default characters and the ones you add:</p>
 <li>It goes where the characters go: the fourth value of a typeface
 entry, or
 <code>crui::font&lt;ttf&gt;(size, crui::ascii_plus&lt;"€·"&gt;)</code>.
-The split form takes the same typeface.</li>
+A font that is drawn in a file of its own takes them from its token (<a
+href="#fonts-of-a-project-in-several-files">below</a>).</li>
 <li>Each extra character costs what one of the 95 costs: about 1.0 G
 instructions of the compiler and about 120 bytes of flash at 16 px
 (measured with Barlow Medium). Two extra characters make a font 3.5
@@ -313,6 +315,15 @@ object:</p>
 token file and holds no font file:
 <code>crui::design_of&lt;decltype(tok)&gt;{.tokens = tok}</code>. Every
 file includes it.</li>
+<li><strong>The token says which characters the font holds</strong>,
+because the files that name it are checked for letters it cannot draw:
+<code>"$extensions": {"io.github.cppreflectui": {"extra_characters": "\u20ac\u00b7"}}</code>
+for the default ones and more, <code>"characters": "0123456789:"</code>
+for these alone, <code>"icons": "check gear"</code> for icons by name. A
+typeface that names other characters here is a compile error (<a
+href="glyphs.html">Text that its font can draw</a>).</li>
+<li><code>type(token)</code> takes the characters of the token too,
+where the typeface names none.</li>
 <li>Name a font before you define it in the same file, never after: a
 file that defines a font and names it earlier stops with "specialization
 after instantiation".</li>
@@ -380,11 +391,12 @@ the glyphs. A style binds to it, as a property binds to a state:</p>
 <pre tabindex="0"><code><span class="k">constinit</span> <span class="t">crui::scaled_font</span> reading{barlow_ttf, tok.text.label};  <span class="c">// the size of the token: 16 px</span>
 
 <span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
-  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}}, <span class="t">crui::label</span>({
-                                    .id    = <span class="s">&quot;reading&quot;</span>,
-                                    .text  = <span class="s">&quot;21.5&quot;</span>,
-                                    .style = {.text_font = <span class="t">crui::bind</span>(reading)},
-                                  })
+  {.size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
+  <span class="t">crui::label</span>({
+    .id    = <span class="s">&quot;reading&quot;</span>,
+    .text  = <span class="s">&quot;21.5&quot;</span>,
+    .style = <span class="t">crui::style</span>({.text_font = <span class="t">crui::bind</span>(reading)}) | <span class="t">crui::font_holds</span>(<span class="s">&quot;0123456789.&quot;</span>),
+  })
 );
 </code></pre>
 </figure>
@@ -394,6 +406,11 @@ the glyphs. A style binds to it, as a property binds to a state:</p>
 </code></pre>
 </figure>
 <ul>
+<li>The compiler cannot look into the file for the device, so
+<code>crui::font_holds("0123456789.")</code> says which characters of it
+the text may count on (<a
+href="glyphs.html#say-what-an-unknown-font-holds">Text that its font can
+draw</a>).</li>
 <li>Its size comes from a typography token too. A size that no token
 names is <code>crui::raw(...)</code>.</li>
 <li>It needs LVGL's TinyTTF, which is off by default. Turn it on before
