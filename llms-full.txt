@@ -9649,6 +9649,8 @@ RESULT a tap 1 passed 1 failed
 
 `--run <program> <arguments>`, at the end of the command, runs the program and reads what it prints; `--check` then also fails when the program ends with another status than 0. `--log run.log` keeps the lines read, and `--html report.html` writes the report as one HTML page that needs no other file. The page holds the steps and their results, no pictures.
 
+`--port <serial port>` reads a device's console in place of a file (it needs pyserial): for `--seconds`, 30 unless given, or until the scenario named by `--until` said its result. `--restart` restarts the device first, by the RTS line as the boards of Espressif take it. Only the lines of scenarios are taken from the console, so nothing else that a device says is printed or kept. `--until` also fails the run when that scenario never said its result: a program that says how it started as a scenario is checked after each install with `scenario_report.py --check --port <serial port> --restart --until start`, as [the watch on its board](targets.md) is.
+
 ## What must hold all the way
 
 Some things must hold at every step, whatever the scenario is about. `s.throughout(sentence, &check)` names one, with a function that says whether it holds now. `crui::play` asks after each step, a program on a device calls `s.look()` where it steps its application, and the scenario says once at its end whether it held all the way. A scenario watches at most `crui::most_watched` things, 4.
@@ -9933,9 +9935,11 @@ It needs ESP-IDF 6 with GCC 16.2; it was built and run with ESP-IDF `master` at 
 idf.py -C ports/esp32s3_amoled_175/watch -B build/esp32s3-watch build flash monitor
 ```
 
+`tools/esp32s3-install.sh <serial port>` builds, installs and checks in one step. Before it writes, the program's data must fit the budget of the chip's own RAM (`watch/own_ram_budget`, judged by `tools/section_budget.py`), because the radios take their memory from what is left. After it, the watch says how it started as a [scenario](scenarios.md) named `start` on its console: one expectation for each part (the phone's link, the speaker, Wi-Fi, the clock, the receiver of the place, the battery, the steps) and one for the free RAM. `tools/scenario_report.py --check --port <serial port> --restart --until start` reads it and fails for a part that did not start and for a watch that never said its result.
+
 LVGL's heap lies in the extra RAM, which keeps the chip's own RAM free for radios and audio; the pages slid no slower for it on the board (2026-12-16).
 
-The nightly run builds this port in an image with ESP-IDF at that commit, with the components that `dependencies.lock` pins, and fails when the build fails or changes the lock (`tools/esp32s3-run.sh`). It runs nothing, and a pull request does not build the port. It judges three sizes of the program in bytes (`tools/metrics/probes.json`, kind `size`):
+The nightly run builds this port in an image with ESP-IDF at that commit, with the components that `dependencies.lock` pins, and fails when the build fails, changes the lock or is over the budget of the chip's own RAM (`tools/esp32s3-run.sh`). It runs nothing, and a pull request does not build the port. It judges three sizes of the program in bytes (`tools/metrics/probes.json`, kind `size`):
 
 | Size | Fails the night above its baseline by |
 |---|---|

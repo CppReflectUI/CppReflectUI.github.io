@@ -218,6 +218,17 @@ status than 0. <code>--log run.log</code> keeps the lines read, and
 <code>--html report.html</code> writes the report as one HTML page that
 needs no other file. The page holds the steps and their results, no
 pictures.</p>
+<p><code>--port &lt;serial port&gt;</code> reads a device's console in
+place of a file (it needs pyserial): for <code>--seconds</code>, 30
+unless given, or until the scenario named by <code>--until</code> said
+its result. <code>--restart</code> restarts the device first, by the RTS
+line as the boards of Espressif take it. Only the lines of scenarios are
+taken from the console, so nothing else that a device says is printed or
+kept. <code>--until</code> also fails the run when that scenario never
+said its result: a program that says how it started as a scenario is
+checked after each install with
+<code>scenario_report.py --check --port &lt;serial port&gt; --restart --until start</code>,
+as <a href="targets.html">the watch on its board</a> is.</p>
 <h2 id="what-must-hold-all-the-way">What must hold all the way</h2>
 <p>Some things must hold at every step, whatever the scenario is about.
 <code>s.throughout(sentence, &amp;check)</code> names one, with a
