@@ -344,8 +344,8 @@ from the top edge sends back too. An application takes the launcher's
 place, so the way back from it is the face; a message comes over the
 open screen, so the way back from it is that screen. The quick settings
 hold what acts for the whole watch: the link to the phone, whether a new
-notification shows at once, the mute of the speaker, the torch, how
-bright the panel is, the Wi-Fi, when the screen goes dark, and
+notification shows at once, how an alarm and a timer call, the torch,
+how bright the panel is, the Wi-Fi, when the screen goes dark, and
 RESTART.</p>
 <p>RESTART does nothing on a tap. A finger, or the button of the bezel,
 stays on it for 1.5 s while the ring of the face fills
@@ -372,14 +372,56 @@ over the console (<code>wrist:looked</code> of
 <code>tools/board_screen.py</code>) The pages make no sound themselves:
 they say that the alarm rings, that the timer is up, or that a
 notification wants a chime, and a platform with a speaker plays it,
-unless MUTE is on. The weather page shows what it is told: a platform
-that fetched the weather calls <code>set_weather</code> with the sky's
-code, the temperatures and the name of the source, and the page names
-the sky, draws its picture and says the source. The face shows the
-temperature and the sky's name too, and a press there opens the page.
-Until a platform calls it, both say that no weather is known; on the
-desk <code>set_sample_weather</code> tells an invented one. The steps
-and the battery work the same way: a platform that measures them calls
+unless the wearer's way of a call has no sound.</p>
+<p>The third tile of the quick settings chooses that way, one tap on to
+the next, and the choice outlives a restart. A new watch calls with
+sound. A watch that was muted before this tile came starts at BLINK and
+stays silent; one that was not starts at SOUND.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">The tile says</th>
+<th scope="col">An alarm that rings, a timer whose time is up</th>
+<th scope="col">A notification that pops up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SOUND</td>
+<td>The platform rings</td>
+<td>A chime</td>
+</tr>
+<tr>
+<td>BLINK</td>
+<td>The panel changes between all its light and its dimmest, once a
+second, until the answer</td>
+<td>Silent</td>
+</tr>
+<tr>
+<td>BOTH</td>
+<td>It rings and the panel blinks</td>
+<td>A chime</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without sound the speaker is quiet altogether, the card's song too,
+as it was with the mute before. The page stays readable while the panel
+blinks, and the answer gives it back the light it had.</p>
+<p>A platform with a vibration motor says so in the state
+<code>has_motor</code>, and the tile then goes on to BUZZ (vibration), S
++ BUZZ, B + BUZZ and ALL; while an alarm or a timer calls in one of
+those ways, <code>vibrates_now()</code> asks the platform to vibrate. No
+platform of the repository has a motor, so the board shows the three
+ways of the table; only a scenario on the desk says that it has one.
+Without a motor a kept vibration is left out, and vibration alone is
+SOUND. The weather page shows what it is told: a platform that fetched
+the weather calls <code>set_weather</code> with the sky's code, the
+temperatures and the name of the source, and the page names the sky,
+draws its picture and says the source. The face shows the temperature
+and the sky's name too, and a press there opens the page. Until a
+platform calls it, both say that no weather is known; on the desk
+<code>set_sample_weather</code> tells an invented one. The steps and the
+battery work the same way: a platform that measures them calls
 <code>set_steps</code> and <code>set_battery</code>, and the face shows
 <code>--</code> for what no platform has told, or for a battery that is
 not there. The ring is the steps against a goal of 10,000 a day. Until a
@@ -686,14 +728,41 @@ inline <span class="k">void</span> ask_for_a_restart() {
 <span class="c">// How large the map writes the names of its streets, as a multiple of how the tiles have them.</span>
 enum class map_names { as_drawn, half_again, twice };
 
+<span class="c">// How an alarm, or a timer whose time is up, calls the wearer. The numbers are bits (sound 1, blink 2,</span>
+<span class="c">// vibration 4), and what a store keeps. The ways with vibration are offered only on a platform with a motor.</span>
+enum class call_by {
+  sound               = <span class="n">1</span>,
+  blink               = <span class="n">2</span>,
+  sound_and_blink     = <span class="n">3</span>,
+  vibration           = <span class="n">4</span>,
+  sound_and_vibration = <span class="n">5</span>,
+  blink_and_vibration = <span class="n">6</span>,
+  everything          = <span class="n">7</span>
+};
+
+inline <span class="k">constexpr</span> <span class="k">bool</span> calls_by(call_by way, call_by part) {
+  <span class="k">return</span> (<span class="t">std::to_underlying</span>(way) &amp; <span class="t">std::to_underlying</span>(part)) != <span class="n">0</span>;
+}
+
+<span class="c">// What the wearer&#x27;s choice means on a platform: without a motor its vibration is left out, and a choice</span>
+<span class="c">// that was vibration alone is sound.</span>
+inline <span class="k">constexpr</span> call_by offered(call_by chosen, <span class="k">bool</span> motor) {
+  <span class="k">if</span> (motor) <span class="k">return</span> chosen;
+  <span class="k">const</span> <span class="k">int</span> left = <span class="t">std::to_underlying</span>(chosen) &amp; <span class="t">std::to_underlying</span>(call_by::sound_and_blink);
+  <span class="k">return</span> left == <span class="n">0</span> ? call_by::sound : static_cast&lt;call_by&gt;(left);
+}
+
+<span class="c">// Whether the platform has a motor that vibrates: it says so before the watch starts.</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span> has_motor{false};
+
 <span class="c">// What the wearer has set, and what outlives a restart: a platform with a store gives it to a crui::keeper</span>
 <span class="c">// before the watch starts. A value that starts anew each time (the torch, a stopwatch that runs, the breaths)</span>
 <span class="c">// is a state elsewhere. The platform follows some of them: the link to the phone, how bright the panel is, and</span>
-<span class="c">// the speaker, which is silent while `muted` is on.</span>
+<span class="c">// the speaker, which speaker_silent() says to keep quiet.</span>
 <span class="k">struct</span> settings {
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, loudest.value&gt; volume{<span class="t">crui::counter</span>{<span class="n">40</span>}};
-  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; muted{false};
-  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; popups{true};  <span class="c">// a new notification shows at once</span>
+  <span class="t">crui::state</span>&lt;call_by&gt; call{call_by::sound};  <span class="c">// how an alarm and a timer call</span>
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; popups{true};             <span class="c">// a new notification shows at once</span>
   <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; phone{true};
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">1</span>, brightest.value&gt; brightness{brightest};
   <span class="t">crui::state</span>&lt;<span class="t">crui::rest_when</span>&gt; rests{<span class="t">crui::rest_when::away</span>};  <span class="c">// when the screen goes dark</span>
@@ -705,9 +774,23 @@ enum class map_names { as_drawn, half_again, twice };
   <span class="t">crui::state_between</span>&lt;<span class="t">crui::counter</span>, <span class="n">0</span>, last_day&gt; glasses_day{<span class="t">crui::counter</span>{<span class="n">0</span>}};
   <span class="t">crui::state</span>&lt;map_names&gt; street_names{map_names::as_drawn};
   <span class="t">crui::state</span>&lt;travel&gt; goes{travel::on_foot};  <span class="c">// how the wearer goes on a route</span>
+  <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; muted{false};             <span class="c">// of an earlier watch: read once, see keep_the_mute()</span>
   <span class="t">crui::state</span>&lt;<span class="k">bool</span>&gt; map_dark{false};          <span class="c">// the map is drawn with its lightness inverted</span>
 };
 inline <span class="k">constinit</span> settings kept;
+
+<span class="c">// How the watch calls now: the wearer&#x27;s choice, as far as the platform can do it.</span>
+inline <span class="k">constinit</span> <span class="t">crui::computed</span> call_way{&amp;offered, kept.call, has_motor};
+
+<span class="c">// A watch that calls without sound keeps its speaker quiet: no chime either, and no song.</span>
+inline <span class="k">bool</span> speaker_silent() { <span class="k">return</span> !calls_by(call_way.get(), call_by::sound); }
+
+<span class="c">// The next way the platform can do, round.</span>
+inline <span class="k">void</span> next_call() {
+  <span class="k">const</span> call_by last = has_motor.get() ? call_by::everything : call_by::sound_and_blink;
+  <span class="k">const</span> call_by now  = call_way.get();
+  kept.call = now == last ? call_by::sound : static_cast&lt;call_by&gt;(<span class="t">std::to_underlying</span>(now) + <span class="n">1</span>);
+}
 
 <span class="c">// A notification that is shown at once asks for a chime, which the platform takes.</span>
 inline <span class="k">constinit</span> <span class="k">bool</span> chime_waits = false;
@@ -739,21 +822,30 @@ inline <span class="k">constinit</span> <span class="t">crui::screen_rest</span>
   .off_after = *tok.duration.rest_off,
 }};
 
+<span class="c">// What the panel does for a call that blinks: nothing, or one of its two lights.</span>
+enum class blink_light { none, full, low };
+inline <span class="k">constinit</span> <span class="t">crui::state</span> blink{blink_light::none};
+
 <span class="c">// How bright the panel is, in percent: the level of the wearer, all it has while the torch is lit, the</span>
-<span class="c">// dimmest level while the screen begins to rest, and nothing once it is off.</span>
+<span class="c">// dimmest level while the screen begins to rest, and nothing once it is off. While a call blinks it is all</span>
+<span class="c">// it has and the dimmest in turn.</span>
 inline <span class="k">constexpr</span> <span class="t">crui::percent</span> light_of_level[] = {
-  <span class="t">crui::percent</span>{<span class="n">15</span>}, <span class="t">crui::percent</span>{<span class="n">45</span>}, <span class="t">crui::percent</span>{<span class="n">100</span>}
+  <span class="t">crui::percent</span>{static_cast&lt;<span class="k">int</span>&gt;(*tok.brightness.low)},
+  <span class="t">crui::percent</span>{static_cast&lt;<span class="k">int</span>&gt;(*tok.brightness.middle)},
+  <span class="t">crui::percent</span>{static_cast&lt;<span class="k">int</span>&gt;(*tok.brightness.full)}
 };
 static_assert(<span class="t">std::size</span>(light_of_level) == brightest.value, <span class="s">&quot;each level has its light&quot;</span>);
 inline <span class="k">constinit</span> <span class="t">crui::computed</span> panel_light{
-  [](<span class="t">crui::counter</span> level, <span class="k">bool</span> torch, <span class="t">crui::screen_light</span> light) {
+  [](<span class="t">crui::counter</span> level, <span class="k">bool</span> torch, <span class="t">crui::screen_light</span> light, blink_light flashes) {
     <span class="k">if</span> (light == <span class="t">crui::screen_light::off</span>) <span class="k">return</span> <span class="t">crui::percent</span>{<span class="n">0</span>};
-    <span class="k">if</span> (light == <span class="t">crui::screen_light::dim</span>) <span class="k">return</span> light_of_level[<span class="n">0</span>];
-    <span class="k">return</span> torch ? light_of_level[brightest.value - <span class="n">1</span>] : light_of_level[level.value - <span class="n">1</span>];
+    <span class="k">if</span> (light == <span class="t">crui::screen_light::dim</span> || flashes == blink_light::low) <span class="k">return</span> light_of_level[<span class="n">0</span>];
+    <span class="k">const</span> <span class="k">bool</span> all = torch || flashes == blink_light::full;
+    <span class="k">return</span> all ? light_of_level[brightest.value - <span class="n">1</span>] : light_of_level[level.value - <span class="n">1</span>];
   },
   kept.brightness,
   torch_on,
-  rest.level()
+  rest.level(),
+  blink
 };
 
 <span class="c">// Louder by `steps` steps, or quieter when it is negative, between silence and the loudest.</span>
