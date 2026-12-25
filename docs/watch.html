@@ -1467,9 +1467,7 @@ alt="The face with a song, the timer and the stopwatch running" /></p>
 <pre tabindex="0"><code><span class="c">// The song: whether it plays, how far it is, and whether the face shows it. A song that is paused stays there</span>
 <span class="c">// for a while.</span>
 inline <span class="k">constinit</span> <span class="t">crui::state</span> song_plays{false};
-<span class="c">// sample: begin</span>
-inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; song_played{<span class="s">&quot;1:44&quot;</span>};
-<span class="c">// sample: end</span>
+inline <span class="k">constinit</span> <span class="t">crui::state</span>&lt;<span class="k">const</span> <span class="k">char</span>*&gt; song_played{<span class="s">&quot;0:00&quot;</span>};
 inline <span class="k">constinit</span> <span class="t">crui::state</span> song_on_the_face{false};
 
 <span class="c">// The timer: whether it runs down, and the time left.</span>
@@ -1538,12 +1536,12 @@ reads the face and opens the timer and the stopwatch from it.</p>
 long it is. A press pauses and plays. A swipe to the left is the next
 track and one to the right the track before. The ring is the volume, and
 a turn of the bezel changes it. The page knows no board: a platform
-tells it what plays and takes what the wearer asked for, and without one
-the page shows tracks of its own.</p>
+tells it what plays and takes what the wearer asked for, and until one
+tells it a track the page says NO MUSIC.</p>
 <figure class="code"><figcaption><span>examples/watch/screens/pages.hpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// What a platform that plays music tells the player&#x27;s page: what plays, how far it has played and how long it</span>
 <span class="c">// is (nothing when that is not known), and whether it plays. The page copies the texts. Until a platform tells</span>
-<span class="c">// it something, the page shows tracks of its own.</span>
+<span class="c">// it something, the page says that there is no music.</span>
 <span class="k">struct</span> music_told {
   <span class="k">const</span> <span class="k">char</span>* title;
   <span class="k">const</span> <span class="k">char</span>* artist;  <span class="c">// &quot;&quot; when the track names none</span>
