@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -162,10 +163,11 @@ runs, stays outside the struct.</p>
 assigns them, and a <code>crui::computed</code> reads them.</p>
 <figure class="code"><figcaption><span>examples/keep/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
-  <span class="t">crui::slider</span>({.value = <span class="t">crui::bind</span>(kept.volume)}),
+  <span class="t">crui::slider</span>({.ext_click_area = <span class="n">20</span>, .value = <span class="t">crui::bind</span>(kept.volume)}),
   <span class="t">crui::label</span>({.hidden = <span class="t">crui::bind</span>(kept.muted), .text = <span class="t">crui::bind</span>(kept.volume, <span class="s">&quot;{} %&quot;</span>)}),
   <span class="t">crui::button</span>(
-    {.on_clicked = [] { kept.muted = !kept.muted.get(); }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Mute&quot;</span>})
+    {.size = {<span class="n">96</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { kept.muted = !kept.muted.get(); }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Mute&quot;</span>})
   )
 );
 </code></pre>

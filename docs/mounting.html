@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -251,9 +252,18 @@ state's value. <code>crui::shown</code> is in its own header,
 <pre tabindex="0"><code><span class="c">// The buttons that choose the page.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">crui::column</span>(
   {.size = {<span class="n">80</span> * px, <span class="n">240</span> * px}},
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::home; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Home&quot;</span>})),
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::settings; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Settings&quot;</span>})),
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::about; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;About&quot;</span>}))
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::home; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Home&quot;</span>})
+  ),
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::settings; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Settings&quot;</span>})
+  ),
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::about; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;About&quot;</span>})
+  )
 );
 
 <span class="c">// The page that follows `current`, and a banner above it while the device is offline.</span>

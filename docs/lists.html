@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -238,11 +239,13 @@ does.</p>
 <span class="c">// state to the labels, which style themselves for it.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">crui::button</span>(
   {
+    .flex_align    = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow     = <span class="s">&quot;row&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
+    .width         = <span class="n">100</span> * pct,
     .style = {
       .bg_color = tok.color.row,
+      .height   = tok.size.target,
       .pad_all  = tok.space.edge,
       .radius   = tok.radius.row,
     },

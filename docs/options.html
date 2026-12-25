@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -145,7 +146,9 @@ the options as a list, and the compiler joins them.</p>
 <p>Write each option as an item.</p>
 <figure class="code"><figcaption><span>examples/lvgl/widgets/dropdown_event.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code>  <span class="t">crui::dropdown</span>(
-    {.options = {<span class="s">&quot;Berlin&quot;</span>, <span class="s">&quot;Paris&quot;</span>, <span class="s">&quot;Tokyo&quot;</span>, <span class="s">&quot;Sydney&quot;</span>}, .on_value_changed = &amp;show_choice}
+    {.options          = {<span class="s">&quot;Berlin&quot;</span>, <span class="s">&quot;Paris&quot;</span>, <span class="s">&quot;Tokyo&quot;</span>, <span class="s">&quot;Sydney&quot;</span>},
+     .style            = original_sizes,
+     .on_value_changed = &amp;show_choice}
   ),
 </code></pre>
 </figure>
@@ -203,6 +206,7 @@ the widget.</p>
     .options  = <span class="t">crui::options_of</span>&lt;fruit&gt;,
     .selected = <span class="t">crui::bind</span>(chosen),
     .width    = <span class="n">160</span> * px,
+    .style    = original_sizes,
   }),
 </code></pre>
 </figure>

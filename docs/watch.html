@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -903,7 +904,7 @@ and it ends when the row goes.</p>
 
 <span class="c">// One message: which app sent it, and its title on one line.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> message_row = <span class="t">crui::button</span>(
-  {.size = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>}, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;message-row&quot;</span>&gt;},
+  {.width = <span class="n">100</span> * pct, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;message-row&quot;</span>&gt;},
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(&amp;message::kind), .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;advice&quot;</span>&gt; | label_text}),
   <span class="t">crui::label</span>({
     .long_mode = <span class="s">&quot;dots&quot;</span>,

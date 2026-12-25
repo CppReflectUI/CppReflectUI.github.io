@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -241,15 +242,17 @@ with one <code>{}</code> for the number.</p>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
   <span class="t">crui::dropdown</span>({
-    .options  = <span class="t">crui::options_of</span>&lt;drink&gt;,
-    .selected = <span class="t">crui::bind</span>(chosen),
-    .width    = <span class="n">140</span> * px,
+    .ext_click_area = <span class="n">6</span>,  <span class="c">// a finger may press beside the box</span>
+    .options        = <span class="t">crui::options_of</span>&lt;drink&gt;,
+    .selected       = <span class="t">crui::bind</span>(chosen),
+    .size           = {<span class="n">140</span> * px, <span class="n">36</span> * px},
   }),
   stepper&lt;cups&gt;(cups_text),
   <span class="t">crui::slider</span>({
-    .range = {<span class="n">1</span>, <span class="n">5</span>},
-    .value = <span class="t">crui::bind</span>(bold),
-    .width = <span class="n">200</span> * px,
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">1</span>, <span class="n">5</span>},
+    .value          = <span class="t">crui::bind</span>(bold),
+    .width          = <span class="n">200</span> * px,
   }),                                                        <span class="c">// follows, and writes back</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
@@ -301,9 +304,10 @@ a count or a named number.</p>
     })
   ),
   <span class="t">crui::slider</span>({
-    .range = {<span class="n">0</span>, <span class="n">100</span>},
-    .value = <span class="t">crui::bind</span>(along),
-    .width = track * px,
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">0</span>, <span class="n">100</span>},
+    .value          = <span class="t">crui::bind</span>(along),
+    .width          = track * px,
   })
 );
 </code></pre>

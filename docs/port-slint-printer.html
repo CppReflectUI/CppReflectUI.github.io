@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -456,21 +457,23 @@ job and moves nothing else.</p>
   title_line, details
 );
 
+<span class="k">constexpr</span> <span class="k">auto</span> card_look = <span class="t">crui::style</span>({
+  .bg_color     = tok.queue.card,
+  .bg_opa       = tok.solid,
+  .border_color = tok.queue.card_border,
+  .border_width = tok.control.thin,
+  .pad_all      = tok.space.card,
+  .pad_gap      = tok.space.gap,
+  .radius       = tok.queue.radius,
+});
+
 <span class="k">constexpr</span> <span class="k">auto</span> card = <span class="t">crui::group</span>(
   {
     .checkable     = true,
     .flex_flow     = <span class="s">&quot;column&quot;</span>,
     .size          = {card_width * px, <span class="t">crui::size_content</span>},
     .state_trickle = true,
-    .style = {
-      .bg_color     = tok.queue.card,
-      .bg_opa       = tok.solid,
-      .border_color = tok.queue.card_border,
-      .border_width = tok.control.thin,
-      .pad_all      = tok.space.card,
-      .pad_gap      = tok.space.gap,
-      .radius       = tok.queue.radius,
-    },
+    .style         = card_look | original_sizes,
   },
   status_row, title_and_details
 );

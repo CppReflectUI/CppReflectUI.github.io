@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -156,7 +157,7 @@ one:</p>
 <figure class="code"><figcaption><span>tests/gesture.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
     {.id = <span class="s">&quot;page&quot;</span>, .scroll_dir = <span class="s">&quot;none&quot;</span>, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}, .on_swiped = &amp;on_swipe},
-    <span class="t">crui::button</span>({.id = <span class="s">&quot;ring&quot;</span>, .size = {<span class="n">100</span> * px, <span class="n">40</span> * px}}),
+    <span class="t">crui::button</span>({.id = <span class="s">&quot;ring&quot;</span>, .ext_click_area = <span class="n">4</span>, .size = {<span class="n">100</span> * px, <span class="n">40</span> * px}}),
     <span class="t">crui::box</span>({.id = <span class="s">&quot;scroller&quot;</span>, .scroll_dir = <span class="s">&quot;ver&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">100</span> * px}},
             <span class="t">crui::box</span>({.id = <span class="s">&quot;tall&quot;</span>, .size = {<span class="n">300</span> * px, <span class="n">400</span> * px}})),
     <span class="t">crui::box</span>({.id = <span class="s">&quot;quiet&quot;</span>, .align = <span class="s">&quot;bottom_right&quot;</span>, .gesture_bubble = false, .size = {<span class="n">80</span> * px, <span class="n">20</span> * px}}));

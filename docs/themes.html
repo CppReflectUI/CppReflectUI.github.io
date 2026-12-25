@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html" aria-current="page">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -183,7 +184,7 @@ alt="The same screen in a paper look: cream ground, a red ring and a rounded red
     },
     <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;72 %&quot;</span>})
   ),
-  <span class="t">crui::button</span>(<span class="t">crui::label</span>({.text = <span class="s">&quot;Charge&quot;</span>}))
+  <span class="t">crui::button</span>({.size = {<span class="n">96</span> * px, <span class="n">48</span> * px}}, <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Charge&quot;</span>}))
 );
 </code></pre>
 </figure>
@@ -710,6 +711,7 @@ follows the state.</p>
     <span class="t">crui::label</span>({.text = <span class="s">&quot;Display&quot;</span>}), <span class="t">crui::dropdown</span>({
                                         .options  = <span class="t">crui::options_of</span>&lt;<span class="t">crui::signal::mode</span>&gt;,
                                         .selected = <span class="t">crui::bind</span>(mode),
+                                        .size     = {<span class="n">130</span> * px, <span class="n">48</span> * px},
                                       })
   ),
   <span class="t">crui::button</span>({.id = <span class="s">&quot;start&quot;</span>}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Start&quot;</span>})),

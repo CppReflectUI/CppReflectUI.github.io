@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -468,6 +469,8 @@ widget.</p>
   },
   &quot;tile&quot;: {
     &quot;flex_grow&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
+    &quot;min_width&quot;: {&quot;$value&quot;: &quot;{size.target}&quot;},
+    &quot;min_height&quot;: {&quot;$value&quot;: &quot;{size.target}&quot;},
     &quot;bg_color&quot;: {&quot;$value&quot;: &quot;{color.surface}&quot;},
     &quot;bg_opa&quot;: {&quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 1},
     &quot;radius&quot;: {&quot;$value&quot;: &quot;{space.none}&quot;},
@@ -1155,7 +1158,12 @@ Display, switches the display between day and dark.</p>
   {.scroll_dir = <span class="s">&quot;ver&quot;</span>, .scrollbar_mode = <span class="s">&quot;off&quot;</span>, .style = <span class="t">crui::look</span>&lt;<span class="s">&quot;rows&quot;</span>&gt;},
   row(<span class="s">&quot;Descale&quot;</span>, value_then_page(<span class="s">&quot;12 days&quot;</span>, <span class="s">&quot;left&quot;</span>)),
   row(<span class="s">&quot;Water hardness&quot;</span>, value_then_page(<span class="s">&quot;3&quot;</span>, <span class="s">&quot;of 5&quot;</span>)), row(<span class="s">&quot;Brightness&quot;</span>, brightness_control),
-  row(<span class="s">&quot;Eco mode&quot;</span>, <span class="t">crui::toggle</span>({.checked = <span class="t">crui::bind</span>(eco), .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;switch&quot;</span>&gt;})),
+  row(
+    <span class="s">&quot;Eco mode&quot;</span>,
+    <span class="t">crui::toggle</span>(
+      {.checked = <span class="t">crui::bind</span>(eco), .ext_click_area = <span class="n">8</span>, .look = <span class="t">crui::mode_look</span>&lt;<span class="s">&quot;switch&quot;</span>&gt;}
+    )
+  ),
   row(<span class="s">&quot;Display&quot;</span>, mode_control)
 );
 

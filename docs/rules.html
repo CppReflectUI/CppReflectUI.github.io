@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -357,6 +358,18 @@ with a tree includes.</td>
 said.</td>
 </tr>
 <tr>
+<td><a href="#checked-12"><code>checked-12</code></a></td>
+<td>Give everything a finger presses a size, or a least size in its
+look: <code>.size</code>, <code>min_width</code> and
+<code>min_height</code>.</td>
+</tr>
+<tr>
+<td><a href="#checked-13"><code>checked-13</code></a></td>
+<td>Let the finger press around a thin widget with
+<code>.ext_click_area</code>; use <code>crui::touch_unchecked</code>
+only when there is no room.</td>
+</tr>
+<tr>
 <td><a href="#expressive-1"><code>expressive-1</code></a></td>
 <td>Write a choice as an enum, and let the compiler derive from it:
 <code>crui::options_of&lt;E&gt;</code> for its options,
@@ -448,15 +461,17 @@ when it ends.</p>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
   <span class="t">crui::dropdown</span>({
-    .options  = <span class="t">crui::options_of</span>&lt;drink&gt;,
-    .selected = <span class="t">crui::bind</span>(chosen),
-    .width    = <span class="n">140</span> * px,
+    .ext_click_area = <span class="n">6</span>,  <span class="c">// a finger may press beside the box</span>
+    .options        = <span class="t">crui::options_of</span>&lt;drink&gt;,
+    .selected       = <span class="t">crui::bind</span>(chosen),
+    .size           = {<span class="n">140</span> * px, <span class="n">36</span> * px},
   }),
   stepper&lt;cups&gt;(cups_text),
   <span class="t">crui::slider</span>({
-    .range = {<span class="n">1</span>, <span class="n">5</span>},
-    .value = <span class="t">crui::bind</span>(bold),
-    .width = <span class="n">200</span> * px,
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">1</span>, <span class="n">5</span>},
+    .value          = <span class="t">crui::bind</span>(bold),
+    .width          = <span class="n">200</span> * px,
   }),                                                        <span class="c">// follows, and writes back</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
@@ -682,9 +697,18 @@ the switch.</p>
 <pre tabindex="0"><code><span class="c">// The buttons that choose the page.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">crui::column</span>(
   {.size = {<span class="n">80</span> * px, <span class="n">240</span> * px}},
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::home; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Home&quot;</span>})),
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::settings; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Settings&quot;</span>})),
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::about; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;About&quot;</span>}))
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::home; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Home&quot;</span>})
+  ),
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::settings; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Settings&quot;</span>})
+  ),
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::about; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;About&quot;</span>})
+  )
 );
 
 <span class="c">// The page that follows `current`, and a banner above it while the device is offline.</span>
@@ -764,11 +788,13 @@ where it is. A copy costs heap in every row.</p>
 <span class="c">// state to the labels, which style themselves for it.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">crui::button</span>(
   {
+    .flex_align    = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow     = <span class="s">&quot;row&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
+    .width         = <span class="n">100</span> * pct,
     .style = {
       .bg_color = tok.color.row,
+      .height   = tok.size.target,
       .pad_all  = tok.space.edge,
       .radius   = tok.radius.row,
     },
@@ -907,15 +933,17 @@ opacity zero, is still drawn every frame.</p>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
   <span class="t">crui::dropdown</span>({
-    .options  = <span class="t">crui::options_of</span>&lt;drink&gt;,
-    .selected = <span class="t">crui::bind</span>(chosen),
-    .width    = <span class="n">140</span> * px,
+    .ext_click_area = <span class="n">6</span>,  <span class="c">// a finger may press beside the box</span>
+    .options        = <span class="t">crui::options_of</span>&lt;drink&gt;,
+    .selected       = <span class="t">crui::bind</span>(chosen),
+    .size           = {<span class="n">140</span> * px, <span class="n">36</span> * px},
   }),
   stepper&lt;cups&gt;(cups_text),
   <span class="t">crui::slider</span>({
-    .range = {<span class="n">1</span>, <span class="n">5</span>},
-    .value = <span class="t">crui::bind</span>(bold),
-    .width = <span class="n">200</span> * px,
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">1</span>, <span class="n">5</span>},
+    .value          = <span class="t">crui::bind</span>(bold),
+    .width          = <span class="n">200</span> * px,
   }),                                                        <span class="c">// follows, and writes back</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
@@ -1098,15 +1126,17 @@ adds on top of it is small.</p>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
   <span class="t">crui::dropdown</span>({
-    .options  = <span class="t">crui::options_of</span>&lt;drink&gt;,
-    .selected = <span class="t">crui::bind</span>(chosen),
-    .width    = <span class="n">140</span> * px,
+    .ext_click_area = <span class="n">6</span>,  <span class="c">// a finger may press beside the box</span>
+    .options        = <span class="t">crui::options_of</span>&lt;drink&gt;,
+    .selected       = <span class="t">crui::bind</span>(chosen),
+    .size           = {<span class="n">140</span> * px, <span class="n">36</span> * px},
   }),
   stepper&lt;cups&gt;(cups_text),
   <span class="t">crui::slider</span>({
-    .range = {<span class="n">1</span>, <span class="n">5</span>},
-    .value = <span class="t">crui::bind</span>(bold),
-    .width = <span class="n">200</span> * px,
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">1</span>, <span class="n">5</span>},
+    .value          = <span class="t">crui::bind</span>(bold),
+    .width          = <span class="n">200</span> * px,
   }),                                                        <span class="c">// follows, and writes back</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
@@ -1158,11 +1188,13 @@ same on both LVGL versions.</p>
 <span class="c">// state to the labels, which style themselves for it.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">crui::button</span>(
   {
+    .flex_align    = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow     = <span class="s">&quot;row&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
+    .width         = <span class="n">100</span> * pct,
     .style = {
       .bg_color = tok.color.row,
+      .height   = tok.size.target,
       .pad_all  = tok.space.edge,
       .radius   = tok.radius.row,
     },
@@ -1199,11 +1231,13 @@ into a style stops the build.</p>
 <span class="c">// state to the labels, which style themselves for it.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">crui::button</span>(
   {
+    .flex_align    = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow     = <span class="s">&quot;row&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
+    .width         = <span class="n">100</span> * pct,
     .style = {
       .bg_color = tok.color.row,
+      .height   = tok.size.target,
       .pad_all  = tok.space.edge,
       .radius   = tok.radius.row,
     },
@@ -1366,6 +1400,84 @@ the message.</p>
 </code></pre>
 </figure>
 <p>Guide: <a href="contrast.html">Text that can be read</a>.</p>
+<h3 id="checked-12">checked-12</h3>
+<p><strong>Give everything a finger presses a size, or a least size in
+its look: <code>.size</code>, <code>min_width</code> and
+<code>min_height</code>.</strong></p>
+<p>The compiler checks each against <code>crui::touch_target</code>, 48
+px unless the program names the size for its panel.</p>
+<figure class="code"><figcaption><span>examples/watch/design/design.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// What a finger presses is 9 mm on the watch&#x27;s panel: the compiler checks each control against it.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::touch_target</span>&lt;<span class="t">crui::override</span>&gt; = watch::tok.size.target;
+
+<span class="k">namespace</span> watch {
+<span class="c">// The keys of the calculator and of the password are smaller: size.key, 6.7 mm.</span>
+inline <span class="k">constexpr</span> <span class="k">auto</span> small_key =
+  <span class="t">crui::touch_unchecked</span>&lt;<span class="s">&quot;sixteen keys and a result share the round face&quot;</span>&gt;;
+}  <span class="c">// namespace watch</span>
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>touch_content</code> pins the
+message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the compiler cannot tell whether the button &#x27;Save&#x27; is large enough for a finger: its width and its height depend on what it holds. What a finger presses is at least 48 by 48 px (crui::touch_target). Say its size, .size = {96 * crui::px, 48 * crui::px}, or the least one: .min_width and .min_height in its style, its look or its theme. If it must stay so, say why: .style = ... | crui::touch_unchecked&lt;&quot;sixteen keys share a small face&quot;&gt;.
+</code></pre>
+</figure>
+<p>Guide: <a href="touch-size.html">Large enough for a finger</a>.</p>
+<h3 id="checked-13">checked-13</h3>
+<p><strong>Let the finger press around a thin widget with
+<code>.ext_click_area</code>; use <code>crui::touch_unchecked</code>
+only when there is no room.</strong></p>
+<p>The area around a widget changes no pixel, and a widget that is not
+checked keeps its reason in the code.</p>
+<figure class="code"><figcaption><span>examples/follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// How far along the track the dot is, in percent: the slider writes it.</span>
+<span class="k">constinit</span> <span class="t">crui::state</span> along{<span class="t">crui::percent</span>{<span class="n">25</span>}};
+
+<span class="k">constexpr</span> <span class="k">int</span> track = <span class="n">240</span>;  <span class="c">// px, the way the dot can go</span>
+<span class="k">constexpr</span> <span class="k">int</span> dot   = <span class="n">24</span>;   <span class="c">// px across</span>
+
+<span class="c">// Where the dot stands, and how well it is seen: the further, the fainter.</span>
+<span class="k">constinit</span> <span class="t">crui::computed</span> dot_x{
+  [](<span class="t">crui::percent</span> p) { <span class="k">return</span> p.value * (track - dot) / <span class="n">100</span> * px; }, along
+};
+<span class="k">constinit</span> <span class="t">crui::computed</span> dot_seen{
+  [](<span class="t">crui::percent</span> p) { <span class="k">return</span> <span class="t">crui::percent</span>{<span class="n">100</span> - p.value / <span class="n">2</span>}; }, along
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">160</span> * px}},
+  <span class="t">crui::group</span>(
+    {.size = {track * px, dot * px}},
+    <span class="t">crui::group</span>({
+      .id    = <span class="s">&quot;dot&quot;</span>,
+      .size  = {dot * px, dot * px},
+      .x     = <span class="t">crui::bind</span>(dot_x),  <span class="c">// a position follows a state of a length</span>
+      .style = <span class="t">crui::style</span>({
+        .bg_color = sig.color.active,
+        .bg_opa   = <span class="t">crui::raw</span>(<span class="t">crui::opa::cover</span>),
+        .opa      = <span class="t">crui::bind</span>(dot_seen),  <span class="c">// a value of the widget&#x27;s own style follows a state too</span>
+        .radius   = sig.space._3,
+      }),
+    })
+  ),
+  <span class="t">crui::slider</span>({
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">0</span>, <span class="n">100</span>},
+    .value          = <span class="t">crui::bind</span>(along),
+    .width          = track * px,
+  })
+);
+</code></pre>
+</figure>
+<p>Checked by the compiler. The test <code>touch_reach</code> pins the
+message.</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the slider &#x27;volume&#x27; is too small for a finger: its height is 13 px, with 7 px around it that take the finger too. What a finger presses is at least 48 by 48 px (crui::touch_target). Give it a larger .size, or let the finger press around it: .ext_click_area = 18. If it must stay so, say why: .style = ... | crui::touch_unchecked&lt;&quot;sixteen keys share a small face&quot;&gt;.
+</code></pre>
+</figure>
+<p>Guide: <a href="touch-size.html">Large enough for a finger</a>.</p>
 <h2 id="expressive">Expressive</h2>
 <p>Write what the screen means, in the words of the product, and let the
 compiler derive the rest.</p>
@@ -1379,15 +1491,17 @@ a <code>crui::match</code> that misses one stops the build.</p>
 <pre tabindex="0"><code><span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
   {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">240</span> * px}},
   <span class="t">crui::dropdown</span>({
-    .options  = <span class="t">crui::options_of</span>&lt;drink&gt;,
-    .selected = <span class="t">crui::bind</span>(chosen),
-    .width    = <span class="n">140</span> * px,
+    .ext_click_area = <span class="n">6</span>,  <span class="c">// a finger may press beside the box</span>
+    .options        = <span class="t">crui::options_of</span>&lt;drink&gt;,
+    .selected       = <span class="t">crui::bind</span>(chosen),
+    .size           = {<span class="n">140</span> * px, <span class="n">36</span> * px},
   }),
   stepper&lt;cups&gt;(cups_text),
   <span class="t">crui::slider</span>({
-    .range = {<span class="n">1</span>, <span class="n">5</span>},
-    .value = <span class="t">crui::bind</span>(bold),
-    .width = <span class="n">200</span> * px,
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">1</span>, <span class="n">5</span>},
+    .value          = <span class="t">crui::bind</span>(bold),
+    .width          = <span class="n">200</span> * px,
   }),                                                        <span class="c">// follows, and writes back</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(dose)}),                   <span class="c">// a quantity shows its unit: &quot;18 g&quot;</span>
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(needed, <span class="s">&quot;{} g in all&quot;</span>)}),  <span class="c">// a format shows the number only</span>
@@ -1490,11 +1604,13 @@ palette or a dark mode.</p>
 <span class="c">// state to the labels, which style themselves for it.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">crui::button</span>(
   {
+    .flex_align    = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow     = <span class="s">&quot;row&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
+    .width         = <span class="n">100</span> * pct,
     .style = {
       .bg_color = tok.color.row,
+      .height   = tok.size.target,
       .pad_all  = tok.space.edge,
       .radius   = tok.radius.row,
     },
@@ -1525,9 +1641,18 @@ and a piece can move to a file of its own.</p>
 <pre tabindex="0"><code><span class="c">// The buttons that choose the page.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">crui::column</span>(
   {.size = {<span class="n">80</span> * px, <span class="n">240</span> * px}},
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::home; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Home&quot;</span>})),
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::settings; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Settings&quot;</span>})),
-  <span class="t">crui::button</span>({.on_clicked = [] { current = page::about; }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;About&quot;</span>}))
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::home; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Home&quot;</span>})
+  ),
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::settings; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Settings&quot;</span>})
+  ),
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">80</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { current = page::about; }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;About&quot;</span>})
+  )
 );
 
 <span class="c">// The page that follows `current`, and a banner above it while the device is offline.</span>
@@ -1560,11 +1685,13 @@ keeps it so.</p>
 <span class="c">// state to the labels, which style themselves for it.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> track_row = <span class="t">crui::button</span>(
   {
+    .flex_align    = {<span class="s">&quot;start&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>},
     .flex_flow     = <span class="s">&quot;row&quot;</span>,
-    .size          = {<span class="n">100</span> * pct, <span class="t">crui::size_content</span>},
     .state_trickle = true,
+    .width         = <span class="n">100</span> * pct,
     .style = {
       .bg_color = tok.color.row,
+      .height   = tok.size.target,
       .pad_all  = tok.space.edge,
       .radius   = tok.radius.row,
     },

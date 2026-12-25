@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -157,7 +158,10 @@ screen. This is the click counter of the button examples.</p>
     .flex_flow = <span class="s">&quot;column&quot;</span>,
     .style     = {.flex_cross_place = <span class="s">&quot;center&quot;</span>, .pad_row = tok.gap.md},
   },
-  <span class="t">crui::button</span>({.on_clicked = &amp;count_click}, <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Click me&quot;</span>})),
+  <span class="t">crui::button</span>(
+    {.style = original_sizes, .on_clicked = &amp;count_click},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Click me&quot;</span>})
+  ),
   <span class="t">crui::label</span>({.text = <span class="t">crui::bind</span>(clicks, <span class="s">&quot;Clicks: {}&quot;</span>)})
 );
 </code></pre>

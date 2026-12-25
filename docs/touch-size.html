@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Large enough for a finger: CppReflectUI</title>
+<meta name="description" content="The compiler checks that everything a finger presses is large enough to hit. A button that is too low stops the build, and the message says how low it is and what to write.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/touch-size.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Large enough for a finger: CppReflectUI">
+<meta property="og:description" content="The compiler checks that everything a finger presses is large enough to hit. A button that is too low stops the build, and the message says how low it is and what to write.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/touch-size.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Large enough for a finger: CppReflectUI", "description": "The compiler checks that everything a finger presses is large enough to hit. A button that is too low stops the build, and the message says how low it is and what to write.", "url": "https://cppreflectui.github.io/docs/touch-size.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="touch-size.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html" aria-current="page">Large enough for a finger</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="large-enough-for-a-finger">Large enough for a finger</h1>
+<p>The compiler checks that everything a finger presses is large enough
+to hit. A button that is too low stops the build, and the message says
+how low it is and what to write.</p>
+<p>Header: <code>&lt;crui/crui.hpp&gt;</code>, the core.</p>
+<h2 id="the-smallest-example">The smallest example</h2>
+<p>There is nothing to write. This screen does not compile:</p>
+<figure class="code"><figcaption><span>tests/fail/touch_low.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A key that a finger misses.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::button</span>({.size = {<span class="n">96</span> * px, <span class="n">40</span> * px}}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Save&quot;</span>}));
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the button &#x27;Save&#x27; is too small for a finger: its height is 40 px. What a finger presses is at least 48 by 48 px (crui::touch_target). Give it a larger .size, or let the finger press around it: .ext_click_area = 4. If it must stay so, say why: .style = ... | crui::touch_unchecked&lt;&quot;sixteen keys share a small face&quot;&gt;.
+</code></pre>
+</figure>
+<h2 id="how-it-works">How it works</h2>
+<p>Where a tree is mounted, the compiler walks it once and works out the
+least width and height of each widget that takes a press. It reads what
+LVGL will read: the size that LVGL gives the kind of widget, the theme,
+the <code>.look</code>, the <code>.style</code>, and the widget's own
+properties. Both must be at least 48 px. That is the 48 dp of Material
+Design; WCAG 2.2 asks for at least 24 px (<a
+href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">2.5.8</a>).</p>
+<ul>
+<li><strong>What takes a press</strong> is a button, a slider, a switch,
+a checkbox, a dropdown, a roller, a text area, a spinbox, an arc and an
+image button, and any other widget with <code>.checkable</code> or with
+a handler of a press, such as <code>.on_clicked</code>.
+<code>.clickable = false</code> takes a widget out: an arc that only
+shows a number is one.</li>
+<li><strong>The area around a widget counts.</strong>
+<code>.ext_click_area = 20</code> lets a finger press 20 px beside a
+widget on each side, and the widget looks as before. LVGL gives a slider
+and an arc a little of it.</li>
+<li><strong>What the compiler cannot tell is an error too</strong>,
+until the code says the size: a widget as large as its text, a part of
+the screen, what a row has left over, a size that follows a state.</li>
+<li><strong>It costs the program nothing.</strong> The check is gone
+when the compiler is done.</li>
+</ul>
+<p>LVGL's own switch is 30 px high and its slider 13 px, so each needs a
+word: a size, or an <code>.ext_click_area</code>. A button of <a
+href="themes.html">Signal</a> is 48 px high and wide, so it needs
+none.</p>
+<h2 id="say-the-size">Say the size</h2>
+<p>A size in pixels says it all:
+<code>.size = {96 * px, 48 * px}</code>. For a widget that is as large
+as its text, or takes what a row has left, say the least size in its
+look, its style or the theme, and the layout stays free:
+<code>min_width</code> and <code>min_height</code>. A row that puts its
+children in the middle needs the height itself: LVGL puts them at the
+top of a row that is as high as its content, also when
+<code>min_height</code> makes it higher. This is a thin slider that a
+finger still hits:</p>
+<figure class="code"><figcaption><span>examples/follow/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// How far along the track the dot is, in percent: the slider writes it.</span>
+<span class="k">constinit</span> <span class="t">crui::state</span> along{<span class="t">crui::percent</span>{<span class="n">25</span>}};
+
+<span class="k">constexpr</span> <span class="k">int</span> track = <span class="n">240</span>;  <span class="c">// px, the way the dot can go</span>
+<span class="k">constexpr</span> <span class="k">int</span> dot   = <span class="n">24</span>;   <span class="c">// px across</span>
+
+<span class="c">// Where the dot stands, and how well it is seen: the further, the fainter.</span>
+<span class="k">constinit</span> <span class="t">crui::computed</span> dot_x{
+  [](<span class="t">crui::percent</span> p) { <span class="k">return</span> p.value * (track - dot) / <span class="n">100</span> * px; }, along
+};
+<span class="k">constinit</span> <span class="t">crui::computed</span> dot_seen{
+  [](<span class="t">crui::percent</span> p) { <span class="k">return</span> <span class="t">crui::percent</span>{<span class="n">100</span> - p.value / <span class="n">2</span>}; }, along
+};
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::column</span>(
+  {.flex_align = {<span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>, <span class="s">&quot;center&quot;</span>}, .size = {<span class="n">320</span> * px, <span class="n">160</span> * px}},
+  <span class="t">crui::group</span>(
+    {.size = {track * px, dot * px}},
+    <span class="t">crui::group</span>({
+      .id    = <span class="s">&quot;dot&quot;</span>,
+      .size  = {dot * px, dot * px},
+      .x     = <span class="t">crui::bind</span>(dot_x),  <span class="c">// a position follows a state of a length</span>
+      .style = <span class="t">crui::style</span>({
+        .bg_color = sig.color.active,
+        .bg_opa   = <span class="t">crui::raw</span>(<span class="t">crui::opa::cover</span>),
+        .opa      = <span class="t">crui::bind</span>(dot_seen),  <span class="c">// a value of the widget&#x27;s own style follows a state too</span>
+        .radius   = sig.space._3,
+      }),
+    })
+  ),
+  <span class="t">crui::slider</span>({
+    .ext_click_area = <span class="n">20</span>,  <span class="c">// a finger may press beside the thin bar</span>
+    .range          = {<span class="n">0</span>, <span class="n">100</span>},
+    .value          = <span class="t">crui::bind</span>(along),
+    .width          = track * px,
+  })
+);
+</code></pre>
+</figure>
+<h2 id="name-the-size-for-your-panel">Name the size for your panel</h2>
+<p>The compiler counts pixels and does not know how large they are on
+your panel. A fingertip needs about 9 mm. On a dense panel that is more
+than 48 px, so the program says the number once, in the header that
+every file with a tree includes. The watch has 466 px on 1.75 inches,
+and 9 mm are 94 px:</p>
+<figure class="code"><figcaption><span>examples/watch/design/design.hpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// What a finger presses is 9 mm on the watch&#x27;s panel: the compiler checks each control against it.</span>
+<span class="k">template</span> &lt;&gt;
+inline <span class="k">constexpr</span> <span class="k">auto</span> <span class="t">crui::touch_target</span>&lt;<span class="t">crui::override</span>&gt; = watch::tok.size.target;
+
+<span class="k">namespace</span> watch {
+<span class="c">// The keys of the calculator and of the password are smaller: size.key, 6.7 mm.</span>
+inline <span class="k">constexpr</span> <span class="k">auto</span> small_key =
+  <span class="t">crui::touch_unchecked</span>&lt;<span class="s">&quot;sixteen keys and a result share the round face&quot;</span>&gt;;
+}  <span class="c">// namespace watch</span>
+</code></pre>
+</figure>
+<p>A file that does not include that header is checked with 48 px, and
+nothing says so.</p>
+<h2 id="say-why-a-widget-is-small">Say why a widget is small</h2>
+<p><code>crui::touch_unchecked&lt;"why"&gt;</code> says that a widget is
+small on purpose, for itself and for the widgets in it. The reason stays
+in the code for the next reader. An empty reason does not compile. The
+keys of the watch's calculator are 70 px, 6.7 mm on its panel, because
+sixteen of them and the result must fit a round face: they carry
+<code>small_key</code> from the code above, joined to their look with
+<code>|</code>.</p>
+<p>It holds in every state, so it stands beside <code>crui::on</code>,
+not in it, and a theme cannot hold it.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p>A button that is as large as its text:</p>
+<figure class="code"><figcaption><span>tests/fail/touch_content.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A button as large as its text.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::button</span>(<span class="t">crui::label</span>({.text = <span class="s">&quot;Save&quot;</span>}));
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the compiler cannot tell whether the button &#x27;Save&#x27; is large enough for a finger: its width and its height depend on what it holds. What a finger presses is at least 48 by 48 px (crui::touch_target). Say its size, .size = {96 * crui::px, 48 * crui::px}, or the least one: .min_width and .min_height in its style, its look or its theme. If it must stay so, say why: .style = ... | crui::touch_unchecked&lt;&quot;sixteen keys share a small face&quot;&gt;.
+</code></pre>
+</figure>
+<p>A box that takes a press through a handler:</p>
+<figure class="code"><figcaption><span>tests/fail/touch_handler.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="c">// A box takes a press when it has a handler of one.</span>
+<span class="k">#include</span> <span class="s">&lt;crui/crui.hpp&gt;</span>
+
+<span class="k">using</span> <span class="k">namespace</span> <span class="t">crui::units</span>;
+
+<span class="k">constexpr</span> <span class="k">auto</span> ui = <span class="t">crui::group</span>(<span class="t">crui::box</span>({.id = <span class="s">&quot;key&quot;</span>, .size = {<span class="n">30</span> * px, <span class="n">36</span> * px}, .on_clicked = [] {}}));
+
+<span class="k">void</span> build(<span class="t">crui::obj</span> screen) { <span class="t">crui::place</span>&lt;ui&gt;(screen); }
+</code></pre>
+</figure>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: static assertion failed: crui: the obj &#x27;key&#x27; is too small for a finger: its width is 30 px and its height is 36 px. What a finger presses is at least 48 by 48 px (crui::touch_target). Give it a larger .size, or let the finger press around it: .ext_click_area = 9. If it must stay so, say why: .style = ... | crui::touch_unchecked&lt;&quot;sixteen keys share a small face&quot;&gt;.
+</code></pre>
+</figure>
+<p>The other mistakes are the tests <code>touch_*</code> of
+<code>tests/fail/</code>: an <code>.ext_click_area</code> that is not
+enough, a size that follows a state, what a row has left, a part of the
+screen or of a parent, a limit that is not known, a statement in a theme
+or in <code>crui::on</code>, and a <code>crui::touch_target</code> that
+is no number of pixels.</p>
+<h2 id="what-it-does-not-check">What it does not check</h2>
+<p>The check reads a constant tree. It says nothing about these, and
+gives no message for them:</p>
+<ul>
+<li>The parts of a widget that are pressed one by one: the keys of a
+keyboard and a button matrix, the days of a calendar, the cells of a
+table, the tabs of a tab view, the entries of a list, the rows of a
+roller and of an open dropdown.</li>
+<li>Whether the finger can reach the area: LVGL gives a press to a child
+only inside its parent, another widget may lie over it, and two areas
+made with <code>.ext_click_area</code> may overlap.</li>
+<li>The space between two widgets that a finger presses.</li>
+<li>A size that a style sets for one state only, such as a smaller
+button while it is pressed, and <code>transform_scale</code>.</li>
+<li>A cell of a grid that stretches its widget: the compiler takes the
+widget's own size.</li>
+<li>What the program changes later: <code>view.set({...})</code>, a
+widget made at run time, a document of <code>crui::runtime</code>, a
+handler added to a widget that has none in the tree, a task that waits
+for <code>clicked</code>, and everything done through
+<code>raw()</code>.</li>
+<li>A tree mounted in a widget that is no screen, and a page of another
+file: a size of 100 percent counts as the whole screen.</li>
+<li>The panel: how many millimetres a pixel is.</li>
+</ul>
+<h2 id="turn-it-off">Turn it off</h2>
+<p>A program without a touch panel, turned by a knob or by keys, sets
+the key <code>rules.small_touch_targets</code> of the <a
+href="settings.html">settings file</a> to <code>true</code>:</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;rules&quot;: {&quot;small_touch_targets&quot;: true}}
+</code></pre>
+</figure>
+<h2 id="what-it-costs">What it costs</h2>
+<p>At run time nothing. At compile time the walk is part of every file
+that mounts a tree; <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/app-rules.md#what-touch-size-costs">the
+research note</a> has the measurements.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><a href="rules.html#checked-12"><code>checked-12</code></a>: Give
+everything a finger presses a size, or a least size in its look:
+<code>.size</code>, <code>min_width</code> and
+<code>min_height</code>.</li>
+<li><a href="rules.html#checked-13"><code>checked-13</code></a>: Let the
+finger press around a thin widget with <code>.ext_click_area</code>; use
+<code>crui::touch_unchecked</code> only when there is no room.</li>
+</ul>
+<h2 id="names">Names</h2>
+<p><code>crui::touch_target</code> and
+<code>crui::touch_unchecked</code>, both in the core.</p>
+
+    <p class="doc-source"><a href="touch-size.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/touch-size.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -86,6 +86,7 @@
 <li><a href="../docs/themes.html">Themes</a></li>
 <li><a href="../docs/looks.html">Looks</a></li>
 <li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
 <li><a href="../docs/fonts.html">Fonts</a></li>
 <li><a href="../docs/icons.html">Icons</a></li>
 <li><a href="../docs/images.html">Images</a></li>
@@ -230,7 +231,10 @@ room is part of the object, nothing is allocated, and nothing overflows.
 <figure class="code"><figcaption><span>examples/navigation/main.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="c">// What the menu opens takes the menu&#x27;s place: the way back from the torch is the home screen.</span>
 <span class="k">constexpr</span> <span class="k">auto</span> menu = <span class="t">crui::column</span>(
-  <span class="t">crui::button</span>({.on_clicked = [] { nav.replace(screen::torch); }}, <span class="t">crui::label</span>({.text = <span class="s">&quot;Torch&quot;</span>}))
+  <span class="t">crui::button</span>(
+    {.size = {<span class="n">96</span> * px, <span class="n">48</span> * px}, .on_clicked = [] { nav.replace(screen::torch); }},
+    <span class="t">crui::label</span>({.align = <span class="s">&quot;center&quot;</span>, .text = <span class="s">&quot;Torch&quot;</span>})
+  )
 );
 
 <span class="c">// A message comes over whatever screen is open, and the way back from it is that screen.</span>
