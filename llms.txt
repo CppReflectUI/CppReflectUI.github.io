@@ -116,6 +116,7 @@ Every page below is Markdown. Most code blocks come from files that the project'
 
 ## Choosing CppReflectUI
 
+- [What is checked, and where](https://cppreflectui.github.io/docs/evidence.md): CppReflectUI is meant to show that C++26, reflection above all, can build user interface software that the compiler and end-to-end tests check. This page lists each check behind that claim, the file that holds it and the job that runs it, so that you can open them and judge.
 - [CppReflectUI and Qt](https://cppreflectui.github.io/docs/compare-qt.md): Choosing between CppReflectUI and Qt Quick or Qt for MCUs for a device screen: what each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose Qt.
 - [CppReflectUI and Slint](https://cppreflectui.github.io/docs/compare-slint.md): Choosing between CppReflectUI and Slint for a device screen: what each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose Slint.
 - [CppReflectUI and TouchGFX, emWin and Embedded Wizard](https://cppreflectui.github.io/docs/compare-touchgfx.md): Choosing between CppReflectUI and the three UI tools that microcontroller teams meet most: TouchGFX, SEGGER emWin and Embedded Wizard. What each costs, how you write it, where it runs, what CppReflectUI lacks, and when to choose one of them.

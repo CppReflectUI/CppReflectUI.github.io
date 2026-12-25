@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>What is checked, and where: CppReflectUI</title>
+<meta name="description" content="CppReflectUI is meant to show that C++26, reflection above all, can build user interface software that the compiler and end-to-end tests check. This page lists each check behind that claim, the file that holds it and the job that runs it, so that you can open them and judge.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/evidence.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="What is checked, and where: CppReflectUI">
+<meta property="og:description" content="CppReflectUI is meant to show that C++26, reflection above all, can build user interface software that the compiler and end-to-end tests check. This page lists each check behind that claim, the file that holds it and the job that runs it, so that you can open them and judge.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/evidence.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "What is checked, and where: CppReflectUI", "description": "CppReflectUI is meant to show that C++26, reflection above all, can build user interface software that the compiler and end-to-end tests check. This page lists each check behind that claim, the file that holds it and the job that runs it, so that you can open them and judge.", "url": "https://cppreflectui.github.io/docs/evidence.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="evidence.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/evidence.html" aria-current="page">What is checked, and where</a></li>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="what-is-checked-and-where">What is checked, and where</h1>
+<p>CppReflectUI is meant to show that C++26, reflection above all, can
+build user interface software that the compiler and end-to-end tests
+check. This page lists each check behind that claim, the file that holds
+it and the job that runs it, so that you can open them and judge.</p>
+<p>Header: none of its own.</p>
+<p>The jobs named below are in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/.github/workflows/ci.yml">ci.yml</a>, which runs on a pull
+request and on a push to main, and in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/.github/workflows/nightly.yml">nightly.yml</a>, which runs
+every night. This page does not say whether the last run passed: see the
+runs of <a
+href="https://github.com/CppReflectUI/CppReflectUI/actions/workflows/ci.yml">ci</a>
+and of <a
+href="https://github.com/CppReflectUI/CppReflectUI/actions/workflows/nightly.yml">nightly</a>.
+A pull request that changes only <code>site/</code> or Markdown skips
+the jobs of <code>ci.yml</code>.</p>
+<h2 id="checked-by-the-compiler-in-your-program">Checked by the
+compiler, in your program</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">What</th>
+<th scope="col">How it is proved</th>
+<th scope="col">Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A mistake stops the build with a message that says the fix</td>
+<td>More than 550 compile-fail tests in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail">tests/fail</a>, each a file that must not compile
+and the text its error must contain, registered in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/CMakeLists.txt">tests/CMakeLists.txt</a></td>
+<td><code>ci.yml</code> job <code>compile-errors</code>: on both LVGL
+versions and with the sanitizers' flags</td>
+</tr>
+<tr>
+<td>A misspelled widget id or LVGL value name</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/unknown_id.cpp">unknown_id.cpp</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/enumerator_unknown_name.cpp">enumerator_unknown_name.cpp</a></td>
+<td><code>compile-errors</code></td>
+</tr>
+<tr>
+<td>A <code>crui::match</code> with a case missing</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/match_missing_case.cpp">match_missing_case.cpp</a></td>
+<td><code>compile-errors</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>These rules are strict unless the program's <a
+href="settings.html">settings file</a> relaxes them:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Rule</th>
+<th scope="col">Test of the refusal</th>
+<th scope="col">Key that turns it off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A state says what its number is: a quantity, a counter or a named
+type, not a plain integer</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/state_plain_int.cpp">state_plain_int.cpp</a></td>
+<td><code>rules.raw_integer_state</code></td>
+</tr>
+<tr>
+<td>A style takes a design token, or a value marked
+<code>crui::raw</code></td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/style_needs_token.cpp">style_needs_token.cpp</a></td>
+<td><code>rules.raw_style_values</code></td>
+</tr>
+<tr>
+<td>Text of a mounted tree has the contrast of WCAG 2.2; what the
+compiler cannot judge needs a statement. It reads constant trees only:
+<a href="contrast.html#what-it-does-not-check">what it does not
+check</a></td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/contrast_low.cpp">contrast_low.cpp</a> and
+the other <code>contrast_*</code> tests</td>
+<td><code>rules.unreadable_text</code></td>
+</tr>
+<tr>
+<td>What a finger presses in a mounted tree is at least
+<code>crui::touch_target</code> wide and high (48 px unless the program
+names its own); what the compiler cannot work out needs a size or a
+stated reason. It reads constant trees only: <a
+href="touch-size.html">what it does not see</a></td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/touch_low.cpp">touch_low.cpp</a> and the
+other <code>touch_*</code> tests; <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/touch_size.cpp">touch_size.cpp</a> compares the result
+with a running LVGL</td>
+<td><code>rules.small_touch_targets</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A way back is checked for a program whose screens are a <a
+href="navigation.html"><code>crui::navigator</code></a>:
+<code>crui::shown</code> of a navigator without the gesture that goes
+back does not compile (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/navigator_no_back.cpp">navigator_no_back.cpp</a>). A
+program that switches pages from a <code>crui::state</code> gets no such
+check. <strong>"The text fits its widget" and "the font holds every
+character of a fixed text" are not built in the compiler</strong>: <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/research/app-rules.md">the
+research note</a> keeps them. At run time a scenario fails when a label
+on the screen holds a character its font cannot draw (<a
+href="scenarios.html#what-must-hold-all-the-way"><code>crui::undrawn_text</code></a>);
+the watch's scenarios all watch for it.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">What</th>
+<th scope="col">How it is proved</th>
+<th scope="col">Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A product can forbid allocation, threads, files or floating point in
+CppReflectUI's parts (<a href="settings.html">Settings</a>). It does not
+see your own <code>malloc</code> or <code>std::thread</code></td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/restrict_from_file.cpp">restrict_from_file.cpp</a>
+and the other <code>restrict_*</code> tests; the test
+<code>settings_zero_cost</code> compares the objects with and without
+the restrictions</td>
+<td><code>compile-errors</code>; <code>host</code></td>
+</tr>
+<tr>
+<td>A precondition on a value the compiler knows fails the build</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/units_negative_time.cpp">units_negative_time.cpp</a>,
+and <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/fail/units_negative_time_folded.cpp">the same call
+inside an expression</a>, which GCC 16.2 would otherwise fold without
+its contract</td>
+<td><code>compile-errors</code></td>
+</tr>
+<tr>
+<td>A precondition broken while the program runs stops it</td>
+<td>Tests that expect the violation (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/expect_violation.cmake">expect_violation.cmake</a>), such
+as <code>lists_violation_*</code>; on Arm, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/arm_violation.cpp">arm_violation.cpp</a></td>
+<td><code>ci.yml</code> job <code>host</code>; <code>nightly.yml</code>
+job <code>arm</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="checked-by-running">Checked by running</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">What</th>
+<th scope="col">How it is proved</th>
+<th scope="col">Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Warnings are errors
+(<code>-Wall -Wextra -Wpedantic -Werror</code>)</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/cmake/quality.cmake">cmake/quality.cmake</a></td>
+<td>the targets that link <code>cppreflectui_warnings</code>, such as
+the run-time tests, in every job that builds them</td>
+</tr>
+<tr>
+<td>Memory errors and undefined behaviour</td>
+<td>AddressSanitizer and UndefinedBehaviorSanitizer, presets in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/CMakePresets.json">CMakePresets.json</a></td>
+<td><code>ci.yml</code> job <code>host</code>
+(<code>host-v96-asan</code>); <code>nightly.yml</code> job
+<code>host</code> (<code>host-v10-asan</code>)</td>
+</tr>
+<tr>
+<td>Data races, on Linux</td>
+<td>ThreadSanitizer</td>
+<td><code>ci.yml</code> job <code>tsan-threads</code>, two tests
+(<code>ui_scheduler</code>, <code>task</code>); <code>nightly.yml</code>
+job <code>host</code>, every test but the compile-fail ones</td>
+</tr>
+<tr>
+<td>Static analysis</td>
+<td>GCC's <code>-fanalyzer</code>. It leaves out the two ports of other
+frameworks, the Signal font library, the examples <code>bounce</code>,
+<code>coffee</code> and <code>watch</code>, and some test files</td>
+<td><code>ci.yml</code> job <code>host</code>
+(<code>host-v96-analyze</code>)</td>
+</tr>
+<tr>
+<td>Both LVGL versions</td>
+<td>The same tests on v9.6.1 and on a pinned commit of v10</td>
+<td><code>ci.yml</code> job <code>host</code></td>
+</tr>
+<tr>
+<td>No exceptions, no RTTI</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/no_exceptions.cpp">no_exceptions.cpp</a> is built
+with <code>-fno-exceptions -fno-rtti</code></td>
+<td><code>ci.yml</code> job <code>host</code></td>
+</tr>
+<tr>
+<td>Complexity 8 or less for every function, CRAP 8 or less for those
+that run</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/crap.py">tools/crap.py</a> over a coverage
+build</td>
+<td><code>ci.yml</code> job <code>crap</code></td>
+</tr>
+<tr>
+<td>Fuzzing</td>
+<td>libFuzzer on the <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/json_reader.cpp">JSON reader</a>
+for one minute on a pull request. At night half an hour on it, and five
+minutes each on the <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/mp3_file.cpp">MP3 reader</a>, the
+<a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/ical.cpp">calendar reader</a> and the <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/route_answer.cpp">route answer</a></td>
+<td><code>fuzz-json</code> in both workflows</td>
+</tr>
+<tr>
+<td>Inputs of earlier fuzzing stay handled</td>
+<td>The corpora of documents, JSON, MCP messages and MCP streams are
+replayed as tests (<code>fuzz_corpus_*</code>). The AFL++ targets
+themselves (<a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/afl.sh">fuzz/afl.sh</a>) are run by
+hand</td>
+<td><code>ci.yml</code> job <code>host</code></td>
+</tr>
+<tr>
+<td>The tests notice a changed line</td>
+<td>Mutation testing of the lines of <code>include/crui</code> changed
+since the last night that judged every mutant (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/mutation.py">tools/mutation.py</a>). A surviving mutant
+is listed on an issue and fails nothing; for the largest headers only
+mutants that swap an operator or a number are judged (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/mutation_tests.json">tools/mutation_tests.json</a>)</td>
+<td><code>nightly.yml</code> jobs <code>mutation</code>,
+<code>mutation-report</code></td>
+</tr>
+<tr>
+<td>Compile cost does not creep up</td>
+<td>Valgrind counts the compiler's instructions for 15 probe files (<a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/metrics/probes.json">probes.json</a>); a rise past the
+limit fails the night</td>
+<td><code>nightly.yml</code> jobs <code>cost</code>,
+<code>cost-collect</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>End-to-end tests drive the program as its user does:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">What</th>
+<th scope="col">How it is proved</th>
+<th scope="col">Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="scenarios.html">Scenarios</a>: a test moves a finger and a
+bezel, and says each step and expectation as a sentence</td>
+<td>The watch runs 63 of them from <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/scenarios">examples/watch/scenarios</a>, one
+test each, listed in <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/CMakeLists.txt">its
+CMakeLists.txt</a>. The clock is moved by the test, on a host</td>
+<td><code>ci.yml</code> job <code>host</code>; the report is on the page
+of the <code>host-v96</code> run</td>
+</tr>
+<tr>
+<td>What is drawn does not change unnoticed</td>
+<td>35 reference pictures in <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/ref">tests/ref</a>, and
+pictures of the watch and of the documentation compared byte for byte
+with <a
+href="https://github.com/CppReflectUI/CppReflectUI/tree/main/docs/media">docs/media</a>.
+Some, the watch's among them, are compared on LVGL v9.6.1 only</td>
+<td><code>ci.yml</code> job <code>host</code></td>
+</tr>
+<tr>
+<td>The logic of the watch and of its board port that needs no screen or
+no board, such as the route, the calendar reader and the MP3 reader</td>
+<td>Tests built for the host by <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/CMakeLists.txt">the watch's
+CMakeLists.txt</a></td>
+<td><code>ci.yml</code> job <code>host</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="checked-for-a-device">Checked for a device</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">What</th>
+<th scope="col">How it is proved</th>
+<th scope="col">Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A slice of the library runs on an Arm Cortex-M4, <strong>emulated by
+QEMU</strong>, with contracts on and no exception run time linked</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/mcu/slice.cpp">slice.cpp</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/arm-run.sh">tools/arm-run.sh</a></td>
+<td><code>nightly.yml</code> job <code>arm</code></td>
+</tr>
+<tr>
+<td>Its flash, static RAM and LVGL heap do not grow unnoticed</td>
+<td>Probes of kind <code>size</code> in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/metrics/probes.json">probes.json</a>, judged in bytes (<a
+href="targets.html#the-size-budget">Targets</a>)</td>
+<td><code>nightly.yml</code> job <code>cost-collect</code></td>
+</tr>
+<tr>
+<td>The stack of one run-time <code>set</code> stays within 4 KB, and a
+pull request may not raise it past the limit of its probe</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/stack_pr.sh">tools/stack_pr.sh</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/stack_budget.py">tools/stack_budget.py</a></td>
+<td><code>ci.yml</code> job <code>set-stack</code>;
+<code>nightly.yml</code> job <code>arm</code></td>
+</tr>
+<tr>
+<td>The watch builds for the ESP32-S3 with ESP-IDF at one commit, and
+its flash, RAM and extra RAM are judged in bytes</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/esp32s3-run.sh">tools/esp32s3-run.sh</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/ports/esp32s3_amoled_175">ports/esp32s3_amoled_175</a></td>
+<td><code>nightly.yml</code> jobs <code>esp32s3</code>,
+<code>cost-collect</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nothing in CI runs on a real board.</strong> The ESP32-S3
+port is built, not run, and not built at all for a pull request. A board
+is tried by hand over its USB console, for example with <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/board_screen.py">tools/board_screen.py</a>. The sizes are
+judged the night after a change, not before its merge. See <a
+href="targets.html">Targets</a>.</p>
+<h2 id="c26-in-use">C++26 in use</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Feature</th>
+<th scope="col">What it buys you</th>
+<th scope="col">Where to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reflection over LVGL's C declarations</td>
+<td>Properties and their setters are found, not written by hand, so what
+LVGL declares is what you can set. The test <code>reference_data</code>
+fails when the committed <a
+href="https://github.com/CppReflectUI/CppReflectUI/tree/main/docs/reference">reference</a>
+differs</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/detail/api.hpp">detail/api.hpp</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/props.hpp">props.hpp</a></td>
+</tr>
+<tr>
+<td><code>std::meta::define_aggregate</code></td>
+<td>The property list of a widget is a real struct: you write designated
+initializers and a wrong member does not compile</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/props.hpp">props.hpp</a></td>
+</tr>
+<tr>
+<td>Reflection over your enumerators</td>
+<td>A <code>crui::match</code> that leaves a case out is a compile error
+that names the case</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/match.hpp">match.hpp</a></td>
+</tr>
+<tr>
+<td>Expansion statements (<code>template for</code>)</td>
+<td>Code for each member of your token file or look, with no
+registration</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/tokens.hpp">tokens.hpp</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/look.hpp">look.hpp</a></td>
+</tr>
+<tr>
+<td>Contracts (<code>pre</code>, <code>contract_assert</code>)</td>
+<td>A broken precondition is a build error or a stop, not silent
+behaviour</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/navigator.hpp">navigator.hpp</a></td>
+</tr>
+<tr>
+<td><code>#embed</code></td>
+<td>Your token files, typefaces and pictures go into the compiler as
+they are, with no generator step</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/signal.hpp">signal.hpp</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/theme/main.cpp">examples/theme</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/images/main.cpp">examples/images</a></td>
+</tr>
+<tr>
+<td><code>std::meta::substitute</code>, with <code>consteval</code> of
+C++20</td>
+<td>Glyphs and pictures are drawn and decoded while the program
+compiles, each in an evaluation of its own</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/font.hpp">font.hpp</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/image.hpp">image.hpp</a></td>
+</tr>
+<tr>
+<td>Annotations (<code>[[=...]]</code>)</td>
+<td>A row type and the settings struct carry their own captions and
+descriptions</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/repeat.hpp">repeat.hpp</a>, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/config.hpp">config.hpp</a></td>
+</tr>
+<tr>
+<td><code>= delete("reason")</code></td>
+<td>A call without its header says which <code>#include</code> to
+add</td>
+<td><a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/include/crui/detail/missing.hpp">detail/missing.hpp</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>GCC 16.2 or newer only</strong>, with
+<code>-std=c++26 -freflection</code>. Upstream Clang cannot compile the
+code, so clang-tidy does not run on it. Editors read <a
+href="editor-support.html">stub headers</a>, which are not the
+implementation.</li>
+<li><strong>No precompiled header</strong> that holds CppReflectUI's
+headers: with GCC 16.2 it silently drops the precondition checks of
+templates (<a
+href="https://gcc.gnu.org/bugzilla/show_bug.cgi?id=128909">GCC bug
+128909</a>). No check in a user's build finds this.</li>
+<li><strong>Work-arounds for GCC bugs</strong> are in the code: 128870
+(the Arm build turns one optimisation off, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/cmake/arm/toolchain.cmake">toolchain.cmake</a>), 123970 (no
+structured binding pack in run-time code, held by <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tests/lto.cpp">lto.cpp</a>) and 128871 (a coroutine header of
+the browser build, <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/wasm/fix-coroutine.sh">fix-coroutine.sh</a>).
+CppReflectUI's <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/CLAUDE.md">CLAUDE.md</a> says when each is
+used.</li>
+<li><strong>A consteval function has no run-time coverage.</strong> It
+is tested by <code>static_assert</code> and compile-fail tests, and its
+CRAP is not measured.</li>
+<li><strong>Early</strong>: a 0.x preview whose names can change (<a
+href="stability.html">Stability and versions</a>).</li>
+<li><strong>What a check does not cover is not proved.</strong> A green
+build says nothing about a text changed at run time, a panel in
+sunlight, or behaviour on a board.</li>
+</ul>
+
+    <p class="doc-source"><a href="evidence.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/evidence.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
