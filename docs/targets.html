@@ -430,11 +430,17 @@ reads the console for that time, moves a finger across the screen every
 quarter of a minute, and fails when the chip restarted, the program
 crashed or the console fell silent. It follows one number of the
 console, here the free memory, and says the least it saw, so a leak
-shows as a falling number. The watch says that number once a minute. It
-prints counts and never a line of the console.</p>
+shows as a falling number. The watch says that number once a minute: it
+counts the part of the chip's own RAM that the radios and the card can
+use, which is about 8 KB less than all of its free RAM.
+<code>--refuse "E \(\d+\)"</code> fails the run on a line with that
+pattern, here an error of ESP-IDF: a driver that fails and goes on
+restarts nothing. It prints counts and never a line of the console.</p>
 <p>Wi-Fi beside Bluetooth needs the chip's own RAM, so the display sends
 its pieces from two buffers of 20 lines each and Wi-Fi runs as a station
-with few buffers; <code>docs/research/watch-live-data.md</code> has the
+with few buffers. A connection takes all but about 50 bytes of the part
+a bus can use, so the port keeps the one sector the card is read through
+from the start; <code>docs/research/watch-live-data.md</code> has the
 measurements.</p>
 <h2 id="a-browser">A browser</h2>
 <p><code>examples/wasm</code> is an interactive application built for
