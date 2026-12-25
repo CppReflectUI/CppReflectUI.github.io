@@ -358,7 +358,9 @@ platform fills with the tiles around the centre of the view
 the map's source. Beside the clock stand four bars and the number of
 satellites the watch hears (<code>set_map_signal</code>). Without a fix
 the map stays at the last place the board kept and its dot is hollow;
-before any place was ever kept the page says NO PLACE YET. A finger
+before any place was ever kept the page says NO PLACE YET. While a tile
+of the view has not come the page says NO TILES YET on a line of its own
+under the time of day, or under the zoom while that is said. A finger
 moves the map, two fingers size and turn it (on release it glides to the
 nearest zoom), a double tap brings it a zoom nearer, the bezel changes
 the zoom both ways (the map says its zoom for a moment after each
@@ -1069,6 +1071,8 @@ alt="A map of an invented town, a dot at its centre, the time and the satellite 
 <span class="k">constinit</span> <span class="t">crui::state</span> kept_is_hidden{true};
 <span class="k">constinit</span> <span class="t">crui::state</span> heard{<span class="t">crui::counter</span>{}};
 <span class="k">constinit</span> <span class="t">crui::state</span> aim_is_hidden{true};
+<span class="c">// Whether no tile of the view is missing: where one is, the ground shows in its place.</span>
+<span class="k">constinit</span> <span class="t">crui::state</span> tiles_are_there{true};
 
 <span class="k">void</span> mark_the_place() {
   place_is_told  = placed;
@@ -1157,8 +1161,13 @@ map_point centre_now() {
   <span class="k">const</span> map_point centre = centre_now();
   <span class="k">const</span> tile_view view   = tiles_at(centre, across);
   <span class="k">int</span> laid               = <span class="n">0</span>;
-  <span class="k">for</span> (<span class="t">std::size_t</span> slot = <span class="n">0</span>; slot &lt; view.size(); ++slot)
-    laid += lay(slot, view[slot], centre) ? <span class="n">1</span> : <span class="n">0</span>;
+  <span class="k">bool</span> missing           = false;
+  <span class="k">for</span> (<span class="t">std::size_t</span> slot = <span class="n">0</span>; slot &lt; view.size(); ++slot) {
+    <span class="k">const</span> <span class="k">bool</span> there = lay(slot, view[slot], centre);
+    laid += there ? <span class="n">1</span> : <span class="n">0</span>;
+    missing |= view[slot].exists &amp;&amp; !there;  <span class="c">// beyond the world&#x27;s edge no tile ever comes</span>
+  }
+  tiles_are_there = !placed || !missing;  <span class="c">// with no place told the page says that instead</span>
   <span class="c">// No ground where the tiles cover the face: all there and not drawn smaller, they reach beyond the round</span>
   <span class="c">// face however it is turned.</span>
   <span class="k">if</span> (drawn_size.get().count &lt; own_size || laid &lt; tile_count)
@@ -1202,7 +1211,6 @@ map_point centre_now() {
 <span class="k">constinit</span> <span class="t">crui::state</span> zoom_unsaid{true};
 <span class="k">constinit</span> <span class="t">crui::state</span> zoom_is_said{false};
 <span class="k">constinit</span> <span class="k">int</span> zooms_said = <span class="n">0</span>;
-
 <span class="t">crui::task</span>&lt;&gt; say_the_zoom() {
   <span class="k">const</span> <span class="k">int</span> mine = ++zooms_said;
   <span class="t">std::snprintf</span>(zoom_reading, sizeof zoom_reading, <span class="s">&quot;ZOOM %d&quot;</span>, home.zoom + coarser());
@@ -1405,6 +1413,11 @@ map_point centre_now() {
     .hidden = <span class="t">crui::bind</span>(zoom_unsaid),
     .text   = <span class="t">crui::bind</span>(zoom_said),
     .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-zoom&quot;</span>&gt; | label_text,
+  }),
+  <span class="t">crui::label</span>({
+    .hidden = <span class="t">crui::bind</span>(tiles_are_there),
+    .text   = <span class="s">&quot;NO TILES YET&quot;</span>,
+    .style  = <span class="t">crui::look</span>&lt;<span class="s">&quot;map-cue&quot;</span>&gt; | label_text,
   }),
   <span class="t">crui::column</span>(
     {
