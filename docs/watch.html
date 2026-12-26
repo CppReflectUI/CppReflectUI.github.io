@@ -100,6 +100,7 @@
 <ul>
 <li><a href="../docs/application.html">Application and loop</a></li>
 <li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
+<li><a href="../docs/allocation-sites.html">Where a program allocates</a></li>
 <li><a href="../docs/input.html">A pointer</a></li>
 <li><a href="../docs/encoder.html">A rotary encoder</a></li>
 <li><a href="../docs/screen-rest.html">A screen that rests</a></li>
@@ -2089,7 +2090,10 @@ board's drivers, at the versions the project's
 <code>tools/esp32s3-run.sh</code> builds without flashing and prints the
 sizes of the program. The build fails when the image holds a sample text
 of the desk's watch that is not listed as known (<a
-href="shipped-text.html">Text that must not ship</a>).</p>
+href="shipped-text.html">Text that must not ship</a>). It also fails when
+its component or the board's starts to allocate at a place that is not
+listed (<a href="allocation-sites.html">Where a program
+allocates</a>).</p>
 <p>What the board fills in needs something beside it:</p>
 <ul>
 <li>The music comes from the card: format it as FAT32 and put MP3 files
