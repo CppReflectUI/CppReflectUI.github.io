@@ -200,7 +200,8 @@ that says which list to check.</p>
 and bytes. On a 32-bit board they were measured once, by hand: the 22
 screens of the watch on the ESP32-S3 used 78 to 96 percent of their
 blocks and none spilled (2026-12-26). No test of the repository runs on
-a 32-bit target yet.</li>
+a 32-bit target yet. The watch on that board is built with page
+memory.</li>
 <li>The allocator takes no lock: use it with <code>LV_USE_OS</code> off,
 LVGL's default.</li>
 <li><code>LV_MEM_ADR</code> and <code>LV_MEM_POOL_ALLOC</code> have no
