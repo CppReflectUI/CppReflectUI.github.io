@@ -196,8 +196,11 @@ header. With another LVGL ref the configure step stops with a message
 that says which list to check.</p>
 <h2 id="limits">Limits</h2>
 <ul>
-<li>The allowances are fitted on a 64-bit host. They are counted in
-pointers, and are not yet checked on a 32-bit board.</li>
+<li>The allowances are fitted on a 64-bit host and counted in pointers
+and bytes. On a 32-bit board they were measured once, by hand: the 22
+screens of the watch on the ESP32-S3 used 78 to 96 percent of their
+blocks and none spilled (2026-12-26). No test of the repository runs on
+a 32-bit target yet.</li>
 <li>The allocator takes no lock: use it with <code>LV_USE_OS</code> off,
 LVGL's default.</li>
 <li><code>LV_MEM_ADR</code> and <code>LV_MEM_POOL_ALLOC</code> have no
