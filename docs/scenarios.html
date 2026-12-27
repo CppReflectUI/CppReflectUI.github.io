@@ -245,6 +245,74 @@ as <a href="targets.html">the watch on its board</a> is.
 <code>--after</code> seconds after the port was opened (15 unless
 given): a test build waits for such a line, so that an image never
 starts a test by itself.</p>
+<h2 id="pictures-as-evidence">Pictures as evidence</h2>
+<p>A sentence that held is a claim; the screen at that moment is
+evidence. A scenario that is given a camera shows the screen as each
+step left it, and once more where an expectation did not hold:</p>
+<figure class="code"><div class="bar"><span>C++26</span></div>
+<pre tabindex="0"><code><span class="t">crui::scenario</span> s{<span class="s">&quot;A pull of the grid&quot;</span>, &amp;say, {.name = <span class="s">&quot;launcher_pull&quot;</span>, .camera = &amp;take_a_picture}};
+</code></pre>
+</figure>
+<p>The camera is a function of the program,
+<code>void (std::string_view name, int picture)</code>, and the scenario
+says a line for each picture it asked for:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>SCENARIO A pull of the grid
+JOURNEY launcher_pull
+STEP 1 Look at the watch face
+PASS The face shows the date and the time
+SCREEN 1 step
+STEP 2 Pull the grid to the right
+FAIL ALERTS is at the centre
+SCREEN 2 failure
+</code></pre>
+</figure>
+<p>A camera must leave the program as it found it: draw nothing, take
+nothing from LVGL's heap, let no time pass, and cost nothing between two
+pictures. On a host that is <code>crui::write_png(frame, path)</code> of
+<code>&lt;crui/png.hpp&gt;</code>, which writes what the display last
+drew into its <code>crui::frame</code>; a picture made of the widgets
+(<code>crui::write_png(screen, path)</code>) draws them again and
+allocates, so it is not for a camera. The picture's file is
+<code>&lt;name&gt;-&lt;picture&gt;.png</code>, which is why a scenario
+with a camera has a name. A step whose screen was shown already, because
+nothing ran since the newest picture, gets no second one.</p>
+<p><code>python3 tools/scenario_report.py --pictures &lt;directory&gt; --html report.html run.log</code>
+puts the pictures into the page itself, so the page is one file that can
+be sent; the Markdown report links them, and the JSON document of
+<code>--json</code> names each by its file and the SHA-256 of its bytes.
+A picture whose file is not there is said to be "not kept". The watch's
+desk runner takes them with
+<code>watch_scenarios --pictures &lt;directory&gt; &lt;scenario&gt;</code>.</p>
+<p>A device sends its pictures over the console: the camera prints the
+screen between the lines <code>SCREEN-BEGIN</code> and
+<code>SCREEN-END</code>, as runs of equal pixels, before the scenario
+says the <code>SCREEN</code> line, and
+<code>scenario_report.py --port &lt;serial port&gt; --pictures &lt;directory&gt;</code>
+writes each as the file its line names. Sending a screen takes seconds,
+in which the wearer's ten seconds of a resting screen would pass: the
+device's camera takes the time it needed off the program's clock, so
+that a journey with pictures is the journey without them. A picture that
+arrives broken is said and not kept. On the board of the watch that is
+<code>board::keep_the_screen()</code> once and
+<code>board::send_the_screen()</code> in the camera
+(<code>ports/esp32s3_amoled_175/watch/main/scenarios_main.cpp</code>).</p>
+<p>A build writes the report itself after its scenario tests, whether
+they passed or not:
+<code>cppreflectui_scenario_report(&lt;name&gt; RUNS &lt;directory&gt; OUT &lt;directory&gt; PICTURES &lt;directory&gt; AFTER &lt;test&gt;...)</code>
+adds a test that reads every <code>.log</code> the tests kept in
+<code>RUNS</code> and writes <code>report.html</code>,
+<code>run.json</code> and <code>run.xml</code> into <code>OUT</code>,
+with the commit of the source tree. The watch's is
+<code>examples/watch/scenario_report/report.html</code> in the build
+directory.</p>
+<p><code>JOURNEY</code> says the scenario's name in the program's list
+of journeys (<a href="features.html">Features and journeys</a>).
+<code>s.skipped("why")</code> says <code>SKIPPED why</code> in place of
+the steps for a scenario that is not run in this place, and
+<code>crui::say_run(&amp;say, commit, place)</code> says
+<code>RUN &lt;commit&gt; &lt;place&gt;</code> once before the
+scenarios.</p>
 <h2 id="what-must-hold-all-the-way">What must hold all the way</h2>
 <p>Some things must hold at every step, whatever the scenario is about.
 <code>s.throughout(sentence, &amp;check)</code> names one, with a
