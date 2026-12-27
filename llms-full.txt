@@ -4538,6 +4538,11 @@ Each font is drawn by the compiler in one file of its own, with only the charact
 Each step is a sentence and so is each expectation, and each scenario is a test of its own, `watch_scenario_<name>`.
 The job's page on CI shows the report of a run.
 
+The same journeys run on the board, in a test image of their own (`-DWATCH_SCENARIOS=ON` in `ports/esp32s3_amoled_175/watch`): the scenario sources are the ones of the desk, the clock is real, and the sentences come over the console into the same report.
+The test image starts no network, no phone link and no sound and keeps no setting, and it waits for the console line `g`, so the image a watch ships holds no test and no image starts one by itself.
+It runs the launcher's journeys so far, with a finger and a bezel of its own in place of the touch chip; the other journeys need sample data, pictures of the screen or kept settings, and stay on the desk until the test image has them.
+A flick stays on the desk as well: it lasts 50 ms from the press to the release, and the board takes 30 to 45 ms for one frame of the launcher while the grid is dragged.
+
 `examples/watch/main.cpp` is the test `example_watch`: it turns a knob and swipes a finger through the screens and writes the pictures, and it checks the screens that have no scenario yet (the small applications).
 A second test for each picture compares it with the one on this page, so a page cannot show what the program no longer draws.
 The same pages run in a desktop window, where the mouse is the finger and the wheel is the bezel (`platform/window.cpp`).
@@ -10297,7 +10302,7 @@ crui::task<> a_tap(crui::scenario& s, crui::pointer<>& finger, crui::obj button)
 While the scenario waits, the application runs. So one source runs in two places:
 
 - On a host the test moves the clock. `crui::play(app, s, tick, most)` advances the application by `tick` and steps it until the scenario is done, at most `most` times, and returns false if it did not end.
-- On a device the clock is real: the program spawns the scenario beside `app.run()`, and the lines go to the console.
+- On a device the clock is real: the program spawns the scenario beside `app.run()`, and the lines go to the console. A wait there lasts at least as long as a frame, so a finger that must have a speed reads `crui::now()`, the time of the application, and stands where that time puts it: the same way in the same time, in fewer moves.
 
 <!-- snippet: tests/scenario.cpp play -->
 ```cpp
@@ -10324,7 +10329,7 @@ RESULT a tap 1 passed 1 failed
 
 `--run <program> <arguments>`, at the end of the command, runs the program and reads what it prints; `--check` then also fails when the program ends with another status than 0. `--log run.log` keeps the lines read, and `--html report.html` writes the report as one HTML page that needs no other file. The page holds the steps and their results, no pictures.
 
-`--port <serial port>` reads a device's console in place of a file (it needs pyserial): for `--seconds`, 30 unless given, or until the scenario named by `--until` said its result. `--restart` restarts the device first, by the RTS line as the boards of Espressif take it. Only the lines of scenarios are taken from the console, so nothing else that a device says is printed or kept. `--until` also fails the run when that scenario never said its result: a program that says how it started as a scenario is checked after each install with `scenario_report.py --check --port <serial port> --restart --until start`, as [the watch on its board](targets.md) is.
+`--port <serial port>` reads a device's console in place of a file (it needs pyserial): for `--seconds`, 30 unless given, or until the scenario named by `--until` said its result. `--restart` restarts the device first, by the RTS line as the boards of Espressif take it. Only the lines of scenarios are taken from the console, so nothing else that a device says is printed or kept. `--until` also fails the run when that scenario never said its result: a program that says how it started as a scenario is checked after each install with `scenario_report.py --check --port <serial port> --restart --until start`, as [the watch on its board](targets.md) is. `--send <line>` sends the device a line first, `--after` seconds after the port was opened (15 unless given): a test build waits for such a line, so that an image never starts a test by itself.
 
 ## What must hold all the way
 
@@ -12029,7 +12034,7 @@ End-to-end tests drive the program as its user does:
 
 | What | How it is proved | Where it runs |
 |---|---|---|
-| [Scenarios](scenarios.md): a test moves a finger and a bezel, and says each step and expectation as a sentence | The watch runs <!-- number: count.watch_scenarios -->86<!-- /number --> of them from [examples/watch/scenarios](../examples/watch/scenarios), one test each, listed in [its CMakeLists.txt](../examples/watch/CMakeLists.txt). The clock is moved by the test, on a host | `ci.yml` job `host`; the report is on the page of the `host-v96` run |
+| [Scenarios](scenarios.md): a test moves a finger and a bezel, and says each step and expectation as a sentence | The watch runs <!-- number: count.watch_scenarios -->87<!-- /number --> of them from [examples/watch/scenarios](../examples/watch/scenarios), one test each, listed in [its CMakeLists.txt](../examples/watch/CMakeLists.txt). The clock is moved by the test, on a host | `ci.yml` job `host`; the report is on the page of the `host-v96` run |
 | What is drawn does not change unnoticed | <!-- number: count.reference_pictures -->35<!-- /number --> reference pictures in [tests/ref](../tests/ref), and pictures of the watch and of the documentation compared byte for byte with [docs/media](https://github.com/CppReflectUI/CppReflectUI/tree/main/docs/media). Some, the watch's among them, are compared on LVGL v9.6.1 only | `ci.yml` job `host` |
 | The logic of the watch and of its board port that needs no screen or no board, such as the route, the calendar reader and the MP3 reader | Tests built for the host by [the watch's CMakeLists.txt](../examples/watch/CMakeLists.txt) | `ci.yml` job `host` |
 
