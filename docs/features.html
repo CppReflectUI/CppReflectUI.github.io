@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>Features: what the program promises, read by the compiler: CppReflectUI</title>
+<meta name="description" content="A program&#x27;s features are written down once, in code: each feature with its use cases and its edge cases, one sentence each. A test that is a scenario names the cases it verifies. The compiler then knows both lists, and stops the build for a case that nothing verifies.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/features.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="Features: what the program promises, read by the compiler: CppReflectUI">
+<meta property="og:description" content="A program&#x27;s features are written down once, in code: each feature with its use cases and its edge cases, one sentence each. A test that is a scenario names the cases it verifies. The compiler then knows both lists, and stops the build for a case that nothing verifies.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/features.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "Features: what the program promises, read by the compiler: CppReflectUI", "description": "A program's features are written down once, in code: each feature with its use cases and its edge cases, one sentence each. A test that is a scenario names the cases it verifies. The compiler then knows both lists, and stops the build for a case that nothing verifies.", "url": "https://cppreflectui.github.io/docs/features.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="features.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
+<li><a href="../docs/allocation-sites.html">Where a program allocates</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/screen-rest.html">A screen that rests</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/features.html" aria-current="page">Features: what the program promises, read by the compiler</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/evidence.html">What is checked, and where</a></li>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1
+id="features-what-the-program-promises-read-by-the-compiler">Features:
+what the program promises, read by the compiler</h1>
+<p>A program's features are written down once, in code: each feature
+with its use cases and its edge cases, one sentence each. A test that is
+a <a href="scenarios.html">scenario</a> names the cases it verifies. The
+compiler then knows both lists, and stops the build for a case that
+nothing verifies.</p>
+<p>Header: <code>&lt;crui/features.hpp&gt;</code></p>
+<h2 id="the-features-of-a-program">The features of a program</h2>
+<p>A program's scenarios include <code>&lt;crui/features.hpp&gt;</code>
+themselves: it is not part of <code>&lt;crui/all.hpp&gt;</code>, and the
+application does not need it.</p>
+<p>A feature is a struct inside the struct of the program's features.
+<code>crui::feature</code> says what it is called and what it gives its
+user, as a manual would. Each <code>crui::use_case</code> is something
+the user does with it, and each <code>crui::edge_case</code> an input, a
+moment or a state that is easy to forget. The name of a case is its C++
+name, <code>basket.add</code>.</p>
+<figure class="code"><figcaption><span>tests/features.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">struct</span> features {
+  <span class="k">struct</span> basket {
+    static <span class="k">constexpr</span> <span class="t">crui::feature</span> about{.title = <span class="s">&quot;The basket&quot;</span>, .tells = <span class="s">&quot;What the buyer has chosen.&quot;</span>};
+    static <span class="k">constexpr</span> <span class="t">crui::use_case</span> add{.says = <span class="s">&quot;A tap on a thing puts it into the basket&quot;</span>};
+    static <span class="k">constexpr</span> <span class="t">crui::edge_case</span> empty{.says = <span class="s">&quot;An empty basket says so&quot;</span>};
+    static <span class="k">constexpr</span> <span class="t">crui::use_case</span> smell{.says = <span class="s">&quot;The buyer smells the coffee&quot;</span>,
+                                          .proof = <span class="t">crui::unverified</span>&lt;<span class="s">&quot;needs a nose&quot;</span>&gt;};
+  };
+  <span class="k">struct</span> till {
+    static <span class="k">constexpr</span> <span class="t">crui::feature</span> about{.title = <span class="s">&quot;The till&quot;</span>, .tells = <span class="s">&quot;Where the buyer pays.&quot;</span>};
+    static <span class="k">constexpr</span> <span class="t">crui::use_case</span> pay{.says = <span class="s">&quot;A tap on PAY ends the sale&quot;</span>};
+  };
+};
+</code></pre>
+</figure>
+<p>A case that nothing verifies yet says so, with the reason:
+<code>.proof = crui::unverified&lt;"needs a nose"&gt;</code>. The reason
+is part of the list, so a reader sees what is not verified and why.</p>
+<h2 id="a-journey-verifies-cases">A journey verifies cases</h2>
+<p>A <code>crui::journey</code> is a scenario's function and the cases
+it verifies. The member's name is the name of the test, and
+<code>.title</code> is what the scenario is called in a report.</p>
+<figure class="code"><figcaption><span>tests/features.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">struct</span> journeys {
+  static <span class="k">constexpr</span> <span class="t">crui::journey</span>&lt;&amp;a_sale, features::basket::add, features::till::pay&gt; sale{.title = <span class="s">&quot;A sale&quot;</span>};
+  static <span class="k">constexpr</span> <span class="t">crui::journey</span>&lt;&amp;nothing_chosen, features::basket::empty&gt; nothing{.title = <span class="s">&quot;Nothing chosen&quot;</span>};
+  static <span class="k">constexpr</span> <span class="t">crui::journey</span>&lt;&amp;a_fast_sale, features::till::pay&gt; fast_sale{
+    .title = <span class="s">&quot;A sale in a hurry&quot;</span>, .place = <span class="t">crui::on_desk</span>&lt;<span class="s">&quot;faster than a till&#x27;s frame&quot;</span>&gt;};
+};
+
+static_assert(<span class="t">crui::every_case_is_verified</span>&lt;features, journeys&gt;());
+</code></pre>
+</figure>
+<p>A journey names a case as an object. So a case that is renamed or
+taken away does not compile, and neither does a journey for a case that
+never was.</p>
+<p><code>.place = crui::on_desk&lt;"why"&gt;</code> marks a journey that
+only runs where the clock is moved in steps. A runner on a device leaves
+it out, and the reason is in the list.</p>
+<h2 id="what-the-compiler-checks">What the compiler checks</h2>
+<p><code>crui::every_case_is_verified&lt;features, journeys&gt;()</code>
+is true, or the build stops and names every case that has no
+journey:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: crui: no journey verifies these cases: basket.empty, basket.full. Name each among the cases of a crui::journey, or say why it has none: .proof = crui::unverified&lt;&quot;why&quot;&gt;.
+</code></pre>
+</figure>
+<p>A reason that no longer holds stops the build too:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>error: constexpr message: crui: these cases say crui::unverified and a journey verifies them: basket.empty. Take the .proof away: the reason no longer holds.
+</code></pre>
+</figure>
+<p>A journey that names no case, the same case twice, something that is
+no case, or a case of no feature is refused where it is written. So is a
+feature that does not say what it is, and a journey with no title.</p>
+<p>The check says that each case has a test. Whether the test holds is
+what a run says.</p>
+<h2 id="the-lists-as-data">The lists as data</h2>
+<p>A program that runs the journeys, or prints the features, reads them
+as tables that the compiler made:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Table</th>
+<th scope="col">One row for</th>
+<th scope="col">Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crui::traced_cases&lt;features&gt;</code></td>
+<td>each case</td>
+<td>the feature's name and title, the case's name and sentence, whether
+it is an edge case, and why it has no journey</td>
+</tr>
+<tr>
+<td><code>crui::traced_journeys&lt;journeys&gt;</code></td>
+<td>each journey</td>
+<td>its name, its title, its function, and why it stays on the desk</td>
+</tr>
+<tr>
+<td><code>crui::traced_links&lt;features, journeys&gt;</code></td>
+<td>each case a journey verifies</td>
+<td>the journey's name, the feature's name and the case's name</td>
+</tr>
+</tbody>
+</table></div>
+<p>A runner goes through the journeys, so a new one needs no line in a
+list of its own:</p>
+<figure class="code"><figcaption><span>tests/features.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">for</span> (<span class="k">const</span> <span class="k">auto</span>&amp; one : <span class="t">crui::traced_journeys</span>&lt;journeys&gt;) {
+    <span class="k">if</span> (<span class="t">std::string_view</span>{one.desk_only}.empty()) one.run(things);
+    ++ran;
+  }
+</code></pre>
+</figure>
+<p>The functions of a program's journeys have one type, because they are
+run from one list.</p>
+<h2 id="what-it-costs">What it costs</h2>
+<p>The header is read only by the files of a program's scenarios. The
+tables are constants: text and function addresses in read-only memory,
+and nothing is allocated. Compile time: not measured yet.</p>
+<h2 id="names">Names</h2>
+<p><code>crui::feature</code>, <code>crui::use_case</code>,
+<code>crui::edge_case</code>, <code>crui::unverified</code>,
+<code>crui::case_proof</code>, <code>crui::journey</code>,
+<code>crui::on_desk</code>, <code>crui::journey_place</code>,
+<code>crui::sentence</code>, <code>crui::every_case_is_verified</code>,
+<code>crui::traced_cases</code>, <code>crui::traced_journeys</code>,
+<code>crui::traced_links</code>, <code>crui::traced_case</code>,
+<code>crui::traced_journey</code>, <code>crui::traced_link</code>.</p>
+
+    <p class="doc-source"><a href="features.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/features.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

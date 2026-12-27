@@ -106,6 +106,7 @@
 <li><a href="../docs/screen-rest.html">A screen that rests</a></li>
 <li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
 <li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/features.html">Features: what the program promises, read by the compiler</a></li>
 <li><a href="../docs/settings.html">Project settings</a></li>
 <li><a href="../docs/targets.html">Targets</a></li>
 <li><a href="../docs/page-memory.html">Page memory</a></li>
@@ -1837,8 +1838,15 @@ swipes, the launcher, the map and its menu, the route and the way back,
 a message that arrives, the agenda as its day passes, and the player
 with a scenario in the platform's place. Each step is a sentence and so
 is each expectation, and each scenario is a test of its own,
-<code>watch_scenario_&lt;name&gt;</code>. The job's page on CI shows the
-report of a run.</p>
+<code>watch_scenario_&lt;name&gt;</code>.</p>
+<p>What the watch promises its wearer is written down beside them, in
+<code>examples/watch/scenarios/journeys.hpp</code>: each <a
+href="features.html">feature</a> with its use cases and edge cases, and
+each scenario as a journey that names the cases it verifies. A case that
+no journey verifies stops the build of the scenarios. The applications
+are declared so far (eight use cases, five edge cases, nine journeys);
+the other scenarios follow feature by feature. The job's page on CI
+shows the report of a run.</p>
 <p>The same journeys run on the board, in a test image of their own
 (<code>-DWATCH_SCENARIOS=ON</code> in
 <code>ports/esp32s3_amoled_175/watch</code>): the scenario sources are
