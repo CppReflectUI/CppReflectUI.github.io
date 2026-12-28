@@ -356,9 +356,11 @@ they passed or not:
 adds a test that reads every <code>.log</code> the tests kept in
 <code>RUNS</code> and writes <code>report.html</code>,
 <code>run.json</code> and <code>run.xml</code> into <code>OUT</code>,
-with the commit of the source tree. The watch's is
-<code>examples/watch/scenario_report/report.html</code> in the build
-directory.</p>
+with the commit of the source tree. With <code>SCREENSHOTS</code> the
+test fails when a picture a scenario said it took is not in that
+directory, and names it: a step without its picture has no evidence. The
+watch's is <code>examples/watch/scenario_report/report.html</code> in
+the build directory.</p>
 <p><code>JOURNEY</code> says the scenario's name in the program's list
 of journeys (<a href="features.html">Features and journeys</a>).
 <code>s.skipped("why")</code> says <code>SKIPPED why</code> in place of
