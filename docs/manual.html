@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<title>A manual: written from the scenarios that passed: CppReflectUI</title>
+<meta name="description" content="A program&#x27;s manual is a Markdown page that a person or an agent writes, with two kinds of blocks that a tool fills in: what a feature tells of itself, and the steps of a scenario with the screen each step left. The tool takes the steps and the screens from a run in which the scenario passed, so the manual shows nothing the program does not do. A build&#x27;s test fails when the page no longer matches the run.">
+<link rel="canonical" href="https://cppreflectui.github.io/docs/manual.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CppReflectUI">
+<meta property="og:title" content="A manual: written from the scenarios that passed: CppReflectUI">
+<meta property="og:description" content="A program&#x27;s manual is a Markdown page that a person or an agent writes, with two kinds of blocks that a tool fills in: what a feature tells of itself, and the steps of a scenario with the screen each step left. The tool takes the steps and the screens from a run in which the scenario passed, so the manual shows nothing the program does not do. A build&#x27;s test fails when the page no longer matches the run.">
+<meta property="og:url" content="https://cppreflectui.github.io/docs/manual.html">
+<meta property="og:image" content="https://cppreflectui.github.io/media/port-slint-printer.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "CppReflectUI", "description": "A C++26 UI framework for LVGL: reflection, design tokens, checked by the compiler.", "url": "https://cppreflectui.github.io/", "codeRepository": "https://github.com/CppReflectUI/CppReflectUI", "programmingLanguage": "C++", "runtimePlatform": "LVGL", "license": "https://opensource.org/licenses/MIT", "keywords": ["C++26", "reflection", "LVGL", "embedded UI", "design tokens", "microcontroller"], "@id": "https://cppreflectui.github.io/#software"}, {"@type": "TechArticle", "headline": "A manual: written from the scenarios that passed: CppReflectUI", "description": "A program's manual is a Markdown page that a person or an agent writes, with two kinds of blocks that a tool fills in: what a feature tells of itself, and the steps of a scenario with the screen each step left. The tool takes the steps and the screens from a run in which the scenario passed, so the manual shows nothing the program does not do. A build's test fails when the page no longer matches the run.", "url": "https://cppreflectui.github.io/docs/manual.html", "about": {"@id": "https://cppreflectui.github.io/#software"}}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b83a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="text/markdown" href="manual.md">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="../index.html">CppReflectUI</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../docs/index.html" aria-current="page">Docs</a></li>
+        <li><a href="../agents.html">Agents</a></li>
+        <li><a href="../design.html">Design</a></li>
+        <li><a href="../status.html">Status</a></li>
+        <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="doc-nav" aria-label="Documentation">
+<p><a href="../docs/index.html">Documentation</a></p>
+<p class="group">Start</p>
+<ul>
+<li><a href="../docs/quick-start.html">Quick start</a></li>
+<li><a href="../docs/which-header.html">Which header</a></li>
+<li><a href="../docs/rules.html">Writing good CppReflectUI code</a></li>
+</ul>
+<p class="group">With agents</p>
+<ul>
+<li><a href="../docs/agents.html">Building UIs with agents</a></li>
+<li><a href="../docs/agent-kit.html">Agent kit</a></li>
+</ul>
+<p class="group">Tutorial</p>
+<ul>
+<li><a href="../docs/tutorial.html">Build a coffee machine in seven steps</a></li>
+</ul>
+<p class="group">A whole application</p>
+<ul>
+<li><a href="../docs/watch.html">A watch on a round display</a></li>
+</ul>
+<p class="group">Core ideas</p>
+<ul>
+<li><a href="../docs/tree.html">The tree and its widgets</a></li>
+<li><a href="../docs/state.html">State and bindings</a></li>
+<li><a href="../docs/views.html">Views and ids</a></li>
+<li><a href="../docs/values.html">Values and units</a></li>
+<li><a href="../docs/mounting.html">Where a tree lives</a></li>
+<li><a href="../docs/navigation.html">Screens with a way back</a></li>
+<li><a href="../docs/keeping-settings.html">Settings that outlive a restart</a></li>
+</ul>
+<p class="group">A screen that changes</p>
+<ul>
+<li><a href="../docs/lists.html">Lists</a></li>
+<li><a href="../docs/repetition.html">Repetition</a></li>
+<li><a href="../docs/options.html">Option lists</a></li>
+<li><a href="../docs/match.html">Match</a></li>
+<li><a href="../docs/tasks.html">Tasks</a></li>
+<li><a href="../docs/animation.html">Animation</a></li>
+</ul>
+<p class="group">How it looks</p>
+<ul>
+<li><a href="../docs/tokens.html">Design tokens</a></li>
+<li><a href="../docs/themes.html">Themes</a></li>
+<li><a href="../docs/looks.html">Looks</a></li>
+<li><a href="../docs/contrast.html">Text that can be read</a></li>
+<li><a href="../docs/touch-size.html">Large enough for a finger</a></li>
+<li><a href="../docs/glyphs.html">Text that its font can draw</a></li>
+<li><a href="../docs/fonts.html">Fonts</a></li>
+<li><a href="../docs/icons.html">Icons</a></li>
+<li><a href="../docs/images.html">Images</a></li>
+</ul>
+<p class="group">Design tools</p>
+<ul>
+<li><a href="../docs/design-tools.html">Design tools</a></li>
+</ul>
+<p class="group">The program</p>
+<ul>
+<li><a href="../docs/application.html">Application and loop</a></li>
+<li><a href="../docs/shipped-text.html">Text that must not ship</a></li>
+<li><a href="../docs/allocation-sites.html">Where a program allocates</a></li>
+<li><a href="../docs/input.html">A pointer</a></li>
+<li><a href="../docs/encoder.html">A rotary encoder</a></li>
+<li><a href="../docs/screen-rest.html">A screen that rests</a></li>
+<li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
+<li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
+<li><a href="../docs/features.html">Features: what the program promises, read by the compiler</a></li>
+<li><a href="../docs/manual.html" aria-current="page">A manual: written from the scenarios that passed</a></li>
+<li><a href="../docs/settings.html">Project settings</a></li>
+<li><a href="../docs/targets.html">Targets</a></li>
+<li><a href="../docs/page-memory.html">Page memory</a></li>
+</ul>
+<p class="group">Growing</p>
+<ul>
+<li><a href="../docs/concepts.html">Concepts for parts</a></li>
+</ul>
+<p class="group">Tools</p>
+<ul>
+<li><a href="../docs/editor-support.html">Editor support</a></li>
+<li><a href="../docs/resources.html">Where the memory goes</a></li>
+</ul>
+<p class="group">Coming from another framework</p>
+<ul>
+<li><a href="../docs/from-qt.html">Coming from Qt Quick</a></li>
+<li><a href="../docs/from-slint.html">Coming from Slint</a></li>
+<li><a href="../docs/from-touchgfx.html">Coming from TouchGFX</a></li>
+<li><a href="../docs/port-slint-printer.html">Port walkthrough: the Slint printer panel</a></li>
+<li><a href="../docs/port-lvgl-examples.html">Port LVGL&#x27;s own examples</a></li>
+</ul>
+<p class="group">Choosing CppReflectUI</p>
+<ul>
+<li><a href="../docs/evidence.html">What is checked, and where</a></li>
+<li><a href="../docs/compare-qt.html">CppReflectUI and Qt</a></li>
+<li><a href="../docs/compare-slint.html">CppReflectUI and Slint</a></li>
+<li><a href="../docs/compare-touchgfx.html">CppReflectUI and TouchGFX, emWin and Embedded Wizard</a></li>
+</ul>
+<p class="group">Contributing and funding</p>
+<ul>
+<li><a href="../docs/contributing.html">Contributing and funding</a></li>
+<li><a href="../docs/stability.html">Stability and versions</a></li>
+</ul>
+  </nav>
+  <main id="main" class="doc-body">
+<h1 id="a-manual-written-from-the-scenarios-that-passed">A manual:
+written from the scenarios that passed</h1>
+<p>A program's manual is a Markdown page that a person or an agent
+writes, with two kinds of blocks that a tool fills in: what a <a
+href="features.html">feature</a> tells of itself, and the steps of a <a
+href="scenarios.html">scenario</a> with the screen each step left. The
+tool takes the steps and the screens from a run in which the scenario
+passed, so the manual shows nothing the program does not do. A build's
+test fails when the page no longer matches the run.</p>
+<p>Tool: <code>tools/manual.py</code>. CMake:
+<code>cppreflectui_manual</code>. It is marked experimental: the marks
+of a page may change until a second program uses them.</p>
+<h2 id="the-page">The page</h2>
+<figure class="code"><div class="bar"><span>markdown</span></div>
+<pre tabindex="0"><code>## The basket
+
+&lt;!-- feature: basket --&gt;
+&lt;!-- /feature --&gt;
+
+A tap on a thing puts it into the basket.
+
+&lt;!-- steps: sale 2-4 --&gt;
+&lt;!-- /steps --&gt;
+</code></pre>
+</figure>
+<p><code>opens the chapter of a feature, and the tool writes the feature's `.tells` into it.</code>
+shows a scenario: a table with what the user does in the first row and
+the screen under it, four steps to a row. <code>2-4</code> shows those
+steps only, counted from 1 in the page, so a chapter can leave out the
+steps that only bring the program to its start. The lines between the
+blocks are the writer's and the tool never changes them.</p>
+<p><code>python3 tools/manual.py new &lt;page&gt; --features features.json --title "..."</code>
+writes a first page with a chapter for each feature and its first
+scenario.</p>
+<h2 id="what-the-tool-refuses">What the tool refuses</h2>
+<ul>
+<li>A feature has one chapter, or says in the code why it has none:
+<code>.chapter = crui::no_chapter&lt;"why"&gt;</code>.</li>
+<li>A chapter shows at least one block of steps.</li>
+<li>Steps stand in the chapter of a feature whose cases the scenario
+verifies.</li>
+<li>Only a scenario whose verdict in the run is <code>passed</code> is
+told. One that failed, did not end or was left out stops
+<code>sync</code> before it writes anything.</li>
+<li>A step whose picture the run did not keep is refused: the run is
+written with <code>--screenshots</code>.</li>
+</ul>
+<h2 id="the-pictures">The pictures</h2>
+<p><code>sync</code> copies the screens the page shows into
+<code>pictures/</code> beside the page, compressed again, and removes
+the ones no block shows any more. <code>check</code> compares each
+picture with the run's by its pixels, so a screen that changed by one
+pixel fails. The pictures come from the desk run, where the program
+shows sample data.</p>
+<h2 id="in-a-build">In a build</h2>
+<figure class="code"><div class="bar"><span>CMake</span></div>
+<pre tabindex="0"><code>cppreflectui_manual(shop_manual PAGE manual/README.md FEATURES features.json
+                    RUN ${report}/run.json SCREENSHOTS ${runs}/screenshots REPORT shop_report)
+</code></pre>
+</figure>
+<p>The test runs <code>manual.py check</code> after the report
+<code>REPORT</code> was written
+(<code>cppreflectui_scenario_report</code>). After a change that moves a
+screen: run the scenarios, then
+<code>python3 tools/manual.py sync</code> with the same arguments, read
+the page, and commit it with its pictures.</p>
+<p><code>python3 tools/manual.py html &lt;page&gt; --out manual.html</code>
+writes one HTML file with the pictures inside it (it needs pandoc).</p>
+<h2 id="an-example">An example</h2>
+<p><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/manual/README.md">The watch's manual</a>
+is written this way from the scenarios of
+<code>examples/watch</code>.</p>
+
+    <p class="doc-source"><a href="manual.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/manual.md">Source on GitHub</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CppReflectUI is open source under the MIT licence. It builds on <a href="https://github.com/lvgl/lvgl">LVGL</a>, which is also MIT, and is an independent project, not affiliated with or endorsed by LVGL. This site uses no trackers, no cookies and no third-party resources.</p>
+    <ul>
+      <li><a href="../index.html">Overview</a></li>
+      <li><a href="../docs/index.html">Docs</a></li>
+      <li><a href="../agents.html">Agents</a></li>
+      <li><a href="../design.html">Design</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI">GitHub</a></li>
+      <li><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="../llms.txt">For AI agents: llms.txt</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -107,6 +107,7 @@
 <li><a href="../docs/gestures.html">Swipes, holds and drags</a></li>
 <li><a href="../docs/scenarios.html">Scenarios: tests as the user meets the program</a></li>
 <li><a href="../docs/features.html" aria-current="page">Features: what the program promises, read by the compiler</a></li>
+<li><a href="../docs/manual.html">A manual: written from the scenarios that passed</a></li>
 <li><a href="../docs/settings.html">Project settings</a></li>
 <li><a href="../docs/targets.html">Targets</a></li>
 <li><a href="../docs/page-memory.html">Page memory</a></li>
@@ -201,6 +202,10 @@ never was.</p>
 <p><code>.place = crui::on_desk&lt;"why"&gt;</code> marks a journey that
 only runs where the clock is moved in steps. A runner on a device leaves
 it out, and the reason is in the list.</p>
+<p><code>.chapter = crui::no_chapter&lt;"why"&gt;</code> on a feature
+says that a manual tells its reader nothing of it, such as a look that
+several screens share. Every other feature is owed a chapter in the <a
+href="manual.html">manual</a>.</p>
 <h2 id="what-the-compiler-checks">What the compiler checks</h2>
 <p><code>crui::every_case_is_verified&lt;features, journeys&gt;()</code>
 is true, or the build stops and names every case that has no
@@ -372,6 +377,7 @@ Compile time: not measured yet.</p>
 <code>crui::edge_case</code>, <code>crui::unverified</code>,
 <code>crui::case_proof</code>, <code>crui::journey</code>,
 <code>crui::on_desk</code>, <code>crui::journey_place</code>,
+<code>crui::no_chapter</code>, <code>crui::feature_chapter</code>,
 <code>crui::sentence</code>, <code>crui::every_case_is_verified</code>,
 <code>crui::traced_cases</code>, <code>crui::traced_journeys</code>,
 <code>crui::traced_links</code>, <code>crui::traced_case</code>,
