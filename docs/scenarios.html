@@ -308,12 +308,28 @@ file <code>&lt;name&gt;-frame-&lt;look&gt;.png</code>.
 makes one moving picture (an animated PNG, which a browser plays) of
 each scenario's frames, in which a frame stands until the look of the
 next; <code>--look-ms</code> is the time between two looks, 10 unless
-given. A clip is a file beside the page, since a page with every clip
-inside is too large, and the JSON document names it by file and SHA-256.
-The watch's 83 desk scenarios are 3,183 frames and 28 MB of clips,
-recorded in 8 minutes (a Mac, 2026-12-27);
+given. A screencast is a file beside the page, since a page with every
+one inside is too large, and the JSON document names it by file and
+SHA-256. The watch's 83 desk scenarios are 3,183 frames and 28 MB of
+screencasts, recorded in 8 minutes (a Mac, 2026-12-27);
 <code>-DWATCH_SCENARIO_SCREENCASTS=ON</code> makes its build's report
 show them.</p>
+<p>A device keeps no frames, but a camera can film it. A run read from a
+console says in its JSON document when each scenario began and ended
+(<code>seconds</code>, counted from <code>started</code>), and
+<code>python3 tools/scenario_film.py --film board.mp4 --film-ended &lt;moment&gt; --run run.json --out films</code>
+cuts one film of the whole run into <code>&lt;name&gt;.mp4</code> for
+each scenario that was not skipped, with a margin before and after.
+<code>--film-ended</code> is the moment the recording was stopped, in
+seconds since 1970 or as UTC: the film's own length then says when it
+began. <code>--film-started</code> says it directly. Which of the two is
+closer for a camera is not measured yet, and the margin is there for the
+difference.
+<code>scenario_report.py --films films --html report.html run.log</code>
+shows each part beside its scenario. A film shows a real room, so where
+it goes is its owner's choice: <code>films.json</code> names the film
+and each part by file and SHA-256, and is the record to keep where the
+films are not. The tool needs <code>ffmpeg</code>.</p>
 <p>A build writes the report itself after its scenario tests, whether
 they passed or not:
 <code>cppreflectui_scenario_report(&lt;name&gt; RUNS &lt;directory&gt; OUT &lt;directory&gt; SCREENSHOTS &lt;directory&gt; SCREENCAST &lt;directory&gt; AFTER &lt;test&gt;...)</code>
