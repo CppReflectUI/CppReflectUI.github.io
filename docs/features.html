@@ -234,8 +234,8 @@ as tables that the compiler made:</p>
 <tr>
 <td><code>crui::traced_cases&lt;features&gt;</code></td>
 <td>each case</td>
-<td>the feature's name and title, the case's name and sentence, whether
-it is an edge case, and why it has no journey</td>
+<td>the feature's name, title and what it tells, the case's name and
+sentence, whether it is an edge case, and why it has no journey</td>
 </tr>
 <tr>
 <td><code>crui::traced_journeys&lt;journeys&gt;</code></td>
@@ -260,10 +260,113 @@ list of its own:</p>
 </figure>
 <p>The functions of a program's journeys have one type, because they are
 run from one list.</p>
+<h2 id="the-features-as-a-file">The features as a file</h2>
+<p>Tools that are no C++ read the same lists as one JSON document.
+<code>&lt;crui/features_json.hpp&gt;</code> makes it from the
+tables:</p>
+<figure class="code"><figcaption><span>tests/features_json.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code>  <span class="k">const</span> <span class="t">std::string</span> document = <span class="t">crui::features_json</span>&lt;features, journeys&gt;();
+</code></pre>
+</figure>
+<p>A program of the project prints it, the file is committed beside the
+program, and a test fails when the two differ. So a change of a feature
+shows in a pull request, and an agent reads the list without a build.
+Two CMake functions do the rest:</p>
+<figure class="code"><div class="bar"><span>CMake</span></div>
+<pre tabindex="0"><code>cppreflectui_features_data(watch_features_data PROGRAM watch_scenarios ARGUMENT --features DATA features.json)
+cppreflectui_feature_scenarios(scenarios DATA features.json EXCEPT <span class="s">&quot;^settings_&quot;</span>)
+</code></pre>
+</figure>
+<p>The first is the test of the file. The second gives the names of the
+scenarios in it, from which a project makes one test for each: a new
+journey then needs no line in a list of tests. The document holds what
+the code declares and no result of a run. Its form is
+<code>docs/reference/features.schema.json</code>:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Member</th>
+<th scope="col">Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>features</code></td>
+<td>each feature: <code>id</code>, <code>title</code>,
+<code>tells</code>, and its <code>cases</code></td>
+</tr>
+<tr>
+<td>a case</td>
+<td><code>id</code> (<code>launcher.pull</code>), <code>kind</code>
+(<code>use</code> or <code>edge</code>), <code>says</code>, the
+<code>scenarios</code> that verify it, and <code>unverified</code> with
+the reason when it has none</td>
+</tr>
+<tr>
+<td><code>scenarios</code></td>
+<td>each journey: <code>name</code>, <code>title</code>, the cases it
+<code>verifies</code>, whether it runs on a <code>board</code>, and
+<code>why</code> not</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tools/features.py</code> joins the file with the run documents
+that <code>tools/scenario_report.py --json</code> writes (<a
+href="scenarios.html">Scenarios</a>), and says of each case whether it is
+proved, on the desk and on a board:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>python3 tools/features.py list examples/watch/features.json --runs &lt;run documents or directories&gt;
+python3 tools/features.py show examples/watch/features.json launcher --runs ...
+python3 tools/features.py missing examples/watch/features.json --board --runs ...
+</code></pre>
+</figure>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">State</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>proved</td>
+<td>every scenario that verifies the case and runs there passed in its
+newest run</td>
+</tr>
+<tr>
+<td>proved before</td>
+<td>with <code>--repo</code>: it passed, and something under the paths
+of <code>--under</code> changed since the run's commit</td>
+</tr>
+<tr>
+<td>passed with changed files</td>
+<td>with <code>--repo</code>: it passed in a tree with changed files, or
+the run names no commit</td>
+</tr>
+<tr>
+<td>failed, did not end</td>
+<td>one of its scenarios did, in its newest run</td>
+</tr>
+<tr>
+<td>not run</td>
+<td>one of its scenarios has no run there</td>
+</tr>
+<tr>
+<td>left out</td>
+<td>the code says why: <code>crui::unverified</code>, or every scenario
+of the case stays on the desk</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>missing</code> ends with 1 while it lists a case, so a release
+can ask it. <code>--json</code> prints the joined lists for another
+tool.</p>
 <h2 id="what-it-costs">What it costs</h2>
 <p>The header is read only by the files of a program's scenarios. The
 tables are constants: text and function addresses in read-only memory,
-and nothing is allocated. Compile time: not measured yet.</p>
+and nothing is allocated. <code>&lt;crui/features_json.hpp&gt;</code>
+allocates the text of the document and is for a program of the desk.
+Compile time: not measured yet.</p>
 <h2 id="names">Names</h2>
 <p><code>crui::feature</code>, <code>crui::use_case</code>,
 <code>crui::edge_case</code>, <code>crui::unverified</code>,
@@ -272,7 +375,8 @@ and nothing is allocated. Compile time: not measured yet.</p>
 <code>crui::sentence</code>, <code>crui::every_case_is_verified</code>,
 <code>crui::traced_cases</code>, <code>crui::traced_journeys</code>,
 <code>crui::traced_links</code>, <code>crui::traced_case</code>,
-<code>crui::traced_journey</code>, <code>crui::traced_link</code>.</p>
+<code>crui::traced_journey</code>, <code>crui::traced_link</code>,
+<code>crui::features_json</code>.</p>
 
     <p class="doc-source"><a href="features.md">This page as Markdown</a> · <a href="../llms.txt">All pages for agents (llms.txt)</a> · <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/docs/features.md">Source on GitHub</a></p>
   </main>
