@@ -245,6 +245,26 @@ as <a href="targets.html">the watch on its board</a> is.
 <code>--after</code> seconds after the port was opened (15 unless
 given): a test build waits for such a line, so that an image never
 starts a test by itself.</p>
+<p><code>--each &lt;name&gt;...</code> runs each named scenario on a
+device that was started again for it: the device is restarted, gets the
+line of <code>--send</code> and the name (<code>g face_torch</code>),
+and is read until that scenario said its result. A scenario is written
+for a program as it starts, and a device runs it so, as a host does with
+a process for each. <code>--seconds</code> is then what one scenario
+gets: one that says no result in that time, or that the device never
+began, is listed as one that did not end, and the next is asked. The
+lines of each scenario go to <code>--log</code> as it ends, so a run
+that is stopped has kept what it read. A device that says nothing at all
+after its restart is not asked again: the scenarios left are listed as
+not ended, and the tool says which one met the silence. A device that
+spoke and began no scenario within 20 seconds of its line is started
+once more for that scenario. <code>--note REGEX</code> keeps the lines
+of each start that match in the log, as comments before the scenario: a
+chip's reason for its reset tells a start that went wrong from a
+scenario that did. A program takes such a line with a function of its
+board; the watch's board has
+<code>board::when_told(letter, function)</code> for a letter and a
+word.</p>
 <h2 id="screenshots-and-a-screencast">Screenshots and a screencast</h2>
 <p>A sentence that held is a claim; the screen at that moment is
 evidence. A scenario that is given a screenshot function shows the
