@@ -323,8 +323,11 @@ proved, on the desk and on a board:</p>
 <pre tabindex="0"><code>python3 tools/features.py list examples/watch/features.json --runs &lt;run documents or directories&gt;
 python3 tools/features.py show examples/watch/features.json launcher --runs ...
 python3 tools/features.py missing examples/watch/features.json --board --runs ...
+python3 tools/features.py missing examples/watch/features.json --desk --runs ...
 </code></pre>
 </figure>
+<p><code>missing</code> asks about one place, <code>--desk</code> or
+<code>--board</code>, and exits 1 while a case is not proved there.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
