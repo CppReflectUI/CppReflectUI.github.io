@@ -180,6 +180,12 @@ image button, and any other widget with <code>.checkable</code> or with
 a handler of a press, such as <code>.on_clicked</code>.
 <code>.clickable = false</code> takes a widget out: an arc that only
 shows a number is one.</li>
+<li><strong>A box inside it hands the press on.</strong> A
+<code>crui::group</code>, <code>crui::row</code> or
+<code>crui::column</code> inside a widget that takes a press is not
+clickable, so a finger on the text of a card presses the card. The box
+keeps the press when it says so: an <code>.id</code>, a handler,
+<code>.clickable</code> or a scroll property.</li>
 <li><strong>The area around a widget counts.</strong>
 <code>.ext_click_area = 20</code> lets a finger press 20 px beside a
 widget on each side, and the widget looks as before. LVGL gives a slider
