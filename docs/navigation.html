@@ -286,6 +286,14 @@ Keep what a finger taps out of it.</p>
 <code>.on_back_at_home</code> there; without that handler the strip is
 gone while the home screen stands, and the home page gets the presses at
 its edge.</p>
+<p>A screen that is left another way says so in its arm:
+<code>crui::is&lt;screen::menu&gt;(menu, {.no_back_swipe = true})</code>.
+While it is the current screen the gesture does nothing, also while its
+page still slides in. The strip takes the press there as on every other
+screen, so the edge behaves the same everywhere, and
+<code>nav.back()</code> still goes back. The watch's applications come
+up with the gesture from the home screen; over them the same swipe would
+send them away again, so they say it and are left downward.</p>
 <p>Leave <code>.back</code> out, and the build stops:</p>
 <figure class="code"><div class="bar"><span>output</span></div>
 <pre tabindex="0"><code>error: static assertion failed: crui::shown(nav, ...) needs the gesture that goes back, one for every screen: crui::shown(nav, {.back = crui::swipe_from(&quot;bottom&quot;, tok.layout.edge)}, ...).
@@ -344,8 +352,10 @@ and is told of it once.</p>
 (<code>navigator_home_no_screen</code>);</li>
 <li>a property is bound to the navigator itself
 (<code>navigator_bound</code>);</li>
-<li><code>.on_left</code> in a <code>crui::shown</code> of a state,
-which has no history (<code>shown_on_left_state</code>).</li>
+<li><code>.on_left</code> or <code>.no_back_swipe</code> in a
+<code>crui::shown</code> of a state, which has no history and no way
+back (<code>shown_on_left_state</code>,
+<code>shown_no_back_swipe_state</code>).</li>
 </ul>
 <p>It does not check that something on the screen opens each screen: a
 handler's body is not visible to it. A <a

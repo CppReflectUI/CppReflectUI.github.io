@@ -341,15 +341,16 @@ alt="Keys of three or four letters each" /></td>
 <p>The face is home, with the notifications to its left and the volume
 to its right: a swipe to the side goes from one to the next. A swipe
 down that starts at the top edge of any screen brings the quick settings
-over it, and a swipe up from the bottom edge goes back from every
-screen. On the face that swipe brings the launcher, which a swipe down
-from the top edge sends back too. An application takes the launcher's
-place, so the way back from it is the face; a message comes over the
-open screen, so the way back from it is that screen. The quick settings
-hold what acts for the whole watch: the link to the phone, whether a new
-notification shows at once, how an alarm and a timer call, the torch,
-how bright the panel is, the Wi-Fi, when the screen goes dark, and
-RESTART.</p>
+over it, and a swipe up from the bottom edge goes back from every screen
+but the applications, which that swipe brought: over them it does
+nothing, and a swipe down from the top edge sends them back. On the face
+that swipe brings the launcher, which a swipe down from the top edge
+sends back too. An application takes the launcher's place, so the way
+back from it is the face; a message comes over the open screen, so the
+way back from it is that screen. The quick settings hold what acts for
+the whole watch: the link to the phone, whether a new notification shows
+at once, how an alarm and a timer call, the torch, how bright the panel
+is, the Wi-Fi, when the screen goes dark, and RESTART.</p>
 <p>RESTART does nothing on a tap. A finger, or the button of the bezel,
 stays on it for 1.5 s while the ring of the face fills
 (<code>crui::hold</code>), and lifting it earlier empties the ring. The
@@ -550,8 +551,9 @@ inline <span class="k">void</span> from_the_top() {
   nav.go(screen::quick_settings);
 }
 
-<span class="c">// A swipe up that starts at the bottom edge goes back from every screen. On the home screens</span>
-<span class="c">// nothing is before, and it brings the applications.</span>
+<span class="c">// A swipe up that starts at the bottom edge goes back from every screen but the applications. On</span>
+<span class="c">// the home screens nothing is before, and it brings the applications; made again over them it</span>
+<span class="c">// does nothing, and they are left the way they came, downward.</span>
 inline <span class="k">void</span> open_the_applications() { nav.go(screen::applications); }
 </code></pre>
 </figure>
@@ -638,7 +640,7 @@ settings, and no page knows of either:</p>
     <span class="t">crui::is</span>&lt;screen::about&gt;(about_page), <span class="t">crui::is</span>&lt;screen::wifi&gt;(wifi_page),
     <span class="t">crui::is</span>&lt;screen::wifi_network&gt;(wifi_network_page),
     <span class="t">crui::is</span>&lt;screen::wifi_password&gt;(wifi_password_page), <span class="t">crui::is</span>&lt;screen::home&gt;(home),
-    <span class="t">crui::is</span>&lt;screen::applications&gt;(applications_page)
+    <span class="t">crui::is</span>&lt;screen::applications&gt;(applications_page, {.no_back_swipe = true})
   )
 );
 </code></pre>

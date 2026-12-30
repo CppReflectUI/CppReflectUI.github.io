@@ -3189,7 +3189,7 @@ A rotary encoder is the bezel, and a pointer is the finger.
 | Wi-Fi password | ![Keys of three or four letters each](media/watch-wifi-password.png) | Nothing |
 
 The face is home, with the notifications to its left and the volume to its right: a swipe to the side goes from one to the next.
-A swipe down that starts at the top edge of any screen brings the quick settings over it, and a swipe up from the bottom edge goes back from every screen.
+A swipe down that starts at the top edge of any screen brings the quick settings over it, and a swipe up from the bottom edge goes back from every screen but the applications, which that swipe brought: over them it does nothing, and a swipe down from the top edge sends them back.
 On the face that swipe brings the launcher, which a swipe down from the top edge sends back too. An application takes the launcher's place, so the way back from it is the face; a message comes over the open screen, so the way back from it is that screen.
 The quick settings hold what acts for the whole watch: the link to the phone, whether a new notification shows at once, how an alarm and a timer call, the torch, how bright the panel is, the Wi-Fi, when the screen goes dark, and RESTART.
 
@@ -3297,8 +3297,9 @@ inline void from_the_top() {
   nav.go(screen::quick_settings);
 }
 
-// A swipe up that starts at the bottom edge goes back from every screen. On the home screens
-// nothing is before, and it brings the applications.
+// A swipe up that starts at the bottom edge goes back from every screen but the applications. On
+// the home screens nothing is before, and it brings the applications; made again over them it
+// does nothing, and they are left the way they came, downward.
 inline void open_the_applications() { nav.go(screen::applications); }
 ```
 
@@ -3382,7 +3383,7 @@ constexpr auto ui = crui::group(
     crui::is<screen::about>(about_page), crui::is<screen::wifi>(wifi_page),
     crui::is<screen::wifi_network>(wifi_network_page),
     crui::is<screen::wifi_password>(wifi_password_page), crui::is<screen::home>(home),
-    crui::is<screen::applications>(applications_page)
+    crui::is<screen::applications>(applications_page, {.no_back_swipe = true})
   )
 );
 ```
@@ -5861,6 +5862,8 @@ The strip along that edge belongs to the library and lies over every page, insid
 
 On the home screen nothing is before. The gesture calls `.on_back_at_home` there; without that handler the strip is gone while the home screen stands, and the home page gets the presses at its edge.
 
+A screen that is left another way says so in its arm: `crui::is<screen::menu>(menu, {.no_back_swipe = true})`. While it is the current screen the gesture does nothing, also while its page still slides in. The strip takes the press there as on every other screen, so the edge behaves the same everywhere, and `nav.back()` still goes back. The watch's applications come up with the gesture from the home screen; over them the same swipe would send them away again, so they say it and are left downward.
+
 Leave `.back` out, and the build stops:
 
 <!-- message: navigator_no_back -->
@@ -5908,7 +5911,7 @@ A handler, an effect or an `.on_left` may navigate while a change is being told.
 - no gesture goes back (`navigator_no_back`, `navigator_no_options`), or its edge is none of the four (`navigator_unknown_edge`) or has no depth (`navigator_no_depth`);
 - the home screen of a constant navigator is no enumerator (`navigator_home_no_screen`);
 - a property is bound to the navigator itself (`navigator_bound`);
-- `.on_left` in a `crui::shown` of a state, which has no history (`shown_on_left_state`).
+- `.on_left` or `.no_back_swipe` in a `crui::shown` of a state, which has no history and no way back (`shown_on_left_state`, `shown_no_back_swipe_state`).
 
 It does not check that something on the screen opens each screen: a handler's body is not visible to it. A [scenario](scenarios.md) that visits every screen shows that.
 
@@ -12301,7 +12304,7 @@ End-to-end tests drive the program as its user does:
 
 | What | How it is proved | Where it runs |
 |---|---|---|
-| [Scenarios](scenarios.md): a test moves a finger and a bezel, and says each step and expectation as a sentence | The watch runs <!-- number: count.watch_scenarios -->87<!-- /number --> of them from [examples/watch/scenarios](../examples/watch/scenarios), one test each, listed in [its CMakeLists.txt](../examples/watch/CMakeLists.txt). The clock is moved by the test, on a host | `ci.yml` job `host`; the report is on the page of the `host-v96` run |
+| [Scenarios](scenarios.md): a test moves a finger and a bezel, and says each step and expectation as a sentence | The watch runs <!-- number: count.watch_scenarios -->88<!-- /number --> of them from [examples/watch/scenarios](../examples/watch/scenarios), one test each, listed in [its CMakeLists.txt](../examples/watch/CMakeLists.txt). The clock is moved by the test, on a host | `ci.yml` job `host`; the report is on the page of the `host-v96` run |
 | What is drawn does not change unnoticed | <!-- number: count.reference_pictures -->35<!-- /number --> reference pictures in [tests/ref](../tests/ref), and pictures of the watch and of the documentation compared byte for byte with [docs/media](https://github.com/CppReflectUI/CppReflectUI/tree/main/docs/media). Some, the watch's among them, are compared on LVGL v9.6.1 only | `ci.yml` job `host` |
 | The logic of the watch and of its board port that needs no screen or no board, such as the route, the calendar reader and the MP3 reader | Tests built for the host by [the watch's CMakeLists.txt](../examples/watch/CMakeLists.txt) | `ci.yml` job `host` |
 
