@@ -177,8 +177,9 @@ RAM too.</p>
 while it runs, such as a heap or a task's stack that is not a static
 array, is not there.</p>
 <p>A region has a table of its totals by kind and a table with one row
-for each part. The rows add up to the linker's total. The tool fails
-instead of writing a report that does not add up.</p>
+for each screen, shared part, platform part and unclaimed rest. The rows
+add up to the linker's total. The tool fails instead of writing a report
+that does not add up.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -226,6 +227,31 @@ alignment.</li>
 <li><code>no pattern</code>: object files that the port file names
 nowhere.</li>
 </ul>
+<h2 id="what-a-row-is-made-of">What a row is made of</h2>
+<p>In <code>resources.json</code> each row of a region has
+<code>parts</code>: the object files whose bytes make the row in that
+region, the largest first and then by name.</p>
+<figure class="code"><div class="bar"><span>JSON</span></div>
+<pre tabindex="0"><code>{&quot;name&quot;: &quot;home&quot;, &quot;kind&quot;: &quot;screen&quot;, &quot;bytes&quot;: 1000, &quot;parts&quot;: [
+  {&quot;object&quot;: &quot;libmain.a:home.cpp.obj&quot;, &quot;bytes&quot;: 900,
+   &quot;symbols&quot;: [{&quot;symbol&quot;: &quot;_ZN3app4homeEv&quot;, &quot;bytes&quot;: 600}]},
+  {&quot;object&quot;: &quot;others&quot;, &quot;bytes&quot;: 100, &quot;count&quot;: 3}]}
+</code></pre>
+</figure>
+<p>The <code>bytes</code> of a row's parts add up to the row's, and the
+tool fails if they do not. A row lists at most 12 objects. The rest are
+one last entry, <code>others</code>, with their bytes and their
+<code>count</code>.</p>
+<p>Each object lists at most 8 of its largest symbols, as
+<code>esp-idf-size</code> names them, each name cut at 256 characters.
+Symbols are a guide and not a partition: two names may share the same
+bytes, so they need not add up to their object.</p>
+<p><code>merged strings</code> and <code>linker padding</code> are made
+by the tool from no one object, so their <code>parts</code> is empty.
+<code>no pattern</code> is made of object files and lists them.</p>
+<p><code>resources.md</code> ends with the parts of the 5 largest rows
+of each region that have any, one folded block for each region, with 3
+symbols for each object.</p>
 <h2 id="library-features">Library features</h2>
 <p>The last table is another view of the same bytes: how much of them
 belongs to a feature of a library, such as page transitions. A feature
