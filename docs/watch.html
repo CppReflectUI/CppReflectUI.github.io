@@ -1854,16 +1854,22 @@ shows the report of a run.</p>
 (<code>-DWATCH_SCENARIOS=ON</code> in
 <code>ports/esp32s3_amoled_175/watch</code>): the scenario sources are
 the ones of the desk, the clock is real, and the sentences come over the
-console into the same report. The test image starts no network, no phone
-link and no sound and keeps no setting, and it waits for the console
-line <code>g</code>, so the image a watch ships holds no test and no
-image starts one by itself. It runs the launcher's journeys so far, with
-a finger and a bezel of its own in place of the touch chip; the other
-journeys need sample data, pictures of the screen or kept settings, and
-stay on the desk until the test image has them. A flick stays on the
-desk as well: it lasts 50 ms from the press to the release, and the
-board takes 30 to 45 ms for one frame of the launcher while the grid is
-dragged.</p>
+console into the same report. For the journeys the test image starts no
+network, no phone link and no sound and keeps no setting, and it waits
+for the console line <code>g</code>, so the image a watch ships holds no
+test and no image starts one by itself. It runs them with a finger and a
+bezel of its own in place of the touch chip, on sample data;
+<code>ports/esp32s3_amoled_175/watch/proof</code> holds the runs and
+names the few journeys that stay on the desk, each with its reason. The
+console line <code>g hardware</code> checks the board's own parts
+instead, each as a scenario in the same report: the power chip and the
+motion chip answer, the card keeps a file of the check's own name
+(written, read back and deleted), the satellite receiver talks, the
+board gets an address on the network it keeps, and the link to a phone
+starts. It makes no sound, and says of the network only whether the
+board joined and how long that took. A flick stays on the desk as well:
+it lasts 50 ms from the press to the release, and the board takes 30 to
+45 ms for one frame of the launcher while the grid is dragged.</p>
 <p><code>examples/watch/main.cpp</code> is the test
 <code>example_watch</code>: it turns a knob and swipes a finger through
 the screens and writes the pictures, and it checks the screens that have
