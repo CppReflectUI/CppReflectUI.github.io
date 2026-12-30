@@ -364,11 +364,80 @@ the run names no commit</td>
 <td>the code says why: <code>crui::unverified</code>, or every scenario
 of the case stays on the desk</td>
 </tr>
+<tr>
+<td>checked by hand</td>
+<td>on a board: the case is left out there, and a hand check of it is on
+record (below)</td>
+</tr>
 </tbody>
 </table></div>
 <p><code>missing</code> ends with 1 while it lists a case, so a release
 can ask it. <code>--json</code> prints the joined lists for another
 tool.</p>
+<h2 id="what-a-hand-checks-on-a-board">What a hand checks on a
+board</h2>
+<p>A case that is left out on a board cannot be proved there by a run: a
+flick is shorter than a frame of the board, or the test program keeps no
+setting. Such a case is checked on the board by hand.
+<code>tools/hand_checks.py</code> writes the list and keeps the
+record:</p>
+<figure class="code"><div class="bar"><span>output</span></div>
+<pre tabindex="0"><code>python3 tools/hand_checks.py list examples/watch/features.json --runs &lt;directory of the board&#x27;s documents&gt;
+python3 tools/hand_checks.py record examples/watch/features.json &lt;checks.json&gt; settings.kept --kind camera --evidence &lt;file&gt; --image &lt;firmware file&gt; --place &lt;board&gt; --by agent --commit &lt;commit&gt;
+python3 tools/hand_checks.py verify &lt;checks.json&gt; &lt;files of evidence&gt;
+</code></pre>
+</figure>
+<p><code>list</code> prints a Markdown list to tick: each case with the
+reason it gives, the scenarios to follow by hand, and its check when one
+is on record. <code>list --open</code> exits 1 while a case has no check
+that counts, so a release can ask it, and <code>--json</code> prints the
+cases for another tool. <code>record</code> adds a check to a document
+of hand checks (<code>docs/reference/hand-checks.schema.json</code>) and
+refuses a case that a scenario can prove on a board: for such a case a
+hand check is no proof.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Member of a check</th>
+<th scope="col">Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>case</code>, <code>date</code>, <code>commit</code></td>
+<td>which case, the day, and the commit of the program that ran</td>
+</tr>
+<tr>
+<td><code>by</code></td>
+<td><code>person</code>, or <code>agent</code>: an agent may check when
+it keeps evidence a person can inspect</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>the firmware file that ran: its name and SHA-256</td>
+</tr>
+<tr>
+<td><code>evidence</code></td>
+<td>the kind of the file that shows the check (<code>camera</code>,
+<code>screen</code>, <code>recording</code>, <code>console</code>) and
+its SHA-256</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>one sentence a reader of the record needs</td>
+</tr>
+</tbody>
+</table></div>
+<p>The document holds no path and no name of the evidence, so it can be
+committed when the evidence cannot: a camera frame or a capture of a
+screen with a wearer's data stays with whoever checked, and
+<code>verify</code> says for such files which checks they are the
+evidence of. A document of hand checks lies beside the run documents;
+<code>tools/features.py</code> reads it from <code>--runs</code> and
+counts its cases as checked by hand. With <code>--repo</code>, a check
+counts until something under the paths of <code>--under</code> changes
+after its commit: the case is then "proved before", and the list asks
+for it again.</p>
 <h2 id="what-it-costs">What it costs</h2>
 <p>The header is read only by the files of a program's scenarios. The
 tables are constants: text and function addresses in read-only memory,
