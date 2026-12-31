@@ -171,9 +171,7 @@ widget shows it. <code>s.done()</code> ends it.</p>
 <figure class="code"><figcaption><span>tests/scenario.cpp</span><span>C++26</span></figcaption>
 <pre tabindex="0"><code><span class="t">crui::task</span>&lt;&gt; a_tap(<span class="t">crui::scenario</span>&amp; s, <span class="t">crui::pointer</span>&lt;&gt;&amp; finger, <span class="t">crui::obj</span> button) {
   s.step(<span class="s">&quot;Tap the button&quot;</span>);
-  finger.press(middle(button));
-  <span class="k">co_await</span> <span class="t">crui::sleep</span>(tick);
-  finger.release();
+  <span class="k">co_await</span> <span class="t">crui::tap</span>(finger, <span class="t">crui::middle</span>(button));
   <span class="k">co_await</span> <span class="t">crui::sleep</span>(settled);
   s.expect(<span class="s">&quot;The button heard one click&quot;</span>, clicks == <span class="n">1</span>);
   s.expect(<span class="s">&quot;The button heard two clicks&quot;</span>, clicks == <span class="n">2</span>);
@@ -266,6 +264,86 @@ scenario that did. A program takes such a line with a function of its
 board; the watch's board has
 <code>board::when_told(letter, function)</code> for a letter and a
 word.</p>
+<h2 id="the-finger">The finger</h2>
+<p>A scenario moves a finger as a user does, and the library brings the
+three moves as tasks. Each takes the finger, a
+<code>crui::pointer</code> or anything else that is pressed at a point,
+moved and let go (<code>crui::scenario_finger</code>), and ends when the
+finger leaves; what the program does then, a page that slides or a
+button that fades back, the scenario waits for with
+<code>crui::sleep</code>.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Task</th>
+<th scope="col">What the finger does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crui::tap(finger, at)</code></td>
+<td>Goes down and leaves at one point: a click, where a widget takes
+clicks</td>
+</tr>
+<tr>
+<td><code>crui::press_and_hold(finger, at, held)</code></td>
+<td>Stays down for <code>held</code>: a long press past the pointer's
+<code>long_press</code>, a <code>crui::hold</code> that completes past
+the hold's time</td>
+</tr>
+<tr>
+<td><code>crui::drag(finger, {.from, .to, .takes, .rests})</code></td>
+<td>Goes from <code>from</code> to <code>to</code> in a straight line in
+the time <code>takes</code>, a <code>crui::finger_stroke</code>: a
+swipe, a drag, a flick. With <code>.rests</code> it stays at
+<code>to</code> before it leaves, so it leaves with no speed</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code"><figcaption><span>tests/scenario_fingers.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="t">crui::task</span>&lt;&gt; a_swipe_and_a_long_press(<span class="t">crui::scenario</span>&amp; s, <span class="t">crui::pointer</span>&lt;&gt;&amp; finger, <span class="t">crui::obj</span> button) {
+  s.step(<span class="s">&quot;Swipe to the left&quot;</span>);
+  <span class="k">co_await</span> <span class="t">crui::drag</span>(finger, a_swipe);
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(settled);
+  s.expect(<span class="s">&quot;The box heard one swipe&quot;</span>, swipes == <span class="n">1</span>);
+  s.step(<span class="s">&quot;Press the button for a long time&quot;</span>);
+  <span class="k">co_await</span> <span class="t">crui::press_and_hold</span>(finger, <span class="t">crui::middle</span>(button), held_long);
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(settled);
+  s.expect(<span class="s">&quot;It heard a long press&quot;</span>, long_presses == <span class="n">1</span>);
+  s.expect(<span class="s">&quot;It is not left pressed&quot;</span>, !<span class="t">crui::has_state</span>&lt;<span class="s">&quot;pressed&quot;</span>&gt;(button));
+  s.done();
+}
+</code></pre>
+</figure>
+<p>The finger of <code>crui::drag</code> stands where the application's
+clock says it is. On a host that steps its clock by
+<code>crui::finger_read</code>, 10 ms, it moves at each step; on a
+device whose frame takes 30 ms it goes the same way in the same time in
+a third of the moves, so a swipe has the same speed in both places. It
+leaves one read after its last move.</p>
+<p>Where the finger goes is read from the widget:
+<code>crui::area_of(widget)</code> is the <code>crui::area</code> it
+covers on the screen, and <code>crui::middle(widget)</code> the point in
+the middle of it. A press reaches the front-most widget that takes
+presses at that point, so a tap on the middle of a label lands on what
+the label lies on: the button around it, or the row. A plain
+<code>crui::group</code> takes no press and passes it to what lies under
+it. <code>crui::widget_at(display, point)</code> says which widget a
+press at a point reaches.</p>
+<p>A widget of the program's own tree needs no search: the scenario is
+given the mounted tree and asks it,
+<code>root-&gt;get&lt;"go"&gt;()</code>, which the compiler checks. The
+names of a tree do not exist while the program runs, so there is no
+search by id at run time; a widget of another file is found by what the
+user reads on it, <code>crui::widget_with_text</code>.</p>
+<p>What a widget shows of itself is its state:
+<code>crui::has_state&lt;"checked"&gt;(box)</code> and
+<code>crui::has_state&lt;"disabled"&gt;(button)</code> say whether a
+switch is on and whether a button is greyed, named as a style names a
+state.</p>
+<p>LVGL clicks a widget when a long press on it ends, as it does after a
+short one. A program that must tell the two apart listens to the long
+press and ignores that click, and a scenario expects both.</p>
 <h2 id="screenshots-and-a-screencast">Screenshots and a screencast</h2>
 <p>A sentence that held is a claim; the screen at that moment is
 evidence. A scenario that is given a screenshot function shows the
@@ -473,7 +551,7 @@ shows here</td>
 <p>A scenario needs no id in the program to find its widget:
 <code>crui::widget_at(display, point)</code> is the widget that a press
 at the point would reach, as LVGL's pointer finds it, so
-<code>crui::track seen{crui::widget_at(display, middle)};</code> follows
+<code>crui::track seen{crui::widget_at(display, centre)};</code> follows
 what is under the finger. It is false where nothing takes a press.</p>
 <p>A scenario also finds what the user reads:
 <code>crui::widget_with_text(display, "ROUTE")</code> is the label that
@@ -498,8 +576,16 @@ of its widget.</p>
 <ul>
 <li><code>crui::track&lt;1&gt;</code> does not compile: "a track keeps
 at least 2 sightings, where the widget stood first and last".</li>
+<li><code>crui::has_state&lt;"ticked"&gt;(box)</code> does not compile:
+"widgets have no state 'ticked'", followed by the states there are.</li>
 <li>A scenario without a function for its lines, a track of no widget,
 and a sighting past <code>size()</code> break a precondition.</li>
+<li><code>crui::area_of</code>, <code>crui::middle</code> and
+<code>crui::has_state</code> of no widget break a precondition, and the
+run ends there with no result. <code>crui::widget_with_text</code> and
+<code>crui::widget_at</code> give a widget that is false when the screen
+has none, so a scenario expects it first:
+<code>s.expect("The screen says ROUTE", static_cast&lt;bool&gt;(label))</code>.</li>
 </ul>
 <h2 id="what-it-costs">What it costs</h2>
 <p>A scenario and a track allocate nothing of their own: a track is its
