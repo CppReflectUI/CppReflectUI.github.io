@@ -184,7 +184,8 @@ one:</p>
 </figure>
 <p><code>.on_swiped = &amp;on_swipe</code> is called with the direction,
 <code>crui::swipe::left</code>, <code>right</code>, <code>up</code> or
-<code>down</code>: the way the finger moved.
+<code>down</code>: the way the finger moved. A handler that takes
+nothing, or the event, hears the swipe too.
 <code>co_await crui::swiped(page)</code> gives the same value. The
 filter
 <code>crui::swiped&lt;crui::swipe::left, crui::swipe::right&gt;(page)</code>
