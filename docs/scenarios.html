@@ -447,6 +447,111 @@ the steps for a scenario that is not run in this place, and
 <code>crui::say_run(&amp;say, commit, place)</code> says
 <code>RUN &lt;commit&gt; &lt;place&gt;</code> once before the
 scenarios.</p>
+<h2 id="the-program-that-runs-them">The program that runs them</h2>
+<p>On a host the scenarios are a program of their own, and
+<code>crui::scenario_host</code>
+(<code>&lt;crui/scenario_host.hpp&gt;</code>) is all of it but the
+application: it reads what the run asks for, keeps the pictures and the
+frames, and runs the scenarios the run names from the program's journeys
+(<a href="features.html">Features and journeys</a>).</p>
+<figure class="code"><figcaption><span>examples/coffee/7-service/scenarios/main.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="k">int</span> main(<span class="k">int</span> argc, <span class="k">char</span>** argv) {
+  <span class="t">crui::scenario_host</span> host{frame, argc, argv, {.frame = coffee::tick, .most_steps = most_steps}};
+  <span class="k">if</span> (host.asks_for(<span class="s">&quot;--features&quot;</span>))
+    <span class="k">return</span> host.print(<span class="t">crui::features_json</span>&lt;coffee::features, coffee::journeys&gt;());
+  <span class="t">crui::application</span> app;
+  <span class="t">crui::display</span> display{app, frame, <span class="t">crui::signal::day</span>};
+  display.follow(coffee::mode, {<span class="t">crui::signal::day</span>, <span class="t">crui::signal::dark</span>});
+  <span class="k">if</span> (!coffee::start(display.screen())) <span class="k">return</span> <span class="n">1</span>;
+  <span class="t">crui::pointer</span> finger{display};
+  <span class="k">return</span> host.run(
+    app,
+    <span class="t">crui::traced_journeys</span>&lt;coffee::journeys&gt;,
+    coffee::stage{.display = display, .finger = finger}
+  );
+}
+</code></pre>
+</figure>
+<p>The run's words come in a fixed order: options with their values,
+then the names of the scenarios, which run one after another in the one
+program.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">The run says</th>
+<th scope="col">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--features</code></td>
+<td><code>host.asks_for("--features")</code> is true: the program prints
+its list and runs nothing</td>
+</tr>
+<tr>
+<td><code>--screenshots &lt;directory&gt;</code></td>
+<td>a picture after each step and at a failure,
+<code>&lt;name&gt;-&lt;number&gt;.png</code></td>
+</tr>
+<tr>
+<td><code>--screencast &lt;directory&gt;</code></td>
+<td>the frames of each scenario,
+<code>&lt;name&gt;-frame-&lt;look&gt;.png</code></td>
+</tr>
+<tr>
+<td><code>--frame &lt;milliseconds&gt;</code></td>
+<td>one step of the clock, for a device whose frame is longer than a
+host's step</td>
+</tr>
+<tr>
+<td>any other option</td>
+<td>the program's own: <code>host.option("--kept")</code> gives its
+value</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The program returns 0 when every scenario passed, 1 when one failed,
+2 for a name it does not have and 3 for a run it does not understand,
+which runs nothing and says why: an option with no value, a
+<code>--frame</code> that is no number above 0, an option that neither
+the host nor the program reads, or no name at all.</li>
+<li>A scenario that does not end within its steps fails the run and ends
+it. Its task still holds the scenario, so the names after it are not
+run. A picture that could not be written fails the run, whatever its
+scenarios said: a step without its picture has no evidence.</li>
+<li>The pictures and frames an earlier run left under the scenario's
+name go first, so a report never shows an old one.</li>
+<li><code>host.run(app, journeys, stage, before)</code> calls
+<code>before</code> with each scenario before it starts, for
+<code>s.throughout</code>.
+<code>host.play(app, name, title, start)</code> runs one scenario, for a
+program that builds something of its own for each;
+<code>host.result()</code> is then what the program returns.</li>
+<li><code>scenario_host_options</code> names the step of the clock, the
+steps after which a scenario is given up, and the steps of the
+application after each scenario (<code>.settling_steps</code>), which a
+program that runs several in one process needs so that no task of one is
+asleep in the next.</li>
+</ul>
+<p>One call of CMake makes the tests of such a program:</p>
+<figure class="code"><div class="bar"><span>CMake</span></div>
+<pre tabindex="0"><code>cppreflectui_scenario_tests(coffee_7_scenario PROGRAM coffee_7_scenarios DATA 7-service/features.json
+                            MANUAL 7-service/manual/README.md)
+</code></pre>
+</figure>
+<p>It adds <code>coffee_7_scenario_features</code> (the committed list
+is what the program prints), a test
+<code>coffee_7_scenario_&lt;name&gt;</code> for each scenario of the
+list, each in a process of its own,
+<code>coffee_7_scenario_report</code> after them, passed or not
+(<code>coffee_7_scenario_report/report.html</code>,
+<code>run.json</code> and <code>run.xml</code> in the build directory),
+and with <code>MANUAL</code> the check of the manual against that run
+(<a href="manual.html">The user manual</a>).
+<code>EXCEPT &lt;regex&gt;</code> leaves scenarios to tests of the
+program's own, <code>SCREENCAST</code> keeps the frames, and
+<code>TESTS &lt;variable&gt;</code> gives the tests' names.</p>
 <h2 id="what-must-hold-all-the-way">What must hold all the way</h2>
 <p>Some things must hold at every step, whatever the scenario is about.
 <code>s.throughout(sentence, &amp;check)</code> names one, with a
