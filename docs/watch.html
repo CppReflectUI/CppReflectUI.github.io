@@ -1989,8 +1989,8 @@ href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/scre
 <h2 id="try-it-on-your-desk">Try it on your desk</h2>
 <p>You need GCC 16.2 or newer (the preset calls it <code>gcc-16</code>
 and <code>g++-16</code>), CMake 3.30 or newer, Ninja, and SDL2 for the
-window. CMake fetches LVGL. The watch is on <code>main</code>, newer
-than release 0.2.0.</p>
+window. CMake fetches LVGL. The watch is in release 0.3.0 and later; the
+commands below build <code>main</code>.</p>
 <figure class="code"><div class="bar"><span>shell</span></div>
 <pre tabindex="0"><code>git clone https://github.com/CppReflectUI/CppReflectUI &amp;&amp; cd CppReflectUI
 cmake -DCPPREFLECTUI_BUILD_WINDOW_EXAMPLES=ON --preset host-v96
@@ -2146,8 +2146,10 @@ it was, paused. The glasses of water belong to their day and start from
 <li>LIGHT sets the brightness of the panel, in three levels; a lit torch
 takes all of it. PHONE ends the link to the iPhone and allows it again,
 and the pairing stays.</li>
-<li>The screen does not rest on the board yet: its motion sensor does
-not tell the watch where the arm is.</li>
+<li>The screen rests while the motion chip sees the arm down; a raised
+wrist, a touch or the bezel brings it back, and a tile of the quick
+settings turns the rest off (<a href="screen-rest.html">A screen that
+rests</a>).</li>
 <li>The button BOOT is the press of the bezel, since the rim of the
 glass can be turned by a finger but not pressed.</li>
 <li>The notifications come from an iPhone: pair it with
