@@ -474,7 +474,10 @@ frames, and runs the scenarios the run names from the program's journeys
 </figure>
 <p>The run's words come in a fixed order: options with their values,
 then the names of the scenarios, which run one after another in the one
-program.</p>
+program. Nothing is reset between them: each scenario starts where the
+one before left the program. A scenario written for the program as it
+starts is run by itself, which is how
+<code>cppreflectui_scenario_tests</code> runs each name.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -691,6 +694,10 @@ run ends there with no result. <code>crui::widget_with_text</code> and
 <code>crui::widget_at</code> give a widget that is false when the screen
 has none, so a scenario expects it first:
 <code>s.expect("The screen says ROUTE", static_cast&lt;bool&gt;(label))</code>.</li>
+<li>On macOS the message of a broken precondition may name another
+function, file and line: GCC 16.2 writes the place of a contract in a
+way that the linker there can mix up. The condition in the message is
+the right one.</li>
 </ul>
 <h2 id="what-it-costs">What it costs</h2>
 <p>A scenario and a track allocate nothing of their own: a track is its
