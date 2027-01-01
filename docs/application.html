@@ -285,9 +285,13 @@ sees</h3>
 stay. A window that is hidden or minimised tells its display so
 itself.</p>
 <h3 id="watch-the-heap">Watch the heap</h3>
-<p><code>app.heap()</code> says how much of LVGL's heap is in use. <a
-href="targets.html">Targets</a> gives what a screen and a task take on a
-microcontroller.</p>
+<p><code>app.heap()</code> says how much of LVGL's heap is in use, in
+bytes and in blocks. A test that some work keeps no block compares
+<code>blocks</code> before and after the work done again: the bytes in
+use move a little with how the free room is cut up, and the count of
+blocks does not. A block that grew where it lies shows in the bytes
+alone. <a href="targets.html">Targets</a> gives what a screen and a task
+take on a microcontroller.</p>
 <h3 id="put-lvgls-heap-in-a-memory-of-your-choosing">Put LVGL's heap in
 a memory of your choosing</h3>
 <p>A chip with external RAM can keep LVGL's heap there and leave the
