@@ -212,6 +212,14 @@ screen: run the scenarios, then
 the page, and commit it with its pictures.</p>
 <p><code>python3 tools/manual.py html &lt;page&gt; --out manual.html</code>
 writes one HTML file with the pictures inside it (it needs pandoc).</p>
+<p><code>python3 tools/manual.py sheet &lt;page&gt; --out sheet.png</code>
+writes the screens of the page as one picture, a row of the page as a
+row of the sheet with a gap where a step left the screen as before, and
+says for each row which line of the page it is and which pictures it
+holds. It is for a reader that reads pictures and opens no page, an
+agent that checks the manual it wrote; a long manual is several sheets,
+<code>sheet-1.png</code>, <code>sheet-2.png</code>. It needs nothing but
+Python.</p>
 <h2 id="an-example">An example</h2>
 <p><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/examples/watch/manual/README.md">The watch's manual</a>
 is written this way from the scenarios of

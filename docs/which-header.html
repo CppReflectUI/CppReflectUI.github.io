@@ -442,6 +442,11 @@ a header it includes, changes.
 <code>cppreflectui_check_includes(target)</code> checks one target when
 it is off. It needs Python 3; without it CMake says so and the build
 goes on.</p>
+<p>The check does not read the headers of a dependency: of a target that
+was imported, or that lies in ESP-IDF's tree or in a directory a package
+manager fills (<code>_deps</code>, <code>managed_components</code>). An
+include of one is still found. A project with another SDK names its
+place: <code>-DCPPREFLECTUI_DEPENDENCY_DIRS=/opt/sdk</code>.</p>
 <h2 id="the-editor-says-which-header">The editor says which header</h2>
 <p>With <a href="editor-support.html">editor support</a>, the editor marks
 the line with the same text as the compiler:
