@@ -380,25 +380,30 @@ and fails when the build fails, changes the lock or is over the budget
 of the chip's own RAM (<code>tools/esp32s3-run.sh</code>). It runs
 nothing, and a pull request does not build the port. It judges three
 sizes of the program in bytes (<code>tools/metrics/probes.json</code>,
-kind <code>size</code>):</p>
+kind <code>size</code>). The second column is what the night of
+2027-01-01 measured:</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Size</th>
+<th scope="col">Bytes</th>
 <th scope="col">Fails the night above its baseline by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Flash: what the application image holds</td>
+<td>2,773,885</td>
 <td>4,096 bytes</td>
 </tr>
 <tr>
 <td>The chip's own RAM, code included</td>
+<td>193,884</td>
 <td>1,024 bytes</td>
 </tr>
 <tr>
 <td>The extra RAM, where LVGL's heap lies</td>
+<td>3,323,864</td>
 <td>1,024 bytes</td>
 </tr>
 </tbody>

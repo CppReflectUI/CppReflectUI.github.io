@@ -482,11 +482,25 @@ href="https://github.com/CppReflectUI/CppReflectUI/blob/main/ports/esp32s3_amole
 <td><code>nightly.yml</code> jobs <code>esp32s3</code>,
 <code>cost-collect</code></td>
 </tr>
+<tr>
+<td>The watch's scenarios pass on the real board, each on a watch that
+just started</td>
+<td><a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/scenario_report.py">tools/scenario_report.py</a>
+<code>--each</code> drives a test image over the board's USB console:
+the watch's pages with sample data, and a finger that the test moves in
+place of the touch chip. Of the 85 scenarios that run on a board, 85
+passed in their newest run, with 686 expectations held; the newest run
+is of 2027-01-01. The run documents are in <a
+href="https://github.com/CppReflectUI/CppReflectUI/blob/main/ports/esp32s3_amoled_175/watch/proof">the port's proof
+folder</a></td>
+<td>By hand, at a desk with the board: no CI job has one</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>Nothing in CI runs on a real board.</strong> The ESP32-S3
-port is built, not run, and not built at all for a pull request. A board
-is tried by hand over its USB console, for example with <a
+port is built, not run, and not built at all for a pull request. The
+board runs of the row above are started by hand, and so is a look at one
+screen over the USB console with <a
 href="https://github.com/CppReflectUI/CppReflectUI/blob/main/tools/board_screen.py">tools/board_screen.py</a>. The sizes are
 judged the night after a change, not before its merge. See <a
 href="targets.html">Targets</a>.</p>

@@ -10989,13 +10989,13 @@ idf.py -C ports/esp32s3_amoled_175/watch -B build/esp32s3-watch build flash moni
 
 LVGL's heap lies in the extra RAM, which keeps the chip's own RAM free for radios and audio; the pages slid no slower for it on the board (2026-12-16).
 
-The nightly run builds this port in an image with ESP-IDF at that commit, with the components that `dependencies.lock` pins, and fails when the build fails, changes the lock or is over the budget of the chip's own RAM (`tools/esp32s3-run.sh`). It runs nothing, and a pull request does not build the port. It judges three sizes of the program in bytes (`tools/metrics/probes.json`, kind `size`):
+The nightly run builds this port in an image with ESP-IDF at that commit, with the components that `dependencies.lock` pins, and fails when the build fails, changes the lock or is over the budget of the chip's own RAM (`tools/esp32s3-run.sh`). It runs nothing, and a pull request does not build the port. It judges three sizes of the program in bytes (`tools/metrics/probes.json`, kind `size`). The second column is what the night of <!-- number: watch.image.date -->2027-01-01<!-- /number --> measured:
 
-| Size | Fails the night above its baseline by |
-|---|---|
-| Flash: what the application image holds | 4,096 bytes |
-| The chip's own RAM, code included | 1,024 bytes |
-| The extra RAM, where LVGL's heap lies | 1,024 bytes |
+| Size | Bytes | Fails the night above its baseline by |
+|---|---|---|
+| Flash: what the application image holds | <!-- number: watch.image.flash -->2,773,885<!-- /number --> | 4,096 bytes |
+| The chip's own RAM, code included | <!-- number: watch.image.ram -->193,884<!-- /number --> | 1,024 bytes |
+| The extra RAM, where LVGL's heap lies | <!-- number: watch.image.psram -->3,323,864<!-- /number --> | 1,024 bytes |
 
 Beside the face, the pages and touch, the port links to an iPhone over Bluetooth, plays the ring and the chime through the board's codec, reads its place from the satellite receiver of the board's -G version, and joins a Wi-Fi network to fetch the weather of that place.
 
@@ -12435,8 +12435,9 @@ End-to-end tests drive the program as its user does:
 | Its flash, static RAM and LVGL heap do not grow unnoticed | Probes of kind `size` in [probes.json](../tools/metrics/probes.json), judged in bytes ([Targets](targets.md#the-size-budget)) | `nightly.yml` job `cost-collect` |
 | The stack of one run-time `set` stays within 4 KB, and a pull request may not raise it past the limit of its probe | [tools/stack_pr.sh](../tools/stack_pr.sh), [tools/stack_budget.py](../tools/stack_budget.py) | `ci.yml` job `set-stack`; `nightly.yml` job `arm` |
 | The watch builds for the ESP32-S3 with ESP-IDF at one commit, and its flash, RAM and extra RAM are judged in bytes | [tools/esp32s3-run.sh](../tools/esp32s3-run.sh), [ports/esp32s3_amoled_175](../ports/esp32s3_amoled_175) | `nightly.yml` jobs `esp32s3`, `cost-collect` |
+| The watch's scenarios pass on the real board, each on a watch that just started | [tools/scenario_report.py](../tools/scenario_report.py) `--each` drives a test image over the board's USB console: the watch's pages with sample data, and a finger that the test moves in place of the touch chip. Of the <!-- number: proof.watch.scenarios -->85<!-- /number --> scenarios that run on a board, <!-- number: proof.watch.passed -->85<!-- /number --> passed in their newest run, with <!-- number: proof.watch.expectations -->686<!-- /number --> expectations held; the newest run is of <!-- number: proof.watch.newest -->2027-01-01<!-- /number -->. The run documents are in [the port's proof folder](../ports/esp32s3_amoled_175/watch/proof) | By hand, at a desk with the board: no CI job has one |
 
-**Nothing in CI runs on a real board.** The ESP32-S3 port is built, not run, and not built at all for a pull request. A board is tried by hand over its USB console, for example with [tools/board_screen.py](../tools/board_screen.py). The sizes are judged the night after a change, not before its merge. See [Targets](targets.md).
+**Nothing in CI runs on a real board.** The ESP32-S3 port is built, not run, and not built at all for a pull request. The board runs of the row above are started by hand, and so is a look at one screen over the USB console with [tools/board_screen.py](../tools/board_screen.py). The sizes are judged the night after a change, not before its merge. See [Targets](targets.md).
 
 ## C++26 in use
 
