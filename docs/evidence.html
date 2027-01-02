@@ -376,7 +376,8 @@ href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/route_answer.c
 </tr>
 <tr>
 <td>Inputs of earlier fuzzing stay handled</td>
-<td>The corpora of documents, JSON, MCP messages and MCP streams are
+<td>The corpora of documents, JSON, MCP messages, MCP streams and the
+rows of the watch's <a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/tile_rows.cpp">map tiles</a> are
 replayed as tests (<code>fuzz_corpus_*</code>). The AFL++ targets
 themselves (<a href="https://github.com/CppReflectUI/CppReflectUI/blob/main/fuzz/afl.sh">fuzz/afl.sh</a>) are run by
 hand</td>
