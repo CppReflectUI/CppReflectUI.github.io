@@ -344,6 +344,45 @@ state.</p>
 <p>LVGL clicks a widget when a long press on it ends, as it does after a
 short one. A program that must tell the two apart listens to the long
 press and ignores that click, and a scenario expects both.</p>
+<h2 id="wait-until-the-screen-has-settled">Wait until the screen has
+settled</h2>
+<p>A scenario looks at the screen after the program has answered, and
+how long the answer takes depends on the device. A page of
+<code>crui::shown</code> that comes is built, pictures of the pages are
+taken where they slide as pictures, and a whole screen is drawn at the
+end: a desk does that between two steps, and a small board needs about
+as long as the slide itself. A sleep that is long enough on the desk
+then compares the screen from before the change on the board, once in a
+while. <code>crui::settled(display)</code> waits for the display
+instead: until no change of the pages is on its way and the display has
+drawn since, so that a panel that takes whole frames has the frame. The
+panel then holds all that the program asked to be drawn up to the end of
+the first frame after its changes, also what a handler of that end asked
+for. What a handler of a later frame asks for is another change and is
+not waited for, and neither is the next frame of an animation, so an
+animation that never ends does not hold the wait. On a display at rest
+it ends at the program's next step.</p>
+<figure class="code"><figcaption><span>tests/settled.cpp</span><span>C++26</span></figcaption>
+<pre tabindex="0"><code><span class="t">crui::task</span>&lt;&gt; a_tap_brings_the_next_page(<span class="t">crui::scenario</span>&amp; s, <span class="k">const</span> <span class="t">crui::display</span>&amp; screen, <span class="t">crui::pointer</span>&lt;&gt;&amp; finger) {
+  s.step(<span class="s">&quot;Tap the page&quot;</span>);
+  <span class="k">co_await</span> <span class="t">crui::tap</span>(finger, on_the_page);
+  <span class="k">co_await</span> <span class="t">crui::sleep</span>(a_tap_is_read);
+  s.expect(<span class="s">&quot;The screen comes to rest&quot;</span>, <span class="k">co_await</span> <span class="t">crui::settled</span>(screen));
+  s.expect(<span class="s">&quot;It shows the second page&quot;</span>, static_cast&lt;<span class="k">bool</span>&gt;(<span class="t">crui::widget_with_text</span>(screen, <span class="s">&quot;two&quot;</span>)));
+  s.done();
+}
+</code></pre>
+</figure>
+<p>The wait knows the changes of pages, which the library makes in its
+own time. It does not know what the program times itself: an animation
+of 300 ms takes 300 ms on every device, and the scenario sleeps through
+it as before. The scenario sleeps before the wait too, because
+<code>crui::tap</code> ends when the finger leaves and LVGL reads that
+at its next step: a display asked right after a tap is still at rest.
+The task gives true when the display settled within the time of its
+second argument, <code>crui::settles_within</code> when it is left out,
+and false when it did not, so an expectation on it says in the report
+that the page never came.</p>
 <h2 id="screenshots-and-a-screencast">Screenshots and a screencast</h2>
 <p>A sentence that held is a claim; the screen at that moment is
 evidence. A scenario that is given a screenshot function shows the
